@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FilmDrop · Support</title>
+<meta name="description" content="FilmDrop Support &amp; FAQ for iPhone, iPad and Mac: offline event vaults, External DSLR/Mirrorless camera pairing, Pay-Before-Release QR escrow, 300 DPI Print Studio, and StoreKit subscriptions.">
+<link rel="icon" href="/assets/logo.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/favicon.png" type="image/png">
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="/"><img class="brand-logo" src="/assets/logo.svg" alt="" width="30" height="30">Guidnic</a>
+    <button class="nav-toggle" type="button" aria-label="Toggle navigation" aria-expanded="false"><span></span><span></span><span></span></button>
+    <nav class="nav"><a href="/#apps">Apps</a><a href="/film-drop/">FilmDrop</a><a href="/community/">Community</a><a href="support.html">Support</a><a href="privacy.html">Privacy</a></nav>
+  </div>
+</header>
+<main class="doc">
+<div class="wrap narrow">
+<p class="crumbs"><a href="/">Guidnic</a> › <a href="/#apps">Apps</a> › <a href="/film-drop/">FilmDrop</a> › Support</p>
+<h1>FilmDrop Support</h1>
+<p class="meta">By Guidnic LLC · For iPhone, iPad &amp; Mac</p>
+
+<div class="contact-box">
+  <strong>Need help?</strong> Email <a href="mailto:support@guidnic.com">support@guidnic.com</a>. Please include your iPhone, iPad or Mac model and the app version (shown at the bottom of Settings in the app). We usually reply within 1–2 business days.
+</div>
+
+<h2>Does FilmDrop run on iPhone, iPad &amp; MacBook?</h2>
+<p>Yes. FilmDrop is built natively for <strong>iPhone, iPad, and Apple Silicon Mac</strong>. Use iPhone for pocket disposable shooting and Lock-Screen QR passes, iPad for split-screen culling and on-site booth AirPrint, and MacBook for tethered DSLR/SD ingest, batch darkroom grading, keyboard shortcuts, and 300 DPI print queue management. Your StoreKit 2 subscriptions and passes work seamlessly across your Apple devices signed in to the same Apple Account.</p>
+
+<h2>How does FilmDrop prevent lost photos in dead Wi-Fi venues?</h2>
+<p>FilmDrop is built <strong>offline-first</strong>. Every photo captured in the disposable viewfinder or imported from an External DSLR, Camera Roll, or USB-C SD reader writes immediately to an atomic local vault (<code>vault.json</code> + rolling backup + local image store) before any cloud sync begins. You always see an exact sync receipt (for example, <em>142/142 Safely Vaulted</em>), and encrypted background uploads resume automatically once signal returns.</p>
+
+<h2>How do I pair an External DSLR or Mirrorless camera?</h2>
+<p>Open any Event Vault, tap the <strong>Camera Source Menu</strong> inside the camera view, and choose <em>+ Add External Camera</em>. You can save named profiles for <strong>Sony, Canon, Nikon, Fujifilm, Leica, Panasonic Lumix, or Custom</strong> bodies using three supported workflows:</p>
+<ul>
+  <li><strong>USB-C UVC Live Capture:</strong> Connect via USB-C with USB Streaming / UVC enabled on your camera to preview and capture directly inside FilmDrop's Pro HUD.</li>
+  <li><strong>USB-C Tether / SD DCIM Import:</strong> Plug in via USB-C cable or SD card reader to bulk-ingest fresh DCIM folders straight into your active offline vault.</li>
+  <li><strong>Wi-Fi / FTP Hot-Folder Bridge:</strong> Point your camera's built-in Wi-Fi/FTP transfer to your local FilmDrop bridge folder to pile shots automatically while you shoot.</li>
+</ul>
+<p>Every frame is automatically tagged with its camera profile and EXIF metadata right alongside built-in iPhone shots and optional Guest QR candids.</p>
+
+<h2>How do Stripe Connect payouts &amp; the “Pass Service Fee to Buyer” toggle work?</h2>
+<p>Guest and client QR photo purchases and print orders run through <strong>Stripe Connect</strong> with Apple Pay, Google Pay, and major cards on mobile web. Connect your bank account in <em>Toolkit › Payouts &amp; Stripe Connect</em>. Digital QR platform fees are <strong>12%</strong> on Starter (Free), <strong>4%</strong> on Pro Shooter or a 72-Hr Weekend Pro Pass, and <strong>0%</strong> on Studio / Venue (standard Stripe card processing applies separately). You can also enable the optional <strong>Pass Service Fee to Buyer</strong> checkout toggle per event so the buyer transparently covers FilmDrop's service fee and you keep <strong>100%</strong> of your listed photo or print price.</p>
+
+<h2>How does Pay-Before-Release QR Escrow work?</h2>
+<p>When <strong>Require Payment Before Release</strong> is enabled, full-resolution originals stay in a private, non-public Cloudflare R2 vault while unpaid guests see watermarked proofs only. Choose <em>Capture Immediately</em> (pre-pay pass or instant unlock after reveal) or <em>Authorize Hold &amp; Capture on Release</em> (Stripe manual capture hold until you cull and tap <em>Capture All &amp; Release Roll</em>; note that Stripe card authorizations typically expire if uncaptured after 7 days).</p>
+
+<h2>How do Single Photo, Bundle Pack &amp; Download All work for guests?</h2>
+<p>Set custom prices for <strong>Single Photo</strong> (HD JPEG), <strong>Custom Bundle Packs</strong> (e.g., 5 Photos for $14.99 as a set or ZIP), <strong>Download All / Full Roll</strong> (1-tap full roll ZIP), or toggle <strong>Free / Pre-Paid Client Mode ($0)</strong> when your client already paid your flat event rate.</p>
+
+<h2>How do customizable reveal timers &amp; Dual-Layer Filters work?</h2>
+<p>Pick from Scheduled Date &amp; Time, Morning After (+12h), Manual <em>“Develop &amp; Release”</em>, Teaser Mode (3–5 watermarked previews), or Instant After Payment—while privately culling in the Darkroom Queue. Originals stay untouched, date stamps are OFF by default, and when <em>Allow Receiver Light Edits</em> is ON, unlocked guests can personalize exposure, warmth, grain, crop, or presets on their copy (with 1-tap Reset to Photographer's Edit).</p>
+
+<h2>How does FilmDrop Print Studio work (300 DPI files, AirPrint &amp; Venue/Photographer Fulfillment)?</h2>
+<p><strong>FilmDrop Print Studio</strong> is a separate middleman &amp; print-ready file engine—FilmDrop does <strong>not</strong> run a shipping warehouse or ship physical prints. Instead, the <strong>venue or photographer</strong> fulfills physical prints on-site (AirPrint / DNP / Canon SELPHY / studio printer / local lab) OR sells ready-made <strong>300 DPI Print-Ready Master Files</strong> directly to customers to print anywhere:</p>
+<ul>
+  <li><strong>300 DPI Print-Ready File Engine:</strong> Automatically prepares <code>4×6</code>–<code>16×20</code> prints and <code>2×6</code> event strips with a live 300 DPI Resolution Inspector, exact <code>0.125&Prime;</code> bleed &amp; crop-mark safe-zone overlay, optional white 35mm border, and sRGB/Adobe RGB prep.</li>
+  <li><strong>Venue / Photographer Print Fulfillment Queue:</strong> Tracks every paid order (<em>Paid → File Ready → Printed → Picked Up</em>) with 1-tap on-site AirPrint via iOS/macOS <code>UIPrintInteractionController</code>.</li>
+  <li><strong>Print Studio Pro vs. Pay-As-You-Go:</strong> Without Print Studio Pro, venues and photographers pay a <strong>12% middleman fee</strong> (absorbable or pass-to-buyer). Adding the standalone <strong>Print Studio Pro ($29.99/mo or $249.99/yr)</strong> subscription reduces the print middleman fee to <strong>3%</strong> and unlocks unlimited 300 DPI file generation, full fulfillment queue tools, and unlimited AirPrint presets.</li>
+</ul>
+
+<h2>How do I restore a purchase, cancel a subscription, or handle refunds?</h2>
+<ul>
+  <li><strong>Restore Purchases:</strong> Open <em>Settings › Restore Purchases</em> while signed in with the same Apple Account used at checkout.</li>
+  <li><strong>Subscriptions &amp; One-Time Passes:</strong> Pro Shooter ($24.99/mo or $199.99/yr), Studio / Venue ($59.99/mo or $499.99/yr), and Print Studio Pro ($29.99/mo or $249.99/yr) are managed in <em>Apple Account › Subscriptions</em> at least 24 hours before renewal. One-Time Passes (Weekend Pro Pass 72-Hr $24.99, Mini Event Pass $19.99, Grand Event Pass $49.99) do not auto-renew.</li>
+  <li><strong>App Store Refunds:</strong> Apple handles StoreKit subscription and pass refunds at <a href="https://reportaproblem.apple.com">reportaproblem.apple.com</a>.</li>
+  <li><strong>Guest QR Photo &amp; Physical Print Refunds:</strong> Because QR photo sales and venue/photographer print orders settle directly to the photographer or venue's Stripe Connect account—and physical prints are produced by the venue or photographer—the venue or photographer handles physical print quality, pickup, reprints, and refunds directly.</li>
+</ul>
+
+<h2>Does the Golden Hour Calculator work offline?</h2>
+<p>Yes. Sunrise, sunset, golden hour, and blue hour calculate locally on-device using real NOAA solar-position math with zero cell signal required.</p>
+
+<h2>Privacy &amp; Terms</h2>
+<p>Read our <a href="privacy.html">Privacy Policy</a> and <a href="terms.html">Terms of Use</a>.</p>
+</div>
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <span>© 2026 Guidnic LLC</span>
+    <span><a href="/">Guidnic home</a><a href="support.html">Support</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a></span>
+  </div>
+</footer>
+<script src="/assets/nav.js" defer></script>
+</body>
+</html>

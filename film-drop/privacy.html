@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FilmDrop · Privacy Policy</title>
+<meta name="description" content="FilmDrop Privacy Policy: on-device photo processing across iPhone, iPad and Mac, private encrypted Cloudflare R2 vaults, Stripe Connect payment isolation, optional Golden Hour location, and zero third-party ad tracking.">
+<link rel="icon" href="/assets/logo.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/favicon.png" type="image/png">
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="/"><img class="brand-logo" src="/assets/logo.svg" alt="" width="30" height="30">Guidnic</a>
+    <button class="nav-toggle" type="button" aria-label="Toggle navigation" aria-expanded="false"><span></span><span></span><span></span></button>
+    <nav class="nav"><a href="/#apps">Apps</a><a href="/film-drop/">FilmDrop</a><a href="/community/">Community</a><a href="support.html">Support</a><a href="privacy.html">Privacy</a></nav>
+  </div>
+</header>
+<main class="doc">
+<div class="wrap narrow">
+<p class="crumbs"><a href="/">Guidnic</a> › <a href="/#apps">Apps</a> › <a href="/film-drop/">FilmDrop</a> › Privacy Policy</p>
+<h1>Privacy Policy</h1>
+<p class="meta">FilmDrop · Guidnic LLC · Effective December 2, 2026</p>
+
+<p>This policy explains how the FilmDrop iPhone, iPad &amp; Mac app and FilmDrop QR event gallery web pages (“FilmDrop”), operated by Guidnic LLC (“we”, “us”), handle information. We keep data collection to the strict minimum required for offline-first event vaults and QR gallery delivery.</p>
+
+<h2>On-device processing &amp; local vaults</h2>
+<ul>
+  <li><strong>Camera, External DSLR &amp; Darkroom:</strong> Disposable viewfinder capture, external DSLR/mirrorless camera imports, Core Image film LUT rendering, 300 DPI print-ready file generation, QR generation, and event shot lists run locally on your iPhone, iPad, or Mac.</li>
+  <li><strong>Offline-first local storage:</strong> Event metadata and photos are saved locally on your device using atomic saves and a rolling local backup file so you never lose work without signal.</li>
+  <li><strong>No AI training:</strong> We never use photographer or guest photos to train machine-learning or generative AI models.</li>
+</ul>
+
+<h2>Private encrypted cloud vaults (Cloudflare R2)</h2>
+<p>When you publish an event vault so guests can scan your QR code, photos are transmitted over TLS encryption and stored in isolated <strong>Cloudflare R2</strong> object storage:</p>
+<ul>
+  <li><strong>Private Originals Vault:</strong> Full-resolution original photos live in a private, non-public bucket and are never indexed by search engines. Downloads unlock only after your reveal gate is open and any required payment is captured.</li>
+  <li><strong>Watermarked Proofs:</strong> Low-resolution preview proofs are served only to holders of the unique event QR link or code.</li>
+  <li><strong>Retention &amp; deletion:</strong> Standard active event vaults remain online for 90 days (or longer if Extended Vault Archive is enabled). Coordinators can delete an event vault and purge its cloud objects anytime in the app or by emailing <a href="mailto:support@guidnic.com">support@guidnic.com</a>.</li>
+</ul>
+
+<h2>Payments &amp; billing (Stripe &amp; Apple StoreKit 2)</h2>
+<ul>
+  <li><strong>QR Photo &amp; Print Sales (Stripe Connect):</strong> All guest card details, Apple Pay / Google Pay tokens, and photographer/venue payout bank details are collected and processed directly by <strong>Stripe</strong> under PCI-DSS security. Guidnic LLC never sees or stores raw card or bank account numbers—only non-sensitive order metadata (order ID, capture status, purchased tier/print spec, and optional guest receipt email/SMS).</li>
+  <li><strong>In-App Subscriptions &amp; One-Time Passes (Apple StoreKit 2):</strong> Pro Shooter, Studio / Venue, and Print Studio Pro subscriptions, as well as Weekend Pro, Mini, and Grand One-Time Passes, are billed exclusively by Apple. We never see your Apple payment details—only your active entitlement status.</li>
+</ul>
+
+<h2>Optional location for offline Golden Hour</h2>
+<p>If you grant optional <em>When In Use</em> location access for the Photographer Toolkit's <strong>Golden Hour Calculator</strong>, your coordinates are used strictly on-device to compute solar angles via NOAA math. You can also enter a city or coordinates manually. We do not log, track, or transmit background location.</p>
+
+<h2>Guest contact info &amp; client leads</h2>
+<p>When a guest opts in for a reveal notification or submits contact info via a photographer's Lead Capture form, that information is used solely to deliver the gallery unlock link, send their receipt, or share with that event's host. We never sell or rent email addresses or phone numbers.</p>
+
+<h2>Zero third-party ad tracking</h2>
+<p>FilmDrop contains no third-party advertising SDKs and does not track you across other companies' apps or websites (<code>NSPrivacyTracking = false</code>).</p>
+
+<h2>Children</h2>
+<p>FilmDrop is intended for photographers and adult event hosts, and we do not knowingly collect personal information from children under 13.</p>
+
+<h2>Your rights &amp; contact</h2>
+<p>Depending on where you live (including under GDPR and California law), you may request access to, export of, or deletion of personal data we hold. Local vaults can be deleted directly on your device; for cloud deletion requests or privacy questions, contact Guidnic LLC at <a href="mailto:support@guidnic.com">support@guidnic.com</a>.</p>
+</div>
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <span>© 2026 Guidnic LLC</span>
+    <span><a href="/">Guidnic home</a><a href="support.html">Support</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a></span>
+  </div>
+</footer>
+<script src="/assets/nav.js" defer></script>
+</body>
+</html>
