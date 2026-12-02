@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Community · Guidnic Gaming</title>
+<meta name="description" content="Join the Guidnic Gaming Discord to talk about Cubed Loose Ends, Block Tide, Tide Deck, Shade Book, Kingsmoor and Dockside Harbor, share tips and times, and help shape what we make next.">
+<link rel="icon" href="/assets/logo.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/favicon.png" type="image/png">
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="/"><img class="brand-logo" src="/assets/logo.svg" alt="" width="30" height="30">Guidnic Gaming</a>
+    <button class="nav-toggle" type="button" aria-label="Toggle navigation" aria-expanded="false"><span></span><span></span><span></span></button>
+    <nav class="nav"><a href="/#games">Games</a><a href="/#apps">Apps</a><a href="/community/">Community</a><a href="/#about">About</a></nav>
+  </div>
+</header>
+
+<div class="community-hero">
+  <div class="wrap">
+    <p class="eyebrow" style="color:#ffd27a">Guidnic Gaming community</p>
+    <h1>Come talk games with us.</h1>
+    <p>Our Discord server is where players swap tips, show off their best times, report bugs and tell us what they'd like to see next. It's free, and it works on your phone, computer or web browser.</p>
+    <a class="btn discord" id="join" href="https://discord.gg/9qEjvQqgEP" target="_blank" rel="noopener">Join the Discord</a>
+  </div>
+</div>
+
+<section>
+  <div class="wrap">
+    <h2>What's on the server</h2>
+    <div class="channels">
+      <div class="channel"><b>#announcements</b><p>New games, updates and events from the team.</p></div>
+      <div class="channel"><b>#general</b><p>Say hi and chat about anything.</p></div>
+      <div class="channel"><b>#cubed-loose-ends</b><p>Level tips, Daily Puzzle times and streak brags.</p></div>
+      <div class="channel"><b>#block-tide</b><p>High scores, big clears, Daily Tide runs and Adventure tips.</p></div>
+      <div class="channel"><b>#tide-deck</b><p>Long chains, tricky goals, Daily Deal scores and favorite decks.</p></div>
+      <div class="channel"><b>#shade-book</b><p>Show off finished pictures and your favorite shade choices.</p></div>
+      <div class="channel"><b>#kingsmoor</b><p>Boss strategies, Daily Challenge crowns, streaks and Versus rivalries.</p></div>
+      <div class="channel"><b>#mint-scout</b><p>Big pulls, centering checks, sold comp questions and card-show pickups.</p></div>
+      <div class="channel"><b>#film-drop</b><p>Event vaults, DSLR tethering, QR pricing strategies and 300 DPI on-site printing.</p></div>
+      <div class="channel"><b>#trail-badge</b><p>Trail finds, regional offline Camp Packs, wildlife tracks, Scout Field Logs and nature bingo.</p></div>
+      <div class="channel"><b>#dockside-harbor</b><p>Tower setups and sector strategies, once it launches.</p></div>
+      <div class="channel"><b>#ideas</b><p>Suggest levels, features and new games.</p></div>
+      <div class="channel"><b>#bug-reports</b><p>Something broken? Tell us your device and app version.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="about">
+  <div class="wrap narrow">
+    <h2>Community rules</h2>
+    <ul class="rules">
+      <li>Be kind. No harassment, hate speech or personal attacks.</li>
+      <li>Keep it family-friendly. No adult, violent or shocking content.</li>
+      <li>No spam, scams, cheats for sale or self-promotion without asking.</li>
+      <li>Don't share anyone's personal information, including your own.</li>
+      <li>Spoilers and full solutions go in spoiler tags.</li>
+      <li>Moderators can remove posts or members who break these rules.</li>
+    </ul>
+    <p style="color:var(--muted);font-size:15px">Discord requires members to be at least 13. Discord's own <a href="https://discord.com/terms">Terms</a> and <a href="https://discord.com/privacy">Privacy Policy</a> apply on the server. For private help with a purchase or your account, email <a href="mailto:support@guidnic.com">support@guidnic.com</a> instead.</p>
+  </div>
+</section>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <span>© 2026 Guidnic LLC</span>
+    <span><a href="/">Home</a><a href="/cubed-loose-ends/">Cubed Loose Ends</a><a href="/block-tide/">Block Tide</a><a href="/tide-deck/">Tide Deck</a><a href="/shade-book/">Shade Book</a><a href="/kingsmoor/">Kingsmoor</a><a href="/mint-scout/">MintScout</a><a href="/film-drop/">FilmDrop</a><a href="/trail-badge/">TrailBadge</a></span>
+  </div>
+</footer>
+<script>
+  // Until the real invite link is pasted in, show the button as "coming soon" instead of a broken link.
+  var j = document.getElementById('join');
+  if (j.getAttribute('href').indexOf('discord.gg') === -1 && j.getAttribute('href').indexOf('discord.com/invite') === -1) {
+    j.removeAttribute('href'); j.textContent = 'Discord opening soon'; j.classList.add('disabled');
+  }
+</script>
+<script src="/assets/nav.js" defer></script>
+</body>
+</html>
