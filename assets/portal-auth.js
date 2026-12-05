@@ -1041,6 +1041,21 @@
       return res.data;
     },
 
+    // CEO ONLY: set a team member's password directly (no email needed).
+    // The server re-checks that the caller is the CEO; this check only hides the UI path.
+    setMemberPassword: async function (actor, userId, newPassword) {
+      if (!isCEO(actor)) throw new Error("Only the CEO can set another account's password.");
+      if (!newPassword || newPassword.length < 8) throw new Error("Password must be at least 8 characters.");
+      if (!isLive) return { ok: true };
+      var sb = await ensureSupabase();
+      var res = await sb.functions.invoke("create-team-account", {
+        body: { action: "set_password", user_id: userId, password: newPassword }
+      });
+      if (res.error) throw await edgeFnError(res.error, "Could not set the password. Make sure the updated `create-team-account` function is deployed.");
+      if (res.data && res.data.error) throw new Error(res.data.error);
+      return res.data;
+    },
+
     /* ---------- Privacy-First Site Visit & App Store Click Beacon ---------- */
     logSiteEvent: function (eventType, appSlug) {
       try {

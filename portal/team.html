@@ -115,6 +115,37 @@
   </div>
 </div>
 
+<!-- CEO-only: Set Password Modal -->
+<div class="modal-backdrop" id="pwModal" role="dialog" aria-modal="true" aria-labelledby="pwModalTitle">
+  <div class="modal-card" style="max-width:480px">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+      <h2 id="pwModalTitle" style="margin:0;color:var(--navy)">Set Password</h2>
+      <button type="button" class="p-btn p-btn-ghost p-btn-sm" id="closePwBtn">Close</button>
+    </div>
+    <p style="margin:0 0 14px;font-size:14px;color:var(--muted)">CEO only. This replaces their current password right away. Share the new password with them privately; they can change it later with Reset Password.</p>
+    <form id="pwForm" autocomplete="off">
+      <input type="hidden" id="pwUserId">
+      <div class="form-field">
+        <label for="pwNew">New Password (8+ characters)</label>
+        <div style="display:flex;gap:8px">
+          <input class="p-input" id="pwNew" type="password" minlength="8" maxlength="72" required autocomplete="new-password" style="flex:1">
+          <button type="button" class="p-btn p-btn-ghost p-btn-sm" id="pwShow">Show</button>
+          <button type="button" class="p-btn p-btn-ghost p-btn-sm" id="pwGen">Generate</button>
+        </div>
+      </div>
+      <div class="form-field">
+        <label for="pwConfirm">Confirm New Password</label>
+        <input class="p-input" id="pwConfirm" type="password" minlength="8" maxlength="72" required autocomplete="new-password">
+      </div>
+      <div id="pwMsg" class="form-msg" role="alert"></div>
+      <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:16px">
+        <button type="button" class="p-btn p-btn-ghost" id="cancelPwBtn">Cancel</button>
+        <button type="submit" class="p-btn p-btn-primary" id="pwSave">Set Password</button>
+      </div>
+    </form>
+  </div>
+</div>
+
 <footer class="site-footer">
   <div class="wrap">
     <span>© 2026 Guidnic LLC</span>
@@ -122,8 +153,8 @@
   </div>
 </footer>
 
-<script src="/assets/portal-config.js?v=8"></script>
-<script src="/assets/portal-auth.js?v=8"></script>
+<script src="/assets/portal-config.js?v=9"></script>
+<script src="/assets/portal-auth.js?v=9"></script>
 <script src="/assets/nav.js"></script>
 <script>
 (function () {
@@ -181,6 +212,40 @@
     document.getElementById('memberModal').classList.remove('open');
   }
 
+  // ---------- CEO-only Set Password ----------
+  function showPwMsg(text, isErr) {
+    var m = document.getElementById('pwMsg');
+    m.textContent = text;
+    m.className = text ? 'form-msg ' + (isErr ? 'err' : 'ok') : 'form-msg';
+  }
+
+  function openPwModal(member) {
+    document.getElementById('pwModalTitle').textContent = 'Set Password — ' + member.full_name;
+    document.getElementById('pwUserId').value = member.id;
+    document.getElementById('pwNew').value = '';
+    document.getElementById('pwConfirm').value = '';
+    document.getElementById('pwNew').type = 'password';
+    document.getElementById('pwConfirm').type = 'password';
+    document.getElementById('pwShow').textContent = 'Show';
+    document.getElementById('pwSave').disabled = false;
+    showPwMsg('', false);
+    document.getElementById('pwModal').classList.add('open');
+    document.getElementById('pwNew').focus();
+  }
+
+  function closePwModal() {
+    document.getElementById('pwModal').classList.remove('open');
+    document.getElementById('pwNew').value = '';
+    document.getElementById('pwConfirm').value = '';
+  }
+
+  function generatePassword() {
+    var chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789!@#$%*?';
+    var arr = new Uint32Array(16);
+    window.crypto.getRandomValues(arr);
+    return Array.prototype.map.call(arr, function (n) { return chars[n % chars.length]; }).join('');
+  }
+
   function render() {
     var root = document.getElementById('teamRoot');
     var delegatedCount = state.users.filter(function (u) { return u.role !== 'ceo' && u.can_manage_accounts; }).length;
@@ -230,7 +295,8 @@
               '<td>' + (u.active ? '<span class="pill pill-live">Active</span>' : '<span class="pill pill-conf">Disabled</span>') + '</td>' +
               '<td style="white-space:nowrap">' +
                 (canEditThis ? '<button type="button" class="p-btn p-btn-ghost p-btn-sm edit-member-btn" data-id="' + esc(u.id) + '">Edit</button> ' : '') +
-                (canEditThis && u.guidnic_email ? '<button type="button" class="p-btn p-btn-ghost p-btn-sm sync-email-btn" data-id="' + esc(u.id) + '" title="Re-sync Cloudflare email forwarding">Sync Mail</button>' : '') +
+                (canEditThis && u.guidnic_email ? '<button type="button" class="p-btn p-btn-ghost p-btn-sm sync-email-btn" data-id="' + esc(u.id) + '" title="Re-sync Cloudflare email forwarding">Sync Mail</button> ' : '') +
+                (P.isCEO(state.user) && u.id !== state.user.id ? '<button type="button" class="p-btn p-btn-ghost p-btn-sm set-pw-btn" data-id="' + esc(u.id) + '" title="CEO only: set a new password for this account">Set Password</button>' : '') +
               '</td>' +
             '</tr>';
           }).join('') + '</tbody>' +
@@ -323,6 +389,13 @@
         if (m) openModal(m);
         return;
       }
+      var pwBtn = e.target.closest('.set-pw-btn');
+      if (pwBtn) {
+        var pid = pwBtn.getAttribute('data-id');
+        var pm = state.users.find(function (x) { return x.id === pid; });
+        if (pm && P.isCEO(state.user)) openPwModal(pm);
+        return;
+      }
       var syncBtn = e.target.closest('.sync-email-btn');
       if (syncBtn) {
         var sid = syncBtn.getAttribute('data-id');
@@ -339,6 +412,45 @@
           syncBtn.disabled = false;
         });
       }
+    });
+
+    document.getElementById('closePwBtn').addEventListener('click', closePwModal);
+    document.getElementById('cancelPwBtn').addEventListener('click', closePwModal);
+    document.getElementById('pwShow').addEventListener('click', function () {
+      var hidden = document.getElementById('pwNew').type === 'password';
+      document.getElementById('pwNew').type = hidden ? 'text' : 'password';
+      document.getElementById('pwConfirm').type = hidden ? 'text' : 'password';
+      this.textContent = hidden ? 'Hide' : 'Show';
+    });
+    document.getElementById('pwGen').addEventListener('click', function () {
+      var pw = generatePassword();
+      document.getElementById('pwNew').value = pw;
+      document.getElementById('pwConfirm').value = pw;
+      document.getElementById('pwNew').type = 'text';
+      document.getElementById('pwConfirm').type = 'text';
+      document.getElementById('pwShow').textContent = 'Hide';
+      showPwMsg('Generated. Copy it now so you can share it with them.', false);
+    });
+    document.getElementById('pwForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var p1 = document.getElementById('pwNew').value;
+      var p2 = document.getElementById('pwConfirm').value;
+      if (p1.length < 8) { showPwMsg('Password must be at least 8 characters.', true); return; }
+      if (p1 !== p2) { showPwMsg('Passwords do not match.', true); return; }
+      var uid = document.getElementById('pwUserId').value;
+      var who = state.users.find(function (x) { return x.id === uid; });
+      var saveBtn = document.getElementById('pwSave');
+      saveBtn.disabled = true;
+      showPwMsg('Setting password…', false);
+      P.setMemberPassword(state.user, uid, p1).then(function () {
+        showPwMsg('Password set for ' + (who ? who.full_name : 'this account') + '. They can sign in with it now.', false);
+        document.getElementById('pwNew').value = '';
+        document.getElementById('pwConfirm').value = '';
+        setTimeout(function () { closePwModal(); reload(); }, 1800);
+      }).catch(function (err) {
+        showPwMsg(err.message || 'Could not set the password.', true);
+        saveBtn.disabled = false;
+      });
     });
 
     document.getElementById('memberForm').addEventListener('submit', function (e) {
