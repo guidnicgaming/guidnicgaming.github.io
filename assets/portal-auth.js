@@ -591,6 +591,14 @@
         return "Preview Mode: password reset emails are sent automatically once Supabase is connected.";
       }
       var sb = await ensureSupabase();
+      email = (email || "").trim().toLowerCase();
+      if (/@guidnic\.com$/.test(email)) {
+        // Titled alias: the alias-login Edge Function finds the personal email server-side and
+        // sends the reset there, without revealing it (same reply whether or not the alias exists).
+        var fn = await sb.functions.invoke("alias-login", { body: { action: "reset", alias: email } });
+        if (fn.error) throw new Error("Couldn't send the reset email. Please try again in a minute.");
+        return "If " + email + " belongs to an active team member, a password reset link was sent to the personal email on file.";
+      }
       var res = await sb.auth.resetPasswordForEmail(email, {
         redirectTo: window.location.origin + "/portal/login.html"
       });
