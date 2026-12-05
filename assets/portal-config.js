@@ -27,6 +27,7 @@ window.GUIDNIC_PORTAL_CONFIG = {
     { code: "MGR-GROWTH", label: "Manager — Social & UA Growth", group: "manager", defaultEmail: "growth@guidnic.com" },
     { code: "MGR-ENG", label: "Manager — Engineering & LiveOps", group: "manager", defaultEmail: "engineering@guidnic.com" },
     { code: "MGR-QA", label: "Manager — QA & App Store Release", group: "manager", defaultEmail: "qa@guidnic.com" },
+    { code: "MGR-CREATIVE", label: "Manager — Creative Developer", group: "manager", defaultEmail: "creativedev@guidnic.com" },
     { code: "ALL-STAFF", label: "All Logged-In Team", group: "all", defaultEmail: "" }
   ],
 
