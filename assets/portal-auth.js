@@ -453,6 +453,23 @@
     }
   }
 
+  // Turn a failed functions.invoke() into the server's real error text
+  // (instead of "Edge Function returned a non-2xx status code").
+  async function edgeFnError(err, fallback) {
+    var msg = "";
+    try {
+      if (err && err.context && typeof err.context.json === "function") {
+        var body = await err.context.clone().json();
+        msg = (body && (body.error || body.message)) || "";
+      }
+    } catch (e) { /* body wasn't JSON */ }
+    if (!msg) msg = (err && err.message) || fallback;
+    if (/rate limit/i.test(msg)) {
+      msg = "Supabase's email limit was reached (about 2 emails per hour on the built-in sender), so the invite email couldn't be sent. Nothing was created. Please try again in an hour.";
+    }
+    return new Error(msg);
+  }
+
   function isExec(user) {
     if (!user) return false;
     return user.role === "ceo" || user.role === "cfo" || user.role === "cmo";
@@ -1004,7 +1021,7 @@
 
       var fnRes = await sb.functions.invoke("create-team-account", { body: fnBody });
       if (fnRes.error) {
-        throw new Error(fnRes.error.message || "Edge Function error — make sure the updated `create-team-account` function is deployed.");
+        throw await edgeFnError(fnRes.error, "Edge Function error — make sure the updated `create-team-account` function is deployed.");
       }
       if (fnRes.data && fnRes.data.error) {
         throw new Error(fnRes.data.error);
@@ -1019,7 +1036,7 @@
       var res = await sb.functions.invoke("create-team-account", {
         body: { action: "sync_email", user_id: userId, guidnic_email: guidnicEmail }
       });
-      if (res.error) throw new Error(res.error.message || "Could not sync email routing.");
+      if (res.error) throw await edgeFnError(res.error, "Could not sync email routing.");
       if (res.data && res.data.error) throw new Error(res.data.error);
       return res.data;
     },
