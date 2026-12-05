@@ -562,14 +562,12 @@
         return user;
       }
       var sb = await ensureSupabase();
-      var loginEmail = email;
-      if (email.indexOf("@guidnic.com") !== -1) {
-        try {
-          var resolved = await sb.rpc("resolve_login_email", { p_identifier: email });
-          if (!resolved.error && resolved.data) loginEmail = String(resolved.data).trim().toLowerCase();
-        } catch (e) {}
+      // Titled @guidnic.com aliases are forwarding-only; looking them up publicly would expose
+      // each holder's personal email, so sign-in uses the personal email the account was created with.
+      if (/@guidnic\.com$/.test(email)) {
+        throw new Error("Please sign in with the personal email your account was created with. @guidnic.com titled addresses only forward mail.");
       }
-      var res = await sb.auth.signInWithPassword({ email: loginEmail, password: password });
+      var res = await sb.auth.signInWithPassword({ email: email, password: password });
       if (res.error) throw res.error;
       await sb.from("profiles").update({ last_login_at: new Date().toISOString() }).eq("user_id", res.data.user.id);
       return await Portal.getCurrentUser();
