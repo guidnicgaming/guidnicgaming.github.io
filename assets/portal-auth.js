@@ -830,17 +830,23 @@
         return rep;
       }
       var sb = await ensureSupabase();
-      var res = await sb.from("reports").insert({
+      // Make the id here and insert WITHOUT .select(): the reports SELECT policy looks the
+      // row up by id (can_read_report), which can't see a row still being inserted, so
+      // "insert ... returning" was refused with "new row violates row-level security policy".
+      var row = {
+        id: window.crypto.randomUUID(),
         author_id: user.id,
         title: payload.title.trim(),
         body: payload.body.trim(),
         priority: payload.priority || "FYI",
-        target_job_codes: payload.target_job_codes,
+        target_job_codes: payload.target_job_codes && payload.target_job_codes.length ? payload.target_job_codes : ["EXEC-ALL"],
         app_slug: payload.app_slug || null
-      }).select().single();
+      };
+      var res = await sb.from("reports").insert(row);
       if (res.error) throw res.error;
-      await sb.from("report_reads").upsert({ report_id: res.data.id, user_id: user.id });
-      return res.data;
+      await sb.from("report_reads").upsert({ report_id: row.id, user_id: user.id });
+      row.created_at = new Date().toISOString();
+      return row;
     },
 
     markReportRead: async function (user, reportId) {
