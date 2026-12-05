@@ -94,8 +94,8 @@
   </div>
 </footer>
 
-<script src="/assets/portal-config.js"></script>
-<script src="/assets/portal-auth.js"></script>
+<script src="/assets/portal-config.js?v=7"></script>
+<script src="/assets/portal-auth.js?v=7"></script>
 <script src="/assets/nav.js"></script>
 <script>
 (function () {
@@ -212,6 +212,7 @@
     resetSubmit.disabled = true;
     showResetMsg('Checking account…', false);
     P.resetPassword(email).then(function (r) {
+      if (typeof r === 'string') r = { ok: true, message: r };
       showResetMsg(r.message, !r.ok);
     }).catch(function (err) {
       showResetMsg(err.message || 'Could not send the reset email. Please try again.', true);
