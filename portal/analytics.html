@@ -186,7 +186,7 @@
       var s = r.app_slug;
       if (!map[s]) {
         map[s] = {
-          slug: s, app: P.appBySlug(s) || { slug: s, name: s, icon: '/assets/logo.svg', status: 'Live', rating: 0, reviews: 0, crashFree: 99.5, url: '/' },
+          slug: s, app: P.appBySlug(s) || { slug: s, name: s, icon: '/assets/logo.svg', status: 'Live', rating: 0, reviews: 0, crashFree: null, url: '/' },
           downloads: 0, redownloads: 0, dauSum: 0, mauSum: 0,
           ad_impressions: 0, interstitial: 0, rewarded: 0, ad_revenue: 0,
           iap_purchases: 0, iap_gross: 0, iap_net: 0, refunds: 0, spend: 0,
@@ -541,7 +541,8 @@
     else if (state.lens === 'health') {
       var ratedApps = byApp.filter(function (a) { return a.app.rating > 0; });
       var avgRating = ratedApps.length ? ratedApps.reduce(function (acc, a) { return acc + a.app.rating; }, 0) / ratedApps.length : 0;
-      var avgCrashFree = byApp.length ? byApp.reduce(function (acc, a) { return acc + a.app.crashFree; }, 0) / byApp.length : 99.7;
+      var cfApps = byApp.filter(function (a) { return typeof a.app.crashFree === 'number'; });
+      var avgCrashFree = cfApps.length ? cfApps.reduce(function (acc, a) { return acc + a.app.crashFree; }, 0) / cfApps.length : null;
       var liveCount = byApp.filter(function (a) { return a.app.status === 'Live'; }).length;
       var reviewCount = byApp.filter(function (a) { return a.app.status === 'In Review'; }).length;
 
@@ -549,7 +550,7 @@
         '<div class="kpi-grid">' +
           kpi('Portfolio Titles Shown', String(byApp.length), liveCount + ' Live · ' + reviewCount + ' In Review') +
           kpi('Avg App Store Rating', avgRating ? avgRating.toFixed(2) + ' ★' : '—', ratedApps.reduce(function (s, a) { return s + a.app.reviews; }, 0) + ' total reviews') +
-          kpi('Crash-Free Sessions', avgCrashFree.toFixed(2) + '%', 'Target: ≥ 99.5%') +
+          kpi('Crash-Free Sessions', avgCrashFree === null ? '—' : avgCrashFree.toFixed(2) + '%', 'Target: ≥ 99.5%') +
         '</div>' +
         '<div class="p-card">' +
           '<div class="p-card-head"><div><h2>Release Pipeline &amp; Quality Health</h2><p class="p-card-sub">Click any title to visit its public guidnic.com page with your inline Exec Quick-Bar</p></div></div>' +
@@ -562,7 +563,7 @@
               '<td>' + statusPill(a.app.status) + '</td>' +
               '<td class="num">' + (a.app.rating ? a.app.rating.toFixed(1) + ' ★' : 'Pre-launch') + '</td>' +
               '<td class="num">' + P.fmtInt(a.app.reviews) + '</td>' +
-              '<td class="num"><strong style="color:var(--ok-ink)">' + a.app.crashFree.toFixed(1) + '%</strong></td>' +
+              '<td class="num">' + (typeof a.app.crashFree === 'number' ? '<strong style="color:var(--ok-ink)">' + a.app.crashFree.toFixed(1) + '%</strong>' : '—') + '</td>' +
               '<td><a href="' + a.app.url + '">Public Page</a> · <a href="/portal/reports.html?app=' + encodeURIComponent(a.slug) + '">Reports</a></td>' +
             '</tr>';
           }).join('') + '</tbody></table></div></div>';

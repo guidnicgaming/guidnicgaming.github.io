@@ -39,9 +39,9 @@ window.GUIDNIC_PORTAL_CONFIG = {
       icon: "/assets/cubed-loose-ends-icon.png",
       url: "/cubed-loose-ends/",
       status: "Live",
-      rating: 4.9,
-      reviews: 64,
-      crashFree: 99.8,
+      rating: 0,
+      reviews: 0,
+      crashFree: null,
       skus: ["Pro Unlock ($4.99)", "No Ads ($4.99)", "All 25 Backgrounds ($19.99)", "Individual Cosmetics ($1.99)"]
     },
     {
@@ -51,10 +51,10 @@ window.GUIDNIC_PORTAL_CONFIG = {
       category: "Game",
       icon: "/assets/block-tide-icon.png",
       url: "/block-tide/",
-      status: "In Review",
-      rating: 4.8,
-      reviews: 12,
-      crashFree: 99.7,
+      status: "Prepping Submission",
+      rating: 0,
+      reviews: 0,
+      crashFree: null,
       skus: ["Block Tide Pro ($4.99)", "No Ads ($4.99)", "Starter Pack ($7.99)", "Complete Collection ($14.99)", "Themes ($1.99)"]
     },
     {
@@ -64,10 +64,10 @@ window.GUIDNIC_PORTAL_CONFIG = {
       category: "Game",
       icon: "/assets/tide-deck-icon.png",
       url: "/tide-deck/",
-      status: "In Review",
-      rating: 4.8,
-      reviews: 8,
-      crashFree: 99.6,
+      status: "Prepping Submission",
+      rating: 0,
+      reviews: 0,
+      crashFree: null,
       skus: ["Tide Deck Pro ($4.99)", "No Ads ($4.99)", "Starter Pack ($7.99)", "Complete Collection ($14.99)"]
     },
     {
@@ -78,9 +78,9 @@ window.GUIDNIC_PORTAL_CONFIG = {
       icon: "/assets/shade-book-icon.png",
       url: "/shade-book/",
       status: "Coming Soon",
-      rating: 4.9,
-      reviews: 6,
-      crashFree: 99.9,
+      rating: 0,
+      reviews: 0,
+      crashFree: null,
       skus: ["Shade Book Pro ($4.99)", "No Ads ($4.99)", "Art Packs ($1.99)"]
     },
     {
@@ -91,9 +91,9 @@ window.GUIDNIC_PORTAL_CONFIG = {
       icon: "/assets/kingsmoor-icon.png",
       url: "/kingsmoor/",
       status: "Coming Soon",
-      rating: 4.9,
-      reviews: 9,
-      crashFree: 99.7,
+      rating: 0,
+      reviews: 0,
+      crashFree: null,
       skus: ["No Ads ($4.99)", "Board & Piece Sets ($1.99)", "Royal Bundle ($14.99)"]
     },
     {
@@ -106,7 +106,7 @@ window.GUIDNIC_PORTAL_CONFIG = {
       status: "In Dev",
       rating: 0,
       reviews: 0,
-      crashFree: 99.2,
+      crashFree: null,
       skus: ["Pro Unlock ($4.99)", "No Ads ($4.99)"]
     },
     {
@@ -117,9 +117,9 @@ window.GUIDNIC_PORTAL_CONFIG = {
       icon: "/assets/mint-scout-icon.png",
       url: "/mint-scout/",
       status: "Coming Soon",
-      rating: 4.8,
-      reviews: 5,
-      crashFree: 99.5,
+      rating: 0,
+      reviews: 0,
+      crashFree: null,
       skus: ["MintScout Pro ($4.99)", "Show-Day Pass ($2.99)"]
     },
     {
@@ -130,9 +130,9 @@ window.GUIDNIC_PORTAL_CONFIG = {
       icon: "/assets/film-drop-icon.png",
       url: "/film-drop/",
       status: "Coming Soon",
-      rating: 4.9,
-      reviews: 4,
-      crashFree: 99.6,
+      rating: 0,
+      reviews: 0,
+      crashFree: null,
       skus: ["Print Studio Pro ($9.99)", "Venue Vault Pack ($4.99)"]
     },
     {
@@ -143,9 +143,9 @@ window.GUIDNIC_PORTAL_CONFIG = {
       icon: "/assets/trail-badge-icon.png",
       url: "/trail-badge/",
       status: "Coming Soon",
-      rating: 4.9,
-      reviews: 7,
-      crashFree: 99.8,
+      rating: 0,
+      reviews: 0,
+      crashFree: null,
       skus: ["Weekend Camp Pass ($3.99)", "All-Season Pro ($9.99)"]
     }
   ]

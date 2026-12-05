@@ -1048,7 +1048,8 @@
           return;
         }
         ensureSupabase().then(function (sb) {
-          if (sb) sb.rpc("log_site_event", payload);
+          // supabase-js query builders only send the request once awaited / .then()-ed
+          if (sb) sb.rpc("log_site_event", payload).then(function () {}, function () {});
         });
       } catch (e) {}
     },
