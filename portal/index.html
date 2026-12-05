@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Guidnic Portal</title>
+<link rel="icon" href="/assets/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<script src="/assets/portal-config.js"></script>
+<script src="/assets/portal-auth.js"></script>
+<script>
+  window.GuidnicPortal.getCurrentUser().then(function (u) {
+    window.location.replace(u ? '/portal/analytics.html' : '/portal/login.html');
+  }).catch(function () {
+    window.location.replace('/portal/login.html');
+  });
+</script>
+</body>
+</html>

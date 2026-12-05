@@ -1,0 +1,1114 @@
+/* Guidnic Executive & Manager Portal — Auth, RBAC, Analytics & Reports Engine
+ * Supports Live Supabase Mode (Postgres RLS + Supabase Auth) and Local Preview Mode
+ * when SUPABASE_URL / SUPABASE_ANON_KEY are not yet configured.
+ */
+(function () {
+  var CFG = window.GUIDNIC_PORTAL_CONFIG || {};
+  var SESSION_KEY = "guidnic_portal_session_v1";
+  var STATE_KEY = "guidnic_portal_demo_state_v1";
+  var SITE_LOCAL_EVENTS_KEY = "guidnic_site_local_events_v1";
+
+  var isLive = Boolean(CFG.SUPABASE_URL && CFG.SUPABASE_ANON_KEY);
+  var sbClient = null;
+  var sbLoadPromise = null;
+
+  /* ---------- Deterministic PRNG for realistic 90-day demo data ---------- */
+  function mulberry32(seed) {
+    return function () {
+      var t = (seed += 0x6d2b79f5);
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function isoDaysAgo(n) {
+    var d = new Date();
+    d.setHours(12, 0, 0, 0);
+    d.setDate(d.getDate() - n);
+    return d.toISOString().slice(0, 10);
+  }
+
+  /* ---------- Default Preview Team, Reports, Payouts & Audit Log ---------- */
+  function createInitialDemoState() {
+    var today = isoDaysAgo(0);
+    var yesterday = isoDaysAgo(1);
+    var threeDaysAgo = isoDaysAgo(3);
+    var fiveDaysAgo = isoDaysAgo(5);
+
+    return {
+      users: [
+        {
+          id: "usr-ceo",
+          email: "guidnic1@gmail.com",
+          guidnic_email: "ceo@guidnic.com",
+          email_routing_status: "active",
+          full_name: "Timothy Bishop-Hall",
+          role: "ceo",
+          job_code: "EXEC-CEO",
+          assigned_apps: CFG.APPS.map(function (a) { return a.slug; }),
+          can_manage_accounts: true,
+          active: true,
+          last_login_at: today + "T14:22:00Z"
+        },
+        {
+          id: "usr-cfo",
+          email: "elena.personal@example.com",
+          guidnic_email: "cfo@guidnic.com",
+          email_routing_status: "active",
+          full_name: "Elena Vance",
+          role: "cfo",
+          job_code: "EXEC-CFO",
+          assigned_apps: CFG.APPS.map(function (a) { return a.slug; }),
+          can_manage_accounts: false,
+          active: true,
+          last_login_at: today + "T11:05:00Z"
+        },
+        {
+          id: "usr-cmo",
+          email: "maya.personal@example.com",
+          guidnic_email: "cmo@guidnic.com",
+          email_routing_status: "active",
+          full_name: "Maya Lin",
+          role: "cmo",
+          job_code: "EXEC-CMO",
+          assigned_apps: CFG.APPS.map(function (a) { return a.slug; }),
+          can_manage_accounts: false,
+          active: true,
+          last_login_at: yesterday + "T19:40:00Z"
+        },
+        {
+          id: "usr-mgr-games",
+          email: "marcus.personal@example.com",
+          guidnic_email: "product@guidnic.com",
+          email_routing_status: "active",
+          full_name: "Marcus Reid",
+          role: "manager",
+          job_code: "MGR-PROD",
+          assigned_apps: ["cubed-loose-ends", "block-tide"],
+          can_manage_accounts: false,
+          active: true,
+          last_login_at: today + "T09:15:00Z"
+        },
+        {
+          id: "usr-mgr-apps",
+          email: "devon.personal@example.com",
+          guidnic_email: "engineering@guidnic.com",
+          email_routing_status: "active",
+          full_name: "Devon Brooks",
+          role: "manager",
+          job_code: "MGR-ENG",
+          assigned_apps: ["mint-scout", "film-drop", "trail-badge"],
+          can_manage_accounts: false,
+          active: true,
+          last_login_at: yesterday + "T16:30:00Z"
+        }
+      ],
+      reports: [
+        {
+          id: "rep-101",
+          author_id: "usr-ceo",
+          author_name: "Timothy Bishop-Hall",
+          author_role: "ceo",
+          author_job_code: "EXEC-CEO",
+          title: "Q4 Launch Priorities & App Store Review Cadence",
+          body: "Cubed Loose Ends is live and trending above 4.9 stars. Block Tide 1.0 review notes and physical-device screen recording have been uploaded — targeting approval within 48 hours.\n\nNext priority queue: Tide Deck and Kingsmoor (with new Game Center online ratings & win streaks). Please keep daily retention and crash-free rates above 99.5%.",
+          priority: "Action Needed",
+          target_job_codes: ["EXEC-ALL", "MGR-PROD", "MGR-ENG"],
+          app_slug: "",
+          created_at: today + "T15:10:00Z",
+          reads: [
+            { user_id: "usr-ceo", name: "Timothy Bishop-Hall", role: "ceo", read_at: today + "T15:10:00Z" },
+            { user_id: "usr-cfo", name: "Elena Vance", role: "cfo", read_at: today + "T16:04:00Z" }
+          ],
+          comments: [
+            {
+              id: "cmt-1",
+              author_name: "Elena Vance",
+              author_role: "cfo",
+              body: "Confirmed Small Business Program 15% commission is reflected across all IAP net forecasts.",
+              created_at: today + "T16:10:00Z"
+            }
+          ]
+        },
+        {
+          id: "rep-102",
+          author_id: "usr-cfo",
+          author_name: "Elena Vance",
+          author_role: "cfo",
+          author_job_code: "EXEC-CFO",
+          title: "Monthly Net Payout Reconciliation — Apple & AdMob",
+          body: "Apple App Store payout ($3,842.10 net after 15% commission and 0.4% refund adjustment) is scheduled for settlement on the 2nd business day of next month.\n\nGoogle AdMob payout ($2,118.45, blended eCPM $14.20 with rewarded video leading at $21.80) cleared threshold cleanly. Zero chargebacks.",
+          priority: "Confidential",
+          target_job_codes: ["EXEC-CEO", "EXEC-CFO"],
+          app_slug: "",
+          created_at: yesterday + "T18:20:00Z",
+          reads: [
+            { user_id: "usr-cfo", name: "Elena Vance", role: "cfo", read_at: yesterday + "T18:20:00Z" },
+            { user_id: "usr-ceo", name: "Timothy Bishop-Hall", role: "ceo", read_at: today + "T08:45:00Z" }
+          ],
+          comments: []
+        },
+        {
+          id: "rep-103",
+          author_id: "usr-cmo",
+          author_name: "Maya Lin",
+          author_role: "cmo",
+          author_job_code: "EXEC-CMO",
+          title: "Cubed Loose Ends — guidnic.com Funnel & Discord Spike",
+          body: "Traffic to /cubed-loose-ends/ grew 34% WoW following the Reddit r/iosgaming showcase and Discord Daily Puzzle challenge. Site-to-App-Store click-through is 26.8% on iPhone visitors.\n\nRecommendation: add a short 8-second gameplay loop GIF above the fold once Block Tide goes live.",
+          priority: "FYI",
+          target_job_codes: ["EXEC-ALL", "MGR-PROD", "MGR-GROWTH"],
+          app_slug: "cubed-loose-ends",
+          created_at: threeDaysAgo + "T13:05:00Z",
+          reads: [
+            { user_id: "usr-cmo", name: "Maya Lin", role: "cmo", read_at: threeDaysAgo + "T13:05:00Z" },
+            { user_id: "usr-mgr-games", name: "Marcus Reid", role: "manager", read_at: threeDaysAgo + "T14:30:00Z" }
+          ],
+          comments: []
+        },
+        {
+          id: "rep-104",
+          author_id: "usr-mgr-games",
+          author_name: "Marcus Reid",
+          author_role: "manager",
+          author_job_code: "MGR-PROD",
+          title: "Block Tide 1.0 — Sandbox IAP & Ad Schedule QA Signoff",
+          body: "Verified all 25 non-consumable IAP SKUs in Sandbox including Starter Pack ($7.99) -> Upgrade to Complete ($6.99) conditional visibility. Confirmed 5-rule AdSchedule respects the 3-minute cooldown and 4-game grace period.",
+          priority: "Action Needed",
+          target_job_codes: ["EXEC-CEO", "MGR-PROD", "MGR-QA"],
+          app_slug: "block-tide",
+          created_at: yesterday + "T10:15:00Z",
+          reads: [
+            { user_id: "usr-mgr-games", name: "Marcus Reid", role: "manager", read_at: yesterday + "T10:15:00Z" }
+          ],
+          comments: []
+        },
+        {
+          id: "rep-105",
+          author_id: "usr-mgr-apps",
+          author_name: "Devon Brooks",
+          author_role: "manager",
+          author_job_code: "MGR-ENG",
+          title: "MintScout & FilmDrop — Pre-Launch Telemetry & Mac Catalyst Parity",
+          body: "Offline vision pipelines for MintScout and DSLR pairing in FilmDrop both tested at 99.6%+ crash-free across iPhone 15 Pro Max, iPad Pro 13\", and Apple Silicon Mac. Ready for TestFlight external cohort.",
+          priority: "FYI",
+          target_job_codes: ["EXEC-CEO", "MGR-ENG"],
+          app_slug: "mint-scout",
+          created_at: fiveDaysAgo + "T17:40:00Z",
+          reads: [
+            { user_id: "usr-mgr-apps", name: "Devon Brooks", role: "manager", read_at: fiveDaysAgo + "T17:40:00Z" }
+          ],
+          comments: []
+        }
+      ],
+      payouts: [
+        { provider: "Apple App Store", period: "Nov 2026 (Net 85%)", amount: 3842.10, status: "Pending", expected_date: isoDaysAgo(-12) },
+        { provider: "Google AdMob", period: "Nov 2026", amount: 2118.45, status: "Processing", expected_date: isoDaysAgo(-6) },
+        { provider: "Apple App Store", period: "Oct 2026 (Net 85%)", amount: 3190.65, status: "Paid", expected_date: isoDaysAgo(28) },
+        { provider: "Google AdMob", period: "Oct 2026", amount: 1744.90, status: "Paid", expected_date: isoDaysAgo(21) }
+      ],
+      audit_logs: [
+        { id: "aud-1", actor: "Timothy Bishop-Hall (CEO)", action: "Updated Manager app assignments", details: "Marcus Reid -> Cubed Loose Ends, Block Tide", created_at: today + "T14:25:00Z" },
+        { id: "aud-2", actor: "Elena Vance (CFO)", action: "Exported Monthly Financial CSV", details: "30-day portfolio P&L summary", created_at: yesterday + "T18:22:00Z" },
+        { id: "aud-3", actor: "Maya Lin (CMO)", action: "Published Report", details: "Cubed Loose Ends — guidnic.com Funnel & Discord Spike", created_at: threeDaysAgo + "T13:05:00Z" }
+      ]
+    };
+  }
+
+  function loadDemoState() {
+    try {
+      var raw = localStorage.getItem(STATE_KEY);
+      if (raw) {
+        var parsed = JSON.parse(raw);
+        if (parsed && Array.isArray(parsed.users) && Array.isArray(parsed.reports)) return parsed;
+      }
+    } catch (e) {}
+    var init = createInitialDemoState();
+    saveDemoState(init);
+    return init;
+  }
+
+  function saveDemoState(state) {
+    try {
+      localStorage.setItem(STATE_KEY, JSON.stringify(state));
+    } catch (e) {}
+  }
+
+  /* ---------- Generate realistic 90-day app & website analytics ---------- */
+  var _cachedDemoMetrics = null;
+  function getDemoMetrics() {
+    if (_cachedDemoMetrics) return _cachedDemoMetrics;
+    var rand = mulberry32(20261204);
+
+    // Relative scale profiles per app (Cubed Loose Ends is Live & highest; others reflect TestFlight/pre-launch/soft-launch)
+    var profiles = {
+      "cubed-loose-ends": { dl: 145, dau: 1180, adPerDau: 2.3, ecpm: 14.8, iapRate: 0.036, avgIap: 5.45, ret: [46, 24, 11], spend: 28, revShare: 0.35 },
+      "block-tide":       { dl: 52,  dau: 340,  adPerDau: 2.7, ecpm: 15.6, iapRate: 0.031, avgIap: 5.90, ret: [44, 21, 9],  spend: 12, revShare: 0.30 },
+      "tide-deck":        { dl: 34,  dau: 220,  adPerDau: 2.5, ecpm: 13.9, iapRate: 0.028, avgIap: 5.20, ret: [42, 19, 8],  spend: 8,  revShare: 0.25 },
+      "shade-book":       { dl: 29,  dau: 195,  adPerDau: 2.1, ecpm: 12.8, iapRate: 0.034, avgIap: 4.99, ret: [48, 26, 12], spend: 6,  revShare: 0.20 },
+      "kingsmoor":        { dl: 41,  dau: 285,  adPerDau: 2.4, ecpm: 15.1, iapRate: 0.038, avgIap: 6.10, ret: [45, 23, 10], spend: 10, revShare: 0.22 },
+      "dockside-harbor":  { dl: 8,   dau: 44,   adPerDau: 1.4, ecpm: 11.2, iapRate: 0.015, avgIap: 4.99, ret: [38, 16, 6],  spend: 0,  revShare: 0.10 },
+      "mint-scout":       { dl: 26,  dau: 165,  adPerDau: 0.9, ecpm: 16.5, iapRate: 0.052, avgIap: 5.60, ret: [41, 22, 11], spend: 9,  revShare: 0.15 },
+      "film-drop":        { dl: 19,  dau: 120,  adPerDau: 0.4, ecpm: 14.0, iapRate: 0.064, avgIap: 8.50, ret: [39, 20, 10], spend: 7,  revShare: 0.10 },
+      "trail-badge":      { dl: 22,  dau: 140,  adPerDau: 0.6, ecpm: 13.4, iapRate: 0.048, avgIap: 5.90, ret: [43, 25, 13], spend: 5,  revShare: 0.12 }
+    };
+
+    var appDaily = [];
+    var siteDaily = [];
+
+    for (var day = 89; day >= 0; day--) {
+      var date = isoDaysAgo(day);
+      var growth = 0.72 + ((89 - day) / 89) * 0.56; // gentle upward studio growth
+      var dow = new Date(date + "T12:00:00Z").getUTCDay();
+      var weekendBoost = (dow === 0 || dow === 6) ? 1.18 : 1.0;
+
+      var totalSiteVisitors = 0;
+      var totalSitePageviews = 0;
+      var totalAppStoreClicks = 0;
+      var pageBreakdown = {};
+
+      CFG.APPS.forEach(function (app) {
+        var p = profiles[app.slug];
+        var noise = 0.84 + rand() * 0.34;
+        var downloads = Math.max(1, Math.round(p.dl * growth * weekendBoost * noise));
+        var redownloads = Math.round(downloads * (0.11 + rand() * 0.06));
+        var dau = Math.max(5, Math.round(p.dau * growth * weekendBoost * (0.9 + rand() * 0.22)));
+        var wau = Math.round(dau * (2.6 + rand() * 0.4));
+        var mau = Math.round(dau * (5.4 + rand() * 0.9));
+
+        var adImpressions = Math.round(dau * p.adPerDau * (0.88 + rand() * 0.24));
+        var rewardedShare = 0.34 + rand() * 0.12;
+        var rewardedImpressions = Math.round(adImpressions * rewardedShare);
+        var interstitialImpressions = Math.max(0, adImpressions - rewardedImpressions);
+        var ecpm = +(p.ecpm * (0.92 + rand() * 0.16)).toFixed(2);
+        var fillRate = +(94.5 + rand() * 4.6).toFixed(1);
+        var adRevenue = +((adImpressions / 1000) * ecpm).toFixed(2);
+
+        var iapPurchases = Math.max(0, Math.round(downloads * p.iapRate * (1.2 + rand() * 0.9)));
+        var iapGross = +(iapPurchases * p.avgIap * (0.9 + rand() * 0.2)).toFixed(2);
+        var refunds = rand() < 0.16 && iapPurchases > 1 ? +(4.99).toFixed(2) : 0;
+        var iapNet = +Math.max(0, (iapGross - refunds) * (1 - (CFG.APPLE_COMMISSION_RATE || 0.15))).toFixed(2);
+
+        var skuMix = {};
+        if (iapPurchases > 0 && app.skus && app.skus.length) {
+          var remaining = iapPurchases;
+          app.skus.forEach(function (sku, idx) {
+            if (idx === app.skus.length - 1) {
+              skuMix[sku] = remaining;
+            } else {
+              var qty = Math.round(remaining * (idx === 0 ? 0.42 : idx === 1 ? 0.38 : 0.45));
+              skuMix[sku] = qty;
+              remaining = Math.max(0, remaining - qty);
+            }
+          });
+        }
+
+        var d1 = +(p.ret[0] + (rand() * 5 - 2.5)).toFixed(1);
+        var d7 = +(p.ret[1] + (rand() * 3.2 - 1.6)).toFixed(1);
+        var d30 = +(p.ret[2] + (rand() * 2.0 - 1.0)).toFixed(1);
+        var spend = +(p.spend * (0.85 + rand() * 0.3)).toFixed(2);
+
+        appDaily.push({
+          metric_date: date,
+          app_slug: app.slug,
+          downloads: downloads,
+          redownloads: redownloads,
+          dau: dau,
+          wau: wau,
+          mau: mau,
+          d1_ret: d1,
+          d7_ret: d7,
+          d30_ret: d30,
+          ad_impressions: adImpressions,
+          interstitial_impressions: interstitialImpressions,
+          rewarded_impressions: rewardedImpressions,
+          ad_revenue: adRevenue,
+          ecpm: ecpm,
+          fill_rate: fillRate,
+          iap_purchases: iapPurchases,
+          iap_gross_revenue: iapGross,
+          iap_net_revenue: iapNet,
+          refunds: refunds,
+          iap_sku_breakdown: skuMix,
+          marketing_spend: spend,
+          crash_free_rate: app.crashFree,
+          avg_rating: app.rating,
+          review_count: app.reviews
+        });
+
+        var pageVisitors = Math.max(4, Math.round(downloads * (1.35 + rand() * 0.5)));
+        var pageClicks = Math.round(pageVisitors * (0.21 + rand() * 0.1));
+        totalSiteVisitors += pageVisitors;
+        totalSitePageviews += Math.round(pageVisitors * (1.65 + rand() * 0.4));
+        totalAppStoreClicks += pageClicks;
+        pageBreakdown[app.slug] = { visitors: pageVisitors, pageviews: Math.round(pageVisitors * 1.7), clicks: pageClicks };
+      });
+
+      var homeVisitors = Math.round(totalSiteVisitors * 0.42);
+      var communityVisitors = Math.round(totalSiteVisitors * 0.14);
+      totalSiteVisitors += homeVisitors + communityVisitors;
+      totalSitePageviews += Math.round((homeVisitors + communityVisitors) * 1.85);
+
+      siteDaily.push({
+        metric_date: date,
+        visitors: totalSiteVisitors,
+        pageviews: totalSitePageviews,
+        appstore_clicks: totalAppStoreClicks,
+        home_visitors: homeVisitors,
+        community_visitors: communityVisitors,
+        by_app: pageBreakdown,
+        sources: {
+          "Organic Search": Math.round(totalSiteVisitors * 0.36),
+          "App Store / In-App": Math.round(totalSiteVisitors * 0.24),
+          "Discord & Reddit": Math.round(totalSiteVisitors * 0.19),
+          "Direct": Math.round(totalSiteVisitors * 0.13),
+          "Social (IG / X / TikTok)": Math.round(totalSiteVisitors * 0.08)
+        },
+        countries: {
+          "United States": Math.round(totalSiteVisitors * 0.56),
+          "United Kingdom": Math.round(totalSiteVisitors * 0.12),
+          "Canada": Math.round(totalSiteVisitors * 0.10),
+          "Germany": Math.round(totalSiteVisitors * 0.07),
+          "Australia": Math.round(totalSiteVisitors * 0.06),
+          "Other": Math.round(totalSiteVisitors * 0.09)
+        },
+        devices: {
+          iPhone: Math.round(totalSiteVisitors * 0.64),
+          iPad: Math.round(totalSiteVisitors * 0.14),
+          Desktop: Math.round(totalSiteVisitors * 0.22)
+        }
+      });
+    }
+
+    // Fold in any locally recorded browser visits/clicks during preview
+    try {
+      var localEvents = JSON.parse(localStorage.getItem(SITE_LOCAL_EVENTS_KEY) || "[]");
+      if (localEvents.length && siteDaily.length) {
+        var todayRow = siteDaily[siteDaily.length - 1];
+        localEvents.forEach(function (ev) {
+          if (ev.event_type === "pageview") {
+            todayRow.pageviews += 1;
+            if (ev.app_slug && todayRow.by_app[ev.app_slug]) {
+              todayRow.by_app[ev.app_slug].pageviews += 1;
+            }
+          } else if (ev.event_type === "appstore_click") {
+            todayRow.appstore_clicks += 1;
+            if (ev.app_slug && todayRow.by_app[ev.app_slug]) {
+              todayRow.by_app[ev.app_slug].clicks += 1;
+            }
+          }
+        });
+      }
+    } catch (e) {}
+
+    _cachedDemoMetrics = { appDaily: appDaily, siteDaily: siteDaily };
+    return _cachedDemoMetrics;
+  }
+
+  /* ---------- Supabase Loader (only used when SUPABASE_URL is set) ---------- */
+  function ensureSupabase() {
+    if (!isLive) return Promise.resolve(null);
+    if (sbClient) return Promise.resolve(sbClient);
+    if (sbLoadPromise) return sbLoadPromise;
+
+    sbLoadPromise = new Promise(function (resolve, reject) {
+      function initClient() {
+        try {
+          sbClient = window.supabase.createClient(CFG.SUPABASE_URL, CFG.SUPABASE_ANON_KEY, {
+            auth: { persistSession: true, autoRefreshToken: true }
+          });
+          resolve(sbClient);
+        } catch (err) {
+          reject(err);
+        }
+      }
+      if (window.supabase && window.supabase.createClient) {
+        initClient();
+        return;
+      }
+      var s = document.createElement("script");
+      s.src = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js";
+      s.async = true;
+      s.onload = initClient;
+      s.onerror = function () { reject(new Error("Could not load Supabase SDK")); };
+      document.head.appendChild(s);
+    });
+    return sbLoadPromise;
+  }
+
+  /* ---------- Session & Permission Helpers ---------- */
+  function getDemoSessionSync() {
+    if (isLive) return null;
+    try {
+      var raw = localStorage.getItem(SESSION_KEY);
+      if (!raw) return null;
+      var sess = JSON.parse(raw);
+      if (!sess || !sess.user_id) return null;
+      var st = loadDemoState();
+      var u = st.users.find(function (x) { return x.id === sess.user_id && x.active; });
+      return u || null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function isExec(user) {
+    if (!user) return false;
+    return user.role === "ceo" || user.role === "cfo" || user.role === "cmo";
+  }
+
+  function isCEO(user) {
+    return Boolean(user && user.role === "ceo");
+  }
+
+  function canManageAccounts(user) {
+    return Boolean(user && (user.role === "ceo" || user.can_manage_accounts === true));
+  }
+
+  function getAuthorizedApps(user) {
+    if (!user) return [];
+    if (isExec(user)) return CFG.APPS.slice();
+    var assigned = user.assigned_apps || [];
+    return CFG.APPS.filter(function (a) { return assigned.indexOf(a.slug) !== -1; });
+  }
+
+  function canAccessApp(user, slug) {
+    if (!user) return false;
+    if (isExec(user)) return true;
+    return (user.assigned_apps || []).indexOf(slug) !== -1;
+  }
+
+  function canReadReport(user, report) {
+    if (!user || !report) return false;
+    if (isExec(user)) return true;
+    if (report.author_id === user.id) return true;
+    var targets = report.target_job_codes || [];
+    var jobMatch = targets.indexOf("ALL-STAFF") !== -1 || targets.indexOf(user.job_code) !== -1;
+    if (!jobMatch) return false;
+    if (!report.app_slug) return true;
+    return canAccessApp(user, report.app_slug);
+  }
+
+  /* ---------- Public API: window.GuidnicPortal ---------- */
+  var Portal = {
+    isLive: isLive,
+    config: CFG,
+    isExec: isExec,
+    isCEO: isCEO,
+    canManageAccounts: canManageAccounts,
+    getAuthorizedApps: getAuthorizedApps,
+    canAccessApp: canAccessApp,
+    canReadReport: canReadReport,
+    getDemoSessionSync: getDemoSessionSync,
+
+    getCurrentUser: async function () {
+      if (!isLive) return getDemoSessionSync();
+      var sb = await ensureSupabase();
+      var res = await sb.auth.getSession();
+      var session = res.data && res.data.session;
+      if (!session || !session.user) return null;
+
+      var profRes = await sb
+        .from("profiles")
+        .select("user_id, email, guidnic_email, email_routing_status, full_name, role, job_code, can_manage_accounts, active, last_login_at")
+        .eq("user_id", session.user.id)
+        .single();
+      if (profRes.error || !profRes.data || !profRes.data.active) return null;
+
+      var profile = profRes.data;
+      var assigned = CFG.APPS.map(function (a) { return a.slug; });
+      if (profile.role === "manager") {
+        var asgRes = await sb
+          .from("manager_app_assignments")
+          .select("app_slug")
+          .eq("user_id", session.user.id);
+        assigned = (asgRes.data || []).map(function (r) { return r.app_slug; });
+      }
+      return {
+        id: profile.user_id,
+        email: profile.email,
+        guidnic_email: profile.guidnic_email || "",
+        email_routing_status: profile.email_routing_status || "manual_dns",
+        full_name: profile.full_name,
+        role: profile.role,
+        job_code: profile.job_code,
+        can_manage_accounts: Boolean(profile.role === "ceo" || profile.can_manage_accounts),
+        assigned_apps: assigned,
+        active: profile.active,
+        last_login_at: profile.last_login_at
+      };
+    },
+
+    signIn: async function (email, password) {
+      email = (email || "").trim().toLowerCase();
+      if (!isLive) {
+        var st = loadDemoState();
+        var user = st.users.find(function (u) {
+          return u.email.toLowerCase() === email || (u.guidnic_email && u.guidnic_email.toLowerCase() === email);
+        });
+        if (!user) throw new Error("Account not found in Preview Mode. Try one of the quick persona buttons below.");
+        if (!user.active) throw new Error("This account has been disabled by the CEO.");
+        user.last_login_at = new Date().toISOString();
+        st.audit_logs.unshift({
+          id: "aud-" + Date.now(),
+          actor: user.full_name + " (" + (CFG.ROLES[user.role] ? CFG.ROLES[user.role].label : user.role) + ")",
+          action: "Signed in",
+          details: "Portal session started",
+          created_at: new Date().toISOString()
+        });
+        saveDemoState(st);
+        localStorage.setItem(SESSION_KEY, JSON.stringify({ user_id: user.id }));
+        return user;
+      }
+      var sb = await ensureSupabase();
+      var loginEmail = email;
+      if (email.indexOf("@guidnic.com") !== -1) {
+        try {
+          var resolved = await sb.rpc("resolve_login_email", { p_identifier: email });
+          if (!resolved.error && resolved.data) loginEmail = String(resolved.data).trim().toLowerCase();
+        } catch (e) {}
+      }
+      var res = await sb.auth.signInWithPassword({ email: loginEmail, password: password });
+      if (res.error) throw res.error;
+      await sb.from("profiles").update({ last_login_at: new Date().toISOString() }).eq("user_id", res.data.user.id);
+      return await Portal.getCurrentUser();
+    },
+
+    signOut: async function () {
+      if (!isLive) {
+        localStorage.removeItem(SESSION_KEY);
+        return;
+      }
+      var sb = await ensureSupabase();
+      await sb.auth.signOut();
+    },
+
+    resetPassword: async function (email) {
+      if (!isLive) {
+        return "Preview Mode: password reset emails are sent automatically once Supabase is connected.";
+      }
+      var sb = await ensureSupabase();
+      var res = await sb.auth.resetPasswordForEmail(email, {
+        redirectTo: window.location.origin + "/portal/login.html"
+      });
+      if (res.error) throw res.error;
+      return "Password reset email sent to " + email + ".";
+    },
+
+    updatePassword: async function (newPassword) {
+      if (!isLive) return true;
+      var sb = await ensureSupabase();
+      var res = await sb.auth.updateUser({ password: newPassword });
+      if (res.error) throw res.error;
+      return true;
+    },
+
+    hasAuthRedirectToken: function () {
+      var h = (window.location.hash || "") + "&" + (window.location.search || "");
+      return /(type=invite|type=recovery|access_token=|code=)/i.test(h);
+    },
+
+    /* ---------- Analytics Fetch ---------- */
+    fetchAnalytics: async function (user, days) {
+      days = days || 30;
+      var cutoff = isoDaysAgo(days - 1);
+      var allowedSlugs = getAuthorizedApps(user).map(function (a) { return a.slug; });
+
+      if (!isLive) {
+        var demo = getDemoMetrics();
+        var st = loadDemoState();
+        var appRows = demo.appDaily.filter(function (r) {
+          return r.metric_date >= cutoff && allowedSlugs.indexOf(r.app_slug) !== -1;
+        });
+        var siteRows = demo.siteDaily.filter(function (r) { return r.metric_date >= cutoff; }).map(function (row) {
+          if (isExec(user)) return row;
+          // Manager only sees website traffic & clicks for their assigned apps
+          var filteredByApp = {};
+          var v = 0, pv = 0, clk = 0;
+          allowedSlugs.forEach(function (slug) {
+            if (row.by_app[slug]) {
+              filteredByApp[slug] = row.by_app[slug];
+              v += row.by_app[slug].visitors;
+              pv += row.by_app[slug].pageviews;
+              clk += row.by_app[slug].clicks;
+            }
+          });
+          return {
+            metric_date: row.metric_date,
+            visitors: v,
+            pageviews: pv,
+            appstore_clicks: clk,
+            home_visitors: 0,
+            community_visitors: 0,
+            by_app: filteredByApp,
+            sources: row.sources,
+            countries: row.countries,
+            devices: row.devices
+          };
+        });
+        return {
+          appDaily: appRows,
+          siteDaily: siteRows,
+          payouts: isExec(user) ? st.payouts : []
+        };
+      }
+
+      var sb = await ensureSupabase();
+      // Server-side Postgres RLS automatically restricts Managers to assigned apps
+      var appRes = await sb
+        .from("app_daily_metrics")
+        .select("*")
+        .gte("metric_date", cutoff)
+        .order("metric_date", { ascending: true });
+      if (appRes.error) throw appRes.error;
+
+      var payoutRows = [];
+      if (isExec(user)) {
+        var payRes = await sb.from("payouts").select("*").order("expected_date", { ascending: false });
+        if (!payRes.error) payoutRows = payRes.data || [];
+      }
+
+      var evRes = await sb
+        .from("site_events")
+        .select("created_at, session_hash, event_type, path, app_slug, referrer_host, utm_source, country, device_type")
+        .gte("created_at", cutoff + "T00:00:00Z");
+
+      var siteMap = {};
+      (evRes.data || []).forEach(function (ev) {
+        var d = (ev.created_at || "").slice(0, 10);
+        if (!siteMap[d]) {
+          siteMap[d] = {
+            metric_date: d,
+            _sessions: {},
+            visitors: 0,
+            pageviews: 0,
+            appstore_clicks: 0,
+            home_visitors: 0,
+            community_visitors: 0,
+            by_app: {},
+            sources: {},
+            countries: {},
+            devices: {}
+          };
+        }
+        var row = siteMap[d];
+        if (ev.session_hash && !row._sessions[ev.session_hash]) {
+          row._sessions[ev.session_hash] = true;
+          row.visitors += 1;
+          var src = ev.utm_source || ev.referrer_host || "Direct";
+          row.sources[src] = (row.sources[src] || 0) + 1;
+          var ctry = ev.country || "Unknown";
+          row.countries[ctry] = (row.countries[ctry] || 0) + 1;
+          var dev = ev.device_type || "Desktop";
+          row.devices[dev] = (row.devices[dev] || 0) + 1;
+        }
+        if (ev.event_type === "pageview") row.pageviews += 1;
+        if (ev.event_type === "appstore_click") row.appstore_clicks += 1;
+        if (ev.app_slug) {
+          if (!row.by_app[ev.app_slug]) row.by_app[ev.app_slug] = { visitors: 0, pageviews: 0, clicks: 0 };
+          if (ev.event_type === "pageview") {
+            row.by_app[ev.app_slug].pageviews += 1;
+            row.by_app[ev.app_slug].visitors += 1;
+          }
+          if (ev.event_type === "appstore_click") row.by_app[ev.app_slug].clicks += 1;
+        }
+      });
+
+      var siteDaily = Object.keys(siteMap).sort().map(function (k) { return siteMap[k]; });
+      return {
+        appDaily: appRes.data || [],
+        siteDaily: siteDaily,
+        payouts: payoutRows
+      };
+    },
+
+    /* ---------- Reports CRUD ---------- */
+    fetchReports: async function (user) {
+      if (!isLive) {
+        var st = loadDemoState();
+        return st.reports.filter(function (r) { return canReadReport(user, r); });
+      }
+      var sb = await ensureSupabase();
+      var res = await sb
+        .from("reports")
+        .select("*, author:profiles!reports_author_id_fkey(full_name, role, job_code), report_reads(user_id, read_at, reader:profiles!report_reads_user_id_fkey(full_name, role)), report_comments(id, body, created_at, commenter:profiles!report_comments_author_id_fkey(full_name, role))")
+        .order("created_at", { ascending: false });
+      if (res.error) throw res.error;
+      return (res.data || []).map(function (r) {
+        return {
+          id: r.id,
+          author_id: r.author_id,
+          author_name: r.author ? r.author.full_name : "Team Member",
+          author_role: r.author ? r.author.role : "manager",
+          author_job_code: r.author ? r.author.job_code : "",
+          title: r.title,
+          body: r.body,
+          priority: r.priority,
+          target_job_codes: r.target_job_codes || [],
+          app_slug: r.app_slug || "",
+          created_at: r.created_at,
+          reads: (r.report_reads || []).map(function (rr) {
+            return {
+              user_id: rr.user_id,
+              name: rr.reader ? rr.reader.full_name : "User",
+              role: rr.reader ? rr.reader.role : "",
+              read_at: rr.read_at
+            };
+          }),
+          comments: (r.report_comments || []).map(function (c) {
+            return {
+              id: c.id,
+              author_name: c.commenter ? c.commenter.full_name : "User",
+              author_role: c.commenter ? c.commenter.role : "",
+              body: c.body,
+              created_at: c.created_at
+            };
+          })
+        };
+      });
+    },
+
+    createReport: async function (user, payload) {
+      if (!isLive) {
+        var st = loadDemoState();
+        var rep = {
+          id: "rep-" + Date.now(),
+          author_id: user.id,
+          author_name: user.full_name,
+          author_role: user.role,
+          author_job_code: user.job_code,
+          title: payload.title.trim(),
+          body: payload.body.trim(),
+          priority: payload.priority || "FYI",
+          target_job_codes: payload.target_job_codes.length ? payload.target_job_codes : ["EXEC-ALL"],
+          app_slug: payload.app_slug || "",
+          created_at: new Date().toISOString(),
+          reads: [{ user_id: user.id, name: user.full_name, role: user.role, read_at: new Date().toISOString() }],
+          comments: []
+        };
+        st.reports.unshift(rep);
+        st.audit_logs.unshift({
+          id: "aud-" + Date.now(),
+          actor: user.full_name + " (" + CFG.ROLES[user.role].label + ")",
+          action: "Published Report",
+          details: rep.title + " -> " + rep.target_job_codes.join(", "),
+          created_at: new Date().toISOString()
+        });
+        saveDemoState(st);
+        return rep;
+      }
+      var sb = await ensureSupabase();
+      var res = await sb.from("reports").insert({
+        author_id: user.id,
+        title: payload.title.trim(),
+        body: payload.body.trim(),
+        priority: payload.priority || "FYI",
+        target_job_codes: payload.target_job_codes,
+        app_slug: payload.app_slug || null
+      }).select().single();
+      if (res.error) throw res.error;
+      await sb.from("report_reads").upsert({ report_id: res.data.id, user_id: user.id });
+      return res.data;
+    },
+
+    markReportRead: async function (user, reportId) {
+      if (!isLive) {
+        var st = loadDemoState();
+        var rep = st.reports.find(function (r) { return r.id === reportId; });
+        if (rep && !rep.reads.some(function (x) { return x.user_id === user.id; })) {
+          rep.reads.push({ user_id: user.id, name: user.full_name, role: user.role, read_at: new Date().toISOString() });
+          saveDemoState(st);
+        }
+        return;
+      }
+      var sb = await ensureSupabase();
+      await sb.from("report_reads").upsert({ report_id: reportId, user_id: user.id, read_at: new Date().toISOString() });
+    },
+
+    addReportComment: async function (user, reportId, body) {
+      if (!isLive) {
+        var st = loadDemoState();
+        var rep = st.reports.find(function (r) { return r.id === reportId; });
+        if (!rep) return;
+        rep.comments.push({
+          id: "cmt-" + Date.now(),
+          author_name: user.full_name,
+          author_role: user.role,
+          body: body.trim(),
+          created_at: new Date().toISOString()
+        });
+        saveDemoState(st);
+        return;
+      }
+      var sb = await ensureSupabase();
+      var res = await sb.from("report_comments").insert({
+        report_id: reportId,
+        author_id: user.id,
+        body: body.trim()
+      });
+      if (res.error) throw res.error;
+    },
+
+    /* ---------- CEO / Delegated Account Admin ---------- */
+    fetchTeamAndAudit: async function (user) {
+      if (!canManageAccounts(user)) throw new Error("Account management permission required (CEO or delegated admin).");
+      if (!isLive) {
+        var st = loadDemoState();
+        return { users: st.users, audit_logs: st.audit_logs };
+      }
+      var sb = await ensureSupabase();
+      var pRes = await sb.from("profiles").select("*").order("role", { ascending: true });
+      var aRes = await sb.from("manager_app_assignments").select("*");
+      var lRes = await sb.from("audit_logs").select("*").order("created_at", { ascending: false }).limit(40);
+      var byUser = {};
+      (aRes.data || []).forEach(function (r) {
+        if (!byUser[r.user_id]) byUser[r.user_id] = [];
+        byUser[r.user_id].push(r.app_slug);
+      });
+      var users = (pRes.data || []).map(function (p) {
+        return {
+          id: p.user_id,
+          email: p.email,
+          guidnic_email: p.guidnic_email || "",
+          email_routing_status: p.email_routing_status || "manual_dns",
+          full_name: p.full_name,
+          role: p.role,
+          job_code: p.job_code,
+          can_manage_accounts: Boolean(p.role === "ceo" || p.can_manage_accounts),
+          assigned_apps: p.role === "manager" ? (byUser[p.user_id] || []) : CFG.APPS.map(function (x) { return x.slug; }),
+          active: p.active,
+          last_login_at: p.last_login_at
+        };
+      });
+      return { users: users, audit_logs: lRes.data || [] };
+    },
+
+    defaultEmailForJobCode: function (jobCode) {
+      var found = (CFG.JOB_CODES || []).find(function (j) { return j.code === jobCode; });
+      return (found && found.defaultEmail) || "";
+    },
+
+    saveTeamMember: async function (actor, member) {
+      if (!canManageAccounts(actor)) throw new Error("Account management permission required.");
+      if (!isCEO(actor) && member.role === "ceo") {
+        throw new Error("Only the CEO can assign or modify the CEO role.");
+      }
+      var titledEmail = (member.guidnic_email || Portal.defaultEmailForJobCode(member.job_code) || "").trim().toLowerCase();
+
+      if (!isLive) {
+        var st = loadDemoState();
+        var existing = st.users.find(function (u) { return u.id === member.id; });
+        if (existing && existing.role === "ceo" && !isCEO(actor)) {
+          throw new Error("Only the CEO can modify the CEO account.");
+        }
+        var apps = member.role === "manager" ? (member.assigned_apps || []) : CFG.APPS.map(function (a) { return a.slug; });
+        var allowManage = existing ? Boolean(existing.can_manage_accounts) : false;
+        if (isCEO(actor) && typeof member.can_manage_accounts === "boolean") {
+          allowManage = member.role === "ceo" ? true : member.can_manage_accounts;
+        }
+        // Automatically transfer titled @guidnic.com email from any previous holder
+        var prevHolder = null;
+        if (titledEmail && member.active !== false) {
+          prevHolder = st.users.find(function (u) {
+            return u.guidnic_email && u.guidnic_email.toLowerCase() === titledEmail && (!existing || u.id !== existing.id);
+          });
+          if (prevHolder) {
+            prevHolder.guidnic_email = "";
+            prevHolder.email_routing_status = "disabled";
+          }
+        }
+        var actorLabel = actor.full_name + " (" + (CFG.ROLES[actor.role] ? CFG.ROLES[actor.role].label : actor.role) + ")";
+        if (existing) {
+          existing.full_name = member.full_name;
+          existing.role = member.role;
+          existing.job_code = member.job_code;
+          existing.guidnic_email = titledEmail;
+          existing.email_routing_status = titledEmail && member.active ? "active" : "disabled";
+          existing.assigned_apps = apps;
+          existing.can_manage_accounts = allowManage;
+          existing.active = member.active;
+          st.audit_logs.unshift({
+            id: "aud-" + Date.now(),
+            actor: actorLabel,
+            action: prevHolder ? "Moved " + titledEmail + " from " + prevHolder.full_name + " to " + member.full_name : "Updated access for " + member.full_name,
+            details: member.role.toUpperCase() + " · " + member.job_code + (titledEmail ? " · " + titledEmail + " -> " + existing.email : "") + (member.role === "manager" ? " · Apps: " + (apps.join(", ") || "None") : " · All Apps"),
+            created_at: new Date().toISOString()
+          });
+        } else {
+          if (st.users.some(function (u) { return u.email.toLowerCase() === member.email.trim().toLowerCase(); })) {
+            throw new Error("An account with that email already exists.");
+          }
+          st.users.push({
+            id: "usr-" + Date.now(),
+            email: member.email.trim().toLowerCase(),
+            guidnic_email: titledEmail,
+            email_routing_status: titledEmail ? "active" : "disabled",
+            full_name: member.full_name.trim(),
+            role: member.role,
+            job_code: member.job_code,
+            assigned_apps: apps,
+            can_manage_accounts: allowManage,
+            active: true,
+            last_login_at: null
+          });
+          st.audit_logs.unshift({
+            id: "aud-" + Date.now(),
+            actor: actorLabel,
+            action: prevHolder ? "Created " + member.full_name + " & moved " + titledEmail + " from " + prevHolder.full_name : "Created account for " + member.full_name,
+            details: member.email + " (" + member.role.toUpperCase() + " / " + member.job_code + (titledEmail ? " · " + titledEmail : "") + ")",
+            created_at: new Date().toISOString()
+          });
+        }
+        saveDemoState(st);
+        return;
+      }
+
+      var sb = await ensureSupabase();
+      var fnBody = member.id
+        ? {
+            action: "update_member",
+            user_id: member.id,
+            full_name: member.full_name.trim(),
+            role: member.role,
+            job_code: member.job_code,
+            guidnic_email: titledEmail,
+            assigned_apps: member.role === "manager" ? (member.assigned_apps || []) : [],
+            can_manage_accounts: isCEO(actor) ? Boolean(member.can_manage_accounts) : undefined,
+            active: Boolean(member.active)
+          }
+        : {
+            action: "create",
+            email: member.email.trim().toLowerCase(),
+            full_name: member.full_name.trim(),
+            role: member.role,
+            job_code: member.job_code,
+            guidnic_email: titledEmail,
+            assigned_apps: member.role === "manager" ? (member.assigned_apps || []) : [],
+            can_manage_accounts: isCEO(actor) ? Boolean(member.can_manage_accounts) : false
+          };
+
+      var fnRes = await sb.functions.invoke("create-team-account", { body: fnBody });
+      if (fnRes.error) {
+        throw new Error(fnRes.error.message || "Edge Function error — make sure the updated `create-team-account` function is deployed.");
+      }
+      if (fnRes.data && fnRes.data.error) {
+        throw new Error(fnRes.data.error);
+      }
+      return fnRes.data;
+    },
+
+    syncMemberEmail: async function (actor, userId, guidnicEmail) {
+      if (!canManageAccounts(actor)) throw new Error("Account management permission required.");
+      if (!isLive) return { ok: true, status: "active", note: "Preview Mode: forwarding active." };
+      var sb = await ensureSupabase();
+      var res = await sb.functions.invoke("create-team-account", {
+        body: { action: "sync_email", user_id: userId, guidnic_email: guidnicEmail }
+      });
+      if (res.error) throw new Error(res.error.message || "Could not sync email routing.");
+      if (res.data && res.data.error) throw new Error(res.data.error);
+      return res.data;
+    },
+
+    /* ---------- Privacy-First Site Visit & App Store Click Beacon ---------- */
+    logSiteEvent: function (eventType, appSlug) {
+      try {
+        if (window.location.pathname.indexOf("/portal/") === 0) return; // Don't count internal portal visits as public traffic
+        var sid = sessionStorage.getItem("guidnic_sid");
+        if (!sid) {
+          sid = Math.random().toString(36).slice(2) + Date.now().toString(36);
+          sessionStorage.setItem("guidnic_sid", sid);
+        }
+        var refHost = "";
+        try {
+          if (document.referrer) {
+            var u = new URL(document.referrer);
+            if (u.hostname !== window.location.hostname) refHost = u.hostname;
+          }
+        } catch (e) {}
+        var params = new URLSearchParams(window.location.search);
+        var ua = navigator.userAgent || "";
+        var deviceType = /iPad|Tablet/i.test(ua) ? "iPad" : /iPhone|Mobile|Android/i.test(ua) ? "iPhone" : "Desktop";
+        var payload = {
+          p_session_hash: sid,
+          p_event_type: eventType,
+          p_path: window.location.pathname || "/",
+          p_app_slug: appSlug || null,
+          p_referrer_host: refHost || null,
+          p_utm_source: params.get("utm_source") || null,
+          p_utm_campaign: params.get("utm_campaign") || null,
+          p_device_type: deviceType
+        };
+
+        if (!isLive) {
+          var list = JSON.parse(localStorage.getItem(SITE_LOCAL_EVENTS_KEY) || "[]");
+          list.push({ event_type: eventType, app_slug: appSlug || null, path: payload.p_path, ts: Date.now() });
+          if (list.length > 200) list = list.slice(-200);
+          localStorage.setItem(SITE_LOCAL_EVENTS_KEY, JSON.stringify(list));
+          return;
+        }
+        ensureSupabase().then(function (sb) {
+          if (sb) sb.rpc("log_site_event", payload);
+        });
+      } catch (e) {}
+    },
+
+    /* ---------- Quick App Summary for In-Page Exec Snapshot Bar ---------- */
+    getAppQuickSummary: async function (user, slug) {
+      if (!canAccessApp(user, slug)) return null;
+      var data = await Portal.fetchAnalytics(user, 30);
+      var rows = data.appDaily.filter(function (r) { return r.app_slug === slug; });
+      if (!rows.length) return null;
+      var dl = 0, adRev = 0, iapNet = 0, imps = 0, dauSum = 0, d1Sum = 0;
+      rows.forEach(function (r) {
+        dl += Number(r.downloads || 0);
+        adRev += Number(r.ad_revenue || 0);
+        iapNet += Number(r.iap_net_revenue || 0);
+        imps += Number(r.ad_impressions || 0);
+        dauSum += Number(r.dau || 0);
+        d1Sum += Number(r.d1_ret || 0);
+      });
+      return {
+        downloads30d: dl,
+        totalNet30d: +(adRev + iapNet).toFixed(2),
+        adRev30d: +adRev.toFixed(2),
+        iapNet30d: +iapNet.toFixed(2),
+        impressions30d: imps,
+        avgDau: Math.round(dauSum / rows.length),
+        avgD1: +(d1Sum / rows.length).toFixed(1)
+      };
+    },
+
+    /* ---------- Utilities ---------- */
+    fmtMoney: function (n) {
+      return "$" + Number(n || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    },
+    fmtInt: function (n) {
+      return Math.round(Number(n || 0)).toLocaleString("en-US");
+    },
+    fmtPct: function (n) {
+      return Number(n || 0).toFixed(1) + "%";
+    },
+    appBySlug: function (slug) {
+      return CFG.APPS.find(function (a) { return a.slug === slug; }) || null;
+    },
+    downloadCSV: function (filename, headers, rows) {
+      var esc = function (v) {
+        var s = String(v == null ? "" : v);
+        return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+      };
+      var lines = [headers.map(esc).join(",")].concat(rows.map(function (r) { return r.map(esc).join(","); }));
+      var blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+  };
+
+  window.GuidnicPortal = Portal;
+})();

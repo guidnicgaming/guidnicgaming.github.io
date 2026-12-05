@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Team &amp; Access · Guidnic Exec Portal</title>
+<link rel="icon" href="/assets/logo.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/favicon.png" type="image/png">
+<link rel="stylesheet" href="/assets/style.css">
+<link rel="stylesheet" href="/assets/portal.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="/"><img class="brand-logo" src="/assets/logo.svg" alt="" width="30" height="30">Guidnic Gaming</a>
+    <button class="nav-toggle" type="button" aria-label="Toggle navigation" aria-expanded="false"><span></span><span></span><span></span></button>
+    <nav class="nav"><a href="/#games">Games</a><a href="/#apps">Apps</a><a href="/community/">Community</a><a href="/#about">About</a><a href="/#contact">Contact</a></nav>
+  </div>
+</header>
+
+<div id="modeRibbon" class="mode-ribbon" style="display:none">
+  <div class="portal-wrap">
+    <span><strong>Preview Mode:</strong> Changes made here immediately take effect when you switch personas to test Manager or delegated Exec access.</span>
+    <a href="/portal/login.html" id="switchPersonaLink">Switch Role / Persona</a>
+  </div>
+</div>
+
+<section class="portal-banner">
+  <div class="portal-wrap portal-banner-row">
+    <div>
+      <p class="eyebrow" id="roleEyebrow">Access Control &amp; Provisioning</p>
+      <h1>Team, Roles &amp; App Permissions</h1>
+      <p id="scopeSummary">Only the CEO can create Exec &amp; Manager accounts by default; delegation can be toggled on per user whenever ready.</p>
+    </div>
+    <div class="toolbar-group" id="bannerActions" style="display:none">
+      <button class="p-btn p-btn-amber p-btn-sm" id="addMemberBtn" type="button">+ Create Exec / Manager Account</button>
+    </div>
+  </div>
+</section>
+
+<main class="portal-main">
+  <div class="portal-wrap" id="teamRoot"></div>
+</main>
+
+<!-- Create / Edit Team Member Modal -->
+<div class="modal-backdrop" id="memberModal" role="dialog" aria-modal="true" aria-labelledby="memberModalTitle">
+  <div class="modal-card">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+      <h2 id="memberModalTitle" style="margin:0;color:var(--navy)">Team Account</h2>
+      <button type="button" class="p-btn p-btn-ghost p-btn-sm" id="closeMemberBtn">Close</button>
+    </div>
+    <form id="memberForm">
+      <input type="hidden" id="mId">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+        <div class="form-field">
+          <label for="mName">Full Name</label>
+          <input class="p-input" id="mName" required placeholder="e.g., Alex Rivera">
+        </div>
+        <div class="form-field">
+          <label for="mEmail">Personal Sign-Up &amp; Forwarding Email</label>
+          <input class="p-input" id="mEmail" type="email" required placeholder="person@gmail.com">
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+        <div class="form-field">
+          <label for="mRole">Role</label>
+          <select class="p-select" id="mRole">
+            <option value="manager">Manager (Assigned Apps Only)</option>
+            <option value="cfo">CFO (Executive — All Apps)</option>
+            <option value="cmo">CMO (Executive — All Apps)</option>
+            <option value="ceo" id="ceoRoleOption">CEO (Founder &amp; Primary Admin)</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label for="mJobCode">Job Title / Code</label>
+          <select class="p-select" id="mJobCode"></select>
+        </div>
+      </div>
+
+      <div class="form-field">
+        <label for="mGuidnicEmail">Titled @guidnic.com Forwarding Alias (follows Job Title)</label>
+        <input class="p-input" id="mGuidnicEmail" type="email" placeholder="cfo@guidnic.com">
+        <div style="font-size:12px;color:var(--muted);margin-top:4px">Emails sent to this titled <code>@guidnic.com</code> address funnel directly to their personal email above. If someone changes job titles, this alias automatically moves to the new holder.</div>
+      </div>
+
+      <div class="form-field" id="appsAssignWrap">
+        <label>Assigned Apps (Manager sees Exec panel, Analytics &amp; Reports ONLY for checked apps)</label>
+        <div id="appsCheckGrid" class="check-grid"></div>
+      </div>
+
+      <div class="form-field" id="delegateWrap" style="display:none">
+        <div class="toggle-row">
+          <div>
+            <strong>Delegate Account Creation Power</strong>
+            <span>Toggled OFF by default. Enable only when you want this person to create &amp; manage Exec/Manager accounts later.</span>
+          </div>
+          <input type="checkbox" id="mCanManage" style="width:20px;height:20px;cursor:pointer">
+        </div>
+      </div>
+
+      <div class="form-field" id="activeWrap">
+        <label class="check-chip" style="justify-content:space-between">
+          <span><strong>Account Active</strong> (uncheck to suspend login)</span>
+          <input type="checkbox" id="mActive" checked>
+        </label>
+      </div>
+
+      <div id="memberMsg" class="form-msg"></div>
+      <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:16px">
+        <button type="button" class="p-btn p-btn-ghost" id="cancelMemberBtn">Cancel</button>
+        <button type="submit" class="p-btn p-btn-primary">Save Account</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <span>© 2026 Guidnic LLC</span>
+    <span><a href="/">Guidnic Home</a><a href="/portal/analytics.html">Analytics</a><a href="/portal/reports.html">Reports</a></span>
+  </div>
+</footer>
+
+<script src="/assets/portal-config.js"></script>
+<script src="/assets/portal-auth.js"></script>
+<script src="/assets/nav.js"></script>
+<script>
+(function () {
+  var P = window.GuidnicPortal;
+  var state = { user: null, users: [], audit: [] };
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  function fmtDate(iso) {
+    if (!iso) return 'Never';
+    try { return new Date(iso).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }); }
+    catch (e) { return iso; }
+  }
+
+  function updateModalVisibility() {
+    var role = document.getElementById('mRole').value;
+    document.getElementById('appsAssignWrap').style.display = role === 'manager' ? 'block' : 'none';
+    var showDelegate = P.isCEO(state.user) && role !== 'ceo';
+    document.getElementById('delegateWrap').style.display = showDelegate ? 'block' : 'none';
+  }
+
+  function openModal(member) {
+    var isEdit = Boolean(member);
+    document.getElementById('memberModalTitle').textContent = isEdit ? 'Edit Access — ' + member.full_name : 'Create Exec / Manager Account';
+    document.getElementById('mId').value = isEdit ? member.id : '';
+    document.getElementById('mName').value = isEdit ? member.full_name : '';
+    document.getElementById('mEmail').value = isEdit ? member.email : '';
+    document.getElementById('mEmail').disabled = isEdit;
+    document.getElementById('mRole').value = isEdit ? member.role : 'manager';
+    document.getElementById('mRole').disabled = isEdit && member.role === 'ceo';
+    document.getElementById('ceoRoleOption').style.display = P.isCEO(state.user) ? '' : 'none';
+    document.getElementById('mJobCode').value = isEdit ? member.job_code : 'MGR-PROD';
+    document.getElementById('mGuidnicEmail').value = isEdit
+      ? (member.guidnic_email || P.defaultEmailForJobCode(member.job_code))
+      : P.defaultEmailForJobCode('MGR-PROD');
+    document.getElementById('mCanManage').checked = isEdit ? Boolean(member.can_manage_accounts) : false;
+    document.getElementById('mActive').checked = isEdit ? Boolean(member.active) : true;
+    document.getElementById('activeWrap').style.display = (isEdit && member.role === 'ceo') ? 'none' : 'block';
+
+    var assigned = (isEdit && member.assigned_apps) || [];
+    document.querySelectorAll('input[name="assignedApps"]').forEach(function (cb) {
+      cb.checked = assigned.indexOf(cb.value) !== -1;
+    });
+
+    var msg = document.getElementById('memberMsg');
+    msg.className = 'form-msg';
+    msg.textContent = '';
+    updateModalVisibility();
+    document.getElementById('memberModal').classList.add('open');
+  }
+
+  function closeModal() {
+    document.getElementById('memberModal').classList.remove('open');
+  }
+
+  function render() {
+    var root = document.getElementById('teamRoot');
+    var delegatedCount = state.users.filter(function (u) { return u.role !== 'ceo' && u.can_manage_accounts; }).length;
+    var activeCount = state.users.filter(function (u) { return u.active; }).length;
+
+    root.innerHTML =
+      '<div class="kpi-grid">' +
+        '<div class="kpi-card"><div class="kpi-label">Active Accounts</div><div class="kpi-value">' + activeCount + ' / ' + state.users.length + '</div><div class="kpi-sub">Execs &amp; Managers</div></div>' +
+        '<div class="kpi-card"><div class="kpi-label">Account Creation Authority</div><div class="kpi-value">' + (delegatedCount ? 'CEO + ' + delegatedCount : 'CEO Only') + '</div><div class="kpi-sub">' + (delegatedCount ? 'Delegated admin enabled' : 'Delegation toggled OFF for all others') + '</div></div>' +
+        '<div class="kpi-card"><div class="kpi-label">Backend Enforcement</div><div class="kpi-value">' + (P.isLive ? 'Supabase RLS' : 'Preview Mode') + '</div><div class="kpi-sub">' + (P.isLive ? 'Postgres server-side security active' : 'Connect Supabase for live Auth') + '</div></div>' +
+      '</div>' +
+
+      '<div class="p-card" style="margin-bottom:22px">' +
+        '<div class="p-card-head"><div><h2>Exec &amp; Manager Roster</h2><p class="p-card-sub">Execs (CEO, CFO, CMO) see all 9 apps. Managers only see their assigned apps.</p></div></div>' +
+        '<div class="table-scroll"><table class="p-table">' +
+          '<thead><tr><th>Member</th><th>Role &amp; Job Title</th><th>Titled Email Portal (→ Personal)</th><th>Assigned Apps</th><th>Can Create Accounts</th><th>Status</th><th></th></tr></thead>' +
+          '<tbody>' + state.users.map(function (u) {
+            var rm = P.config.ROLES[u.role] || { label: u.role, color: '#64748b' };
+            var appsText = P.isExec(u)
+              ? '<span class="pill pill-live">All ' + P.config.APPS.length + ' Apps</span>'
+              : ((u.assigned_apps || []).length
+                  ? u.assigned_apps.map(function (s) { var a = P.appBySlug(s); return '<span class="pill pill-soon" style="margin:2px">' + esc(a ? a.name : s) + '</span>'; }).join('')
+                  : '<span class="pill pill-dev">None Assigned</span>');
+            var canCreateBadge = u.role === 'ceo'
+              ? '<span class="pill pill-review">Primary (CEO)</span>'
+              : (u.can_manage_accounts
+                  ? '<span class="pill pill-live">Delegated ON</span>'
+                  : '<span class="pill pill-dev">OFF</span>');
+            var rStatus = u.email_routing_status || 'manual_dns';
+            var rBadge = rStatus === 'active'
+              ? '<span class="pill pill-live">Routing Active</span>'
+              : rStatus === 'pending_verification'
+                ? '<span class="pill pill-review">Verify Inbox</span>'
+                : rStatus === 'disabled'
+                  ? '<span class="pill pill-dev">Paused</span>'
+                  : '<span class="pill pill-soon">Manual DNS</span>';
+            var emailPortalHtml = u.guidnic_email
+              ? '<div><strong>' + esc(u.guidnic_email) + '</strong> ' + rBadge + '</div><div style="font-size:12px;color:var(--muted)">→ ' + esc(u.email) + '</div>'
+              : '<span class="pill pill-dev">No Titled Alias</span><div style="font-size:12px;color:var(--muted)">' + esc(u.email) + '</div>';
+            var canEditThis = P.isCEO(state.user) || u.role !== 'ceo';
+            return '<tr>' +
+              '<td><strong>' + esc(u.full_name) + '</strong><div style="font-size:12px;color:var(--muted)">Last login: ' + fmtDate(u.last_login_at) + '</div></td>' +
+              '<td><span class="pill" style="background:' + rm.color + '22;color:var(--navy)">' + esc(rm.label) + '</span> <span class="pill pill-code">' + esc(u.job_code) + '</span></td>' +
+              '<td>' + emailPortalHtml + '</td>' +
+              '<td>' + appsText + '</td>' +
+              '<td>' + canCreateBadge + '</td>' +
+              '<td>' + (u.active ? '<span class="pill pill-live">Active</span>' : '<span class="pill pill-conf">Disabled</span>') + '</td>' +
+              '<td style="white-space:nowrap">' +
+                (canEditThis ? '<button type="button" class="p-btn p-btn-ghost p-btn-sm edit-member-btn" data-id="' + esc(u.id) + '">Edit</button> ' : '') +
+                (canEditThis && u.guidnic_email ? '<button type="button" class="p-btn p-btn-ghost p-btn-sm sync-email-btn" data-id="' + esc(u.id) + '" title="Re-sync Cloudflare email forwarding">Sync Mail</button>' : '') +
+              '</td>' +
+            '</tr>';
+          }).join('') + '</tbody>' +
+        '</table></div>' +
+      '</div>' +
+
+      '<div class="p-card">' +
+        '<div class="p-card-head"><div><h2>Security &amp; Access Audit Log</h2><p class="p-card-sub">Tracks logins, role changes, delegation toggles &amp; report publications</p></div></div>' +
+        '<div class="table-scroll"><table class="p-table">' +
+          '<thead><tr><th>Time</th><th>Actor</th><th>Action</th><th>Details</th></tr></thead>' +
+          '<tbody>' + (state.audit || []).map(function (a) {
+            var det = typeof a.details === 'object' ? JSON.stringify(a.details) : (a.details || '');
+            return '<tr><td style="white-space:nowrap;color:var(--muted);font-size:13px">' + fmtDate(a.created_at) + '</td>' +
+              '<td><strong>' + esc(a.actor || a.actor_id || 'System') + '</strong></td>' +
+              '<td>' + esc(a.action) + '</td>' +
+              '<td style="color:var(--muted);font-size:13px">' + esc(det) + '</td></tr>';
+          }).join('') + '</tbody>' +
+        '</table></div>' +
+      '</div>';
+  }
+
+  function reload() {
+    P.fetchTeamAndAudit(state.user).then(function (res) {
+      state.users = res.users || [];
+      state.audit = res.audit_logs || [];
+      render();
+    });
+  }
+
+  P.getCurrentUser().then(function (user) {
+    if (!user) {
+      window.location.replace('/portal/login.html');
+      return;
+    }
+    state.user = user;
+    if (!P.isLive) document.getElementById('modeRibbon').style.display = 'block';
+
+    if (!P.canManageAccounts(user)) {
+      document.getElementById('teamRoot').innerHTML =
+        '<div class="p-card" style="max-width:620px;margin:24px auto;text-align:center;padding:34px">' +
+          '<h2 style="margin:0 0 8px;color:var(--navy)">CEO Authorization Required</h2>' +
+          '<p style="color:var(--muted);margin:0 0 18px">Account creation and role delegation are restricted to the <strong>CEO</strong> unless explicitly delegated to your account.</p>' +
+          '<a class="p-btn p-btn-primary" href="/portal/analytics.html">Return to Analytics</a>' +
+        '</div>';
+      return;
+    }
+
+    document.getElementById('bannerActions').style.display = 'flex';
+    document.getElementById('roleEyebrow').textContent = (P.isCEO(user) ? 'CEO · Primary Administrator' : 'Delegated Account Administrator') + ' · ' + user.job_code;
+
+    // Populate job code select and apps checkboxes
+    var jcSel = document.getElementById('mJobCode');
+    (P.config.JOB_CODES || []).filter(function (j) { return j.code !== 'ALL-STAFF' && j.code !== 'EXEC-ALL'; }).forEach(function (j) {
+      var o = document.createElement('option');
+      o.value = j.code;
+      o.textContent = j.code + ' — ' + j.label;
+      jcSel.appendChild(o);
+    });
+
+    var grid = document.getElementById('appsCheckGrid');
+    (P.config.APPS || []).forEach(function (a) {
+      var lbl = document.createElement('label');
+      lbl.className = 'check-chip';
+      lbl.innerHTML = '<input type="checkbox" name="assignedApps" value="' + esc(a.slug) + '"><span>' + esc(a.name) + '</span>';
+      grid.appendChild(lbl);
+    });
+
+    document.getElementById('mRole').addEventListener('change', function () {
+      var role = document.getElementById('mRole').value;
+      var jcSel = document.getElementById('mJobCode');
+      if (role === 'ceo') jcSel.value = 'EXEC-CEO';
+      else if (role === 'cfo') jcSel.value = 'EXEC-CFO';
+      else if (role === 'cmo') jcSel.value = 'EXEC-CMO';
+      else if (jcSel.value.indexOf('EXEC-') === 0) jcSel.value = 'MGR-PROD';
+      document.getElementById('mGuidnicEmail').value = P.defaultEmailForJobCode(jcSel.value);
+      updateModalVisibility();
+    });
+    document.getElementById('mJobCode').addEventListener('change', function () {
+      document.getElementById('mGuidnicEmail').value = P.defaultEmailForJobCode(document.getElementById('mJobCode').value);
+    });
+    document.getElementById('addMemberBtn').addEventListener('click', function () { openModal(null); });
+    document.getElementById('closeMemberBtn').addEventListener('click', closeModal);
+    document.getElementById('cancelMemberBtn').addEventListener('click', closeModal);
+
+    document.getElementById('teamRoot').addEventListener('click', function (e) {
+      var editBtn = e.target.closest('.edit-member-btn');
+      if (editBtn) {
+        var id = editBtn.getAttribute('data-id');
+        var m = state.users.find(function (x) { return x.id === id; });
+        if (m) openModal(m);
+        return;
+      }
+      var syncBtn = e.target.closest('.sync-email-btn');
+      if (syncBtn) {
+        var sid = syncBtn.getAttribute('data-id');
+        var sm = state.users.find(function (x) { return x.id === sid; });
+        if (!sm) return;
+        syncBtn.textContent = 'Syncing…';
+        syncBtn.disabled = true;
+        P.syncMemberEmail(state.user, sm.id, sm.guidnic_email).then(function (res) {
+          alert((res && res.note) || 'Email routing synced!');
+          reload();
+        }).catch(function (err) {
+          alert(err.message || 'Could not sync email routing.');
+          syncBtn.textContent = 'Sync Mail';
+          syncBtn.disabled = false;
+        });
+      }
+    });
+
+    document.getElementById('memberForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var assigned = Array.prototype.slice.call(document.querySelectorAll('input[name="assignedApps"]:checked')).map(function (c) { return c.value; });
+      var payload = {
+        id: document.getElementById('mId').value || null,
+        full_name: document.getElementById('mName').value,
+        email: document.getElementById('mEmail').value,
+        role: document.getElementById('mRole').value,
+        job_code: document.getElementById('mJobCode').value,
+        guidnic_email: document.getElementById('mGuidnicEmail').value,
+        assigned_apps: assigned,
+        can_manage_accounts: P.isCEO(state.user) ? document.getElementById('mCanManage').checked : false,
+        active: document.getElementById('mActive').checked
+      };
+      P.saveTeamMember(state.user, payload).then(function () {
+        closeModal();
+        reload();
+      }).catch(function (err) {
+        var msg = document.getElementById('memberMsg');
+        msg.textContent = err.message || 'Could not save account.';
+        msg.className = 'form-msg err';
+      });
+    });
+
+    if (document.getElementById('switchPersonaLink')) {
+      document.getElementById('switchPersonaLink').addEventListener('click', function (e) {
+        e.preventDefault();
+        P.signOut().then(function () { window.location.href = '/portal/login.html'; });
+      });
+    }
+
+    reload();
+  });
+})();
+</script>
+</body>
+</html>

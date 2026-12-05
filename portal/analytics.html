@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Analytics · Guidnic Exec Portal</title>
+<link rel="icon" href="/assets/logo.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/favicon.png" type="image/png">
+<link rel="stylesheet" href="/assets/style.css">
+<link rel="stylesheet" href="/assets/portal.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="/"><img class="brand-logo" src="/assets/logo.svg" alt="" width="30" height="30">Guidnic Gaming</a>
+    <button class="nav-toggle" type="button" aria-label="Toggle navigation" aria-expanded="false"><span></span><span></span><span></span></button>
+    <nav class="nav"><a href="/#games">Games</a><a href="/#apps">Apps</a><a href="/community/">Community</a><a href="/#about">About</a><a href="/#contact">Contact</a></nav>
+  </div>
+</header>
+
+<div id="modeRibbon" class="mode-ribbon" style="display:none">
+  <div class="portal-wrap">
+    <span><strong>Preview Mode (Sample 90-Day Data):</strong> Connect Supabase + run <code>sync_metrics.py</code> for live App Store Connect, AdMob &amp; site data.</span>
+    <a href="/portal/login.html" id="switchPersonaLink">Switch Role / Persona</a>
+  </div>
+</div>
+
+<section class="portal-banner">
+  <div class="portal-wrap portal-banner-row">
+    <div>
+      <p class="eyebrow" id="roleEyebrow">Executive Command Center</p>
+      <h1 id="pageHeading">Portfolio Analytics</h1>
+      <p id="scopeSummary">Loading authorized apps and metrics…</p>
+    </div>
+    <div class="toolbar-group">
+      <button class="p-btn p-btn-dark-ghost p-btn-sm" id="exportCsvBtn" type="button">Export CSV</button>
+      <button class="p-btn p-btn-amber p-btn-sm" id="printBtn" type="button">Print / PDF</button>
+    </div>
+  </div>
+</section>
+
+<main class="portal-main">
+  <div class="portal-wrap">
+    <!-- Controls Toolbar -->
+    <div class="portal-toolbar">
+      <div class="toolbar-group">
+        <div class="seg-control" id="rangeControl" role="group" aria-label="Date range">
+          <button type="button" data-days="7">7D</button>
+          <button type="button" data-days="30" class="active">30D</button>
+          <button type="button" data-days="90">90D</button>
+        </div>
+        <select class="p-select" id="appFilter" aria-label="Filter by app">
+          <option value="all">All Authorized Apps</option>
+        </select>
+      </div>
+      <div class="toolbar-group" style="font-size:13px;color:var(--muted)" id="lastUpdatedLabel"></div>
+    </div>
+
+    <!-- Lens Tabs -->
+    <div class="lens-tabs" id="lensTabs" role="tablist">
+      <button class="lens-tab active" data-lens="overview" role="tab">Overview</button>
+      <button class="lens-tab" data-lens="finance" role="tab">Financials &amp; IAP</button>
+      <button class="lens-tab" data-lens="ads" role="tab">Ads &amp; eCPM</button>
+      <button class="lens-tab" data-lens="retention" role="tab">Downloads &amp; Retention</button>
+      <button class="lens-tab" data-lens="health" role="tab">Product Health</button>
+      <button class="lens-tab" data-lens="website" role="tab">guidnic.com Traffic</button>
+    </div>
+
+    <!-- Dynamic Dashboard Container -->
+    <div id="dashboardRoot"></div>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <span>© 2026 Guidnic LLC</span>
+    <span><a href="/">Guidnic Home</a><a href="/portal/reports.html">Reports</a><a href="/cubed-loose-ends/privacy.html">Privacy</a></span>
+  </div>
+</footer>
+
+<script src="/assets/portal-config.js"></script>
+<script src="/assets/portal-auth.js"></script>
+<script src="/assets/nav.js"></script>
+<script>
+(function () {
+  var P = window.GuidnicPortal;
+  var state = {
+    user: null,
+    days: 30,
+    selectedApp: 'all',
+    lens: 'overview',
+    data: null,
+    charts: []
+  };
+
+  var PALETTE = ['#14233a', '#f2a51f', '#e35d3f', '#158f77', '#2563eb', '#6d4aff', '#0ea5e9', '#d97706', '#64748b'];
+
+  function destroyCharts() {
+    state.charts.forEach(function (c) { try { c.destroy(); } catch (e) {} });
+    state.charts = [];
+  }
+
+  function makeChart(canvasId, config) {
+    if (!window.Chart) return;
+    var el = document.getElementById(canvasId);
+    if (!el) return;
+    var c = new window.Chart(el.getContext('2d'), config);
+    state.charts.push(c);
+  }
+
+  function sumField(rows, key) {
+    var total = 0;
+    for (var i = 0; i < rows.length; i++) total += Number(rows[i][key] || 0);
+    return total;
+  }
+
+  function avgField(rows, key) {
+    if (!rows.length) return 0;
+    return sumField(rows, key) / rows.length;
+  }
+
+  function groupByDate(rows) {
+    var map = {};
+    rows.forEach(function (r) {
+      var d = r.metric_date;
+      if (!map[d]) {
+        map[d] = {
+          date: d, downloads: 0, redownloads: 0, dau: 0, wau: 0, mau: 0,
+          ad_impressions: 0, interstitial: 0, rewarded: 0, ad_revenue: 0,
+          iap_purchases: 0, iap_gross: 0, iap_net: 0, refunds: 0, spend: 0,
+          ecpmSum: 0, fillSum: 0, d1Sum: 0, d7Sum: 0, d30Sum: 0, count: 0
+        };
+      }
+      var g = map[d];
+      g.downloads += Number(r.downloads || 0);
+      g.redownloads += Number(r.redownloads || 0);
+      g.dau += Number(r.dau || 0);
+      g.wau += Number(r.wau || 0);
+      g.mau += Number(r.mau || 0);
+      g.ad_impressions += Number(r.ad_impressions || 0);
+      g.interstitial += Number(r.interstitial_impressions || 0);
+      g.rewarded += Number(r.rewarded_impressions || 0);
+      g.ad_revenue += Number(r.ad_revenue || 0);
+      g.iap_purchases += Number(r.iap_purchases || 0);
+      g.iap_gross += Number(r.iap_gross_revenue || 0);
+      g.iap_net += Number(r.iap_net_revenue || 0);
+      g.refunds += Number(r.refunds || 0);
+      g.spend += Number(r.marketing_spend || 0);
+      g.ecpmSum += Number(r.ecpm || 0);
+      g.fillSum += Number(r.fill_rate || 0);
+      g.d1Sum += Number(r.d1_ret || 0);
+      g.d7Sum += Number(r.d7_ret || 0);
+      g.d30Sum += Number(r.d30_ret || 0);
+      g.count += 1;
+    });
+    return Object.keys(map).sort().map(function (k) {
+      var g = map[k];
+      g.ecpm = g.ad_impressions > 0 ? (g.ad_revenue / g.ad_impressions) * 1000 : 0;
+      g.fill = g.count ? g.fillSum / g.count : 0;
+      g.d1 = g.count ? g.d1Sum / g.count : 0;
+      g.d7 = g.count ? g.d7Sum / g.count : 0;
+      g.d30 = g.count ? g.d30Sum / g.count : 0;
+      return g;
+    });
+  }
+
+  function groupByApp(rows) {
+    var map = {};
+    var seedApps = state.selectedApp === 'all'
+      ? P.getAuthorizedApps(state.user)
+      : P.getAuthorizedApps(state.user).filter(function (a) { return a.slug === state.selectedApp; });
+
+    seedApps.forEach(function (app) {
+      map[app.slug] = {
+        slug: app.slug, app: app,
+        downloads: 0, redownloads: 0, dauSum: 0, mauSum: 0,
+        ad_impressions: 0, interstitial: 0, rewarded: 0, ad_revenue: 0,
+        iap_purchases: 0, iap_gross: 0, iap_net: 0, refunds: 0, spend: 0,
+        d1Sum: 0, d7Sum: 0, d30Sum: 0, fillSum: 0, skuMix: {}, days: 0
+      };
+    });
+
+    rows.forEach(function (r) {
+      var s = r.app_slug;
+      if (!map[s]) {
+        map[s] = {
+          slug: s, app: P.appBySlug(s) || { slug: s, name: s, icon: '/assets/logo.svg', status: 'Live', rating: 0, reviews: 0, crashFree: 99.5, url: '/' },
+          downloads: 0, redownloads: 0, dauSum: 0, mauSum: 0,
+          ad_impressions: 0, interstitial: 0, rewarded: 0, ad_revenue: 0,
+          iap_purchases: 0, iap_gross: 0, iap_net: 0, refunds: 0, spend: 0,
+          d1Sum: 0, d7Sum: 0, d30Sum: 0, fillSum: 0, skuMix: {}, days: 0
+        };
+      }
+      var g = map[s];
+      g.downloads += Number(r.downloads || 0);
+      g.redownloads += Number(r.redownloads || 0);
+      g.dauSum += Number(r.dau || 0);
+      g.mauSum += Number(r.mau || 0);
+      g.ad_impressions += Number(r.ad_impressions || 0);
+      g.interstitial += Number(r.interstitial_impressions || 0);
+      g.rewarded += Number(r.rewarded_impressions || 0);
+      g.ad_revenue += Number(r.ad_revenue || 0);
+      g.iap_purchases += Number(r.iap_purchases || 0);
+      g.iap_gross += Number(r.iap_gross_revenue || 0);
+      g.iap_net += Number(r.iap_net_revenue || 0);
+      g.refunds += Number(r.refunds || 0);
+      g.spend += Number(r.marketing_spend || 0);
+      g.d1Sum += Number(r.d1_ret || 0);
+      g.d7Sum += Number(r.d7_ret || 0);
+      g.d30Sum += Number(r.d30_ret || 0);
+      g.fillSum += Number(r.fill_rate || 0);
+      g.days += 1;
+      if (r.iap_sku_breakdown) {
+        Object.keys(r.iap_sku_breakdown).forEach(function (sku) {
+          g.skuMix[sku] = (g.skuMix[sku] || 0) + Number(r.iap_sku_breakdown[sku] || 0);
+        });
+      }
+    });
+    return Object.keys(map).map(function (s) {
+      var g = map[s];
+      g.totalGross = g.iap_gross + g.ad_revenue;
+      g.totalNet = g.iap_net + g.ad_revenue;
+      g.avgDau = g.days ? Math.round(g.dauSum / g.days) : 0;
+      g.avgMau = g.days ? Math.round(g.mauSum / g.days) : 0;
+      g.stickiness = g.avgMau ? (g.avgDau / g.avgMau) * 100 : 0;
+      g.ecpm = g.ad_impressions ? (g.ad_revenue / g.ad_impressions) * 1000 : 0;
+      g.fill = g.days ? g.fillSum / g.days : 0;
+      g.d1 = g.days ? g.d1Sum / g.days : 0;
+      g.d7 = g.days ? g.d7Sum / g.days : 0;
+      g.d30 = g.days ? g.d30Sum / g.days : 0;
+      g.arpdau = g.dauSum ? g.totalNet / g.dauSum : 0;
+      g.iapConv = g.downloads ? (g.iap_purchases / g.downloads) * 100 : 0;
+      return g;
+    }).sort(function (a, b) { return b.totalNet - a.totalNet; });
+  }
+
+  function statusPill(status) {
+    var cls = status === 'Live' ? 'pill-live' : status === 'In Review' ? 'pill-review' : status === 'Coming Soon' ? 'pill-soon' : 'pill-dev';
+    return '<span class="pill ' + cls + '">' + status + '</span>';
+  }
+
+  function renderBarList(obj, color) {
+    var entries = Object.keys(obj).map(function (k) { return [k, obj[k]]; }).sort(function (a, b) { return b[1] - a[1]; });
+    var total = entries.reduce(function (acc, x) { return acc + x[1]; }, 0) || 1;
+    return '<div class="bar-list">' + entries.map(function (x) {
+      var pct = ((x[1] / total) * 100).toFixed(1);
+      return '<div><div class="bar-row-head"><span>' + x[0] + '</span><strong>' + P.fmtInt(x[1]) + ' <span style="color:var(--muted);font-weight:500">(' + pct + '%)</span></strong></div>' +
+        '<div class="bar-track"><div class="bar-fill" style="width:' + pct + '%;background:' + (color || 'var(--navy)') + '"></div></div></div>';
+    }).join('') + '</div>';
+  }
+
+  function render() {
+    destroyCharts();
+    var root = document.getElementById('dashboardRoot');
+    var allRows = state.data.appDaily || [];
+    var rows = state.selectedApp === 'all'
+      ? allRows
+      : allRows.filter(function (r) { return r.app_slug === state.selectedApp; });
+
+    var byDate = groupByDate(rows);
+    var byApp = groupByApp(rows);
+    var siteRows = state.data.siteDaily || [];
+
+    var iapGross = sumField(rows, 'iap_gross_revenue');
+    var iapNet = sumField(rows, 'iap_net_revenue');
+    var refunds = sumField(rows, 'refunds');
+    var appleFee = Math.max(0, (iapGross - refunds) - iapNet);
+    var adRev = sumField(rows, 'ad_revenue');
+    var adImps = sumField(rows, 'ad_impressions');
+    var intImps = sumField(rows, 'interstitial_impressions');
+    var rewImps = sumField(rows, 'rewarded_impressions');
+    var iapCount = sumField(rows, 'iap_purchases');
+    var downloads = sumField(rows, 'downloads');
+    var redownloads = sumField(rows, 'redownloads');
+    var spend = sumField(rows, 'marketing_spend');
+    var totalGross = iapGross + adRev;
+    var totalNet = iapNet + adRev;
+    var netProfit = totalNet - spend;
+    var roas = spend > 0 ? totalNet / spend : 0;
+    var blendedEcpm = adImps > 0 ? (adRev / adImps) * 1000 : 0;
+    var avgFill = avgField(rows, 'fill_rate');
+    var avgDau = byDate.length ? Math.round(sumField(byDate, 'dau') / byDate.length) : 0;
+    var avgMau = byDate.length ? Math.round(sumField(byDate, 'mau') / byDate.length) : 0;
+    var stickiness = avgMau ? (avgDau / avgMau) * 100 : 0;
+    var totalDauDays = sumField(byDate, 'dau');
+    var arpdau = totalDauDays ? totalNet / totalDauDays : 0;
+    var iapConv = downloads ? (iapCount / downloads) * 100 : 0;
+    var avgD1 = avgField(rows, 'd1_ret');
+    var avgD7 = avgField(rows, 'd7_ret');
+    var avgD30 = avgField(rows, 'd30_ret');
+
+    var siteVisitors = 0, sitePageviews = 0, siteClicks = 0;
+    var siteSeries = siteRows.map(function (s) {
+      var v = s.visitors, pv = s.pageviews, clk = s.appstore_clicks;
+      if (state.selectedApp !== 'all') {
+        var sub = (s.by_app && s.by_app[state.selectedApp]) || { visitors: 0, pageviews: 0, clicks: 0 };
+        v = sub.visitors; pv = sub.pageviews; clk = sub.clicks;
+      }
+      siteVisitors += v; sitePageviews += pv; siteClicks += clk;
+      return { date: s.metric_date, visitors: v, pageviews: pv, clicks: clk };
+    });
+    var siteCtr = siteVisitors ? (siteClicks / siteVisitors) * 100 : 0;
+
+    var labels = byDate.map(function (d) { return d.date.slice(5); });
+
+    /* ========== LENS 1: OVERVIEW ========== */
+    if (state.lens === 'overview') {
+      root.innerHTML =
+        '<div class="kpi-grid">' +
+          kpi('Total Net Revenue', P.fmtMoney(totalNet), 'Gross ' + P.fmtMoney(totalGross) + ' · Apple 15% cut') +
+          kpi('Ad Revenue', P.fmtMoney(adRev), P.fmtInt(adImps) + ' impressions · $' + blendedEcpm.toFixed(2) + ' eCPM') +
+          kpi('IAP Net Sales', P.fmtMoney(iapNet), P.fmtInt(iapCount) + ' purchases · ' + P.fmtPct(iapConv) + ' conv') +
+          kpi('Downloads', P.fmtInt(downloads), '+' + P.fmtInt(redownloads) + ' re-downloads') +
+          kpi('Active Users (DAU)', P.fmtInt(avgDau), 'Stickiness ' + P.fmtPct(stickiness) + ' · ARPDAU $' + arpdau.toFixed(3)) +
+          kpi('Retention (D1 / D7)', P.fmtPct(avgD1) + ' / ' + P.fmtPct(avgD7), 'D30 retention: ' + P.fmtPct(avgD30)) +
+          kpi('guidnic.com Visitors', P.fmtInt(siteVisitors), P.fmtInt(siteClicks) + ' App Store clicks (' + P.fmtPct(siteCtr) + ')') +
+        '</div>' +
+
+        '<div class="panel-grid">' +
+          '<div class="p-card col-8">' +
+            '<div class="p-card-head"><div><h2>Daily Revenue Trend (Net IAP vs. Ads)</h2><p class="p-card-sub">Combined studio net earnings across selected period</p></div></div>' +
+            '<div class="chart-box"><canvas id="chRevTrend"></canvas></div>' +
+          '</div>' +
+          '<div class="p-card col-4">' +
+            '<div class="p-card-head"><div><h2>Net Revenue Share by App</h2><p class="p-card-sub">IAP Net + Ad Revenue</p></div></div>' +
+            '<div class="chart-box"><canvas id="chRevByApp"></canvas></div>' +
+          '</div>' +
+        '</div>' +
+
+        '<div class="p-card">' +
+          '<div class="p-card-head"><div><h2>App-by-App Executive Summary</h2><p class="p-card-sub">All metrics filtered to your role &amp; assigned apps</p></div></div>' +
+          '<div class="table-scroll"><table class="p-table">' +
+            '<thead><tr><th>App</th><th>Status</th><th class="num">Downloads</th><th class="num">Avg DAU</th><th class="num">Ad Imps</th><th class="num">Ad Rev</th><th class="num">IAP Qty</th><th class="num">IAP Net</th><th class="num">Total Net</th><th class="num">D1 / D7</th></tr></thead>' +
+            '<tbody>' + byApp.map(function (a) {
+              return '<tr>' +
+                '<td><a class="app-cell" href="' + a.app.url + '" style="text-decoration:none"><img src="' + a.app.icon + '" alt=""><span>' + a.app.name + '</span></a></td>' +
+                '<td>' + statusPill(a.app.status) + '</td>' +
+                '<td class="num">' + P.fmtInt(a.downloads) + '</td>' +
+                '<td class="num">' + P.fmtInt(a.avgDau) + '</td>' +
+                '<td class="num">' + P.fmtInt(a.ad_impressions) + '</td>' +
+                '<td class="num">' + P.fmtMoney(a.ad_revenue) + '</td>' +
+                '<td class="num">' + P.fmtInt(a.iap_purchases) + '</td>' +
+                '<td class="num">' + P.fmtMoney(a.iap_net) + '</td>' +
+                '<td class="num"><strong>' + P.fmtMoney(a.totalNet) + '</strong></td>' +
+                '<td class="num">' + P.fmtPct(a.d1) + ' / ' + P.fmtPct(a.d7) + '</td>' +
+              '</tr>';
+            }).join('') + '</tbody>' +
+          '</table></div>' +
+        '</div>';
+
+      makeChart('chRevTrend', {
+        type: 'line',
+        data: {
+          labels: labels,
+          datasets: [
+            { label: 'IAP Net ($)', data: byDate.map(function (d) { return +d.iap_net.toFixed(2); }), borderColor: '#14233a', backgroundColor: 'rgba(20,35,58,0.16)', fill: true, tension: 0.3 },
+            { label: 'Ad Revenue ($)', data: byDate.map(function (d) { return +d.ad_revenue.toFixed(2); }), borderColor: '#f2a51f', backgroundColor: 'rgba(242,165,31,0.22)', fill: true, tension: 0.3 }
+          ]
+        },
+        options: { responsive: true, maintainAspectRatio: false, interaction: { mode: 'index', intersect: false }, scales: { y: { stacked: true, ticks: { callback: function (v) { return '$' + v; } } } } }
+      });
+
+      makeChart('chRevByApp', {
+        type: 'doughnut',
+        data: {
+          labels: byApp.map(function (a) { return a.app.name; }),
+          datasets: [{ data: byApp.map(function (a) { return +a.totalNet.toFixed(2); }), backgroundColor: PALETTE }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } } } }
+      });
+    }
+
+    /* ========== LENS 2: FINANCIALS & IAP (CFO LENS) ========== */
+    else if (state.lens === 'finance') {
+      var skuAgg = {};
+      byApp.forEach(function (a) {
+        Object.keys(a.skuMix).forEach(function (sku) {
+          var key = (state.selectedApp === 'all' ? a.app.name + ' · ' : '') + sku;
+          skuAgg[key] = (skuAgg[key] || 0) + a.skuMix[sku];
+        });
+      });
+      var topSkus = {};
+      Object.keys(skuAgg).sort(function (a, b) { return skuAgg[b] - skuAgg[a]; }).slice(0, 8).forEach(function (k) { topSkus[k] = skuAgg[k]; });
+
+      var payoutsHtml = P.isExec(state.user)
+        ? '<div class="p-card col-12">' +
+            '<div class="p-card-head"><div><h2>Apple &amp; AdMob Payout Tracker</h2><p class="p-card-sub">Executive finance visibility (CEO / CFO / CMO)</p></div></div>' +
+            '<div class="table-scroll"><table class="p-table"><thead><tr><th>Provider</th><th>Period</th><th class="num">Amount</th><th>Status</th><th>Expected / Settled</th></tr></thead><tbody>' +
+            (state.data.payouts || []).map(function (p) {
+              var cls = p.status === 'Paid' ? 'pill-live' : p.status === 'Processing' ? 'pill-soon' : 'pill-review';
+              return '<tr><td><strong>' + p.provider + '</strong></td><td>' + p.period + '</td><td class="num"><strong>' + P.fmtMoney(p.amount) + '</strong></td><td><span class="pill ' + cls + '">' + p.status + '</span></td><td>' + p.expected_date + '</td></tr>';
+            }).join('') +
+            '</tbody></table></div></div>'
+        : '';
+
+      root.innerHTML =
+        '<div class="kpi-grid">' +
+          kpi('Gross Revenue', P.fmtMoney(totalGross), 'IAP Gross ' + P.fmtMoney(iapGross) + ' + Ads ' + P.fmtMoney(adRev)) +
+          kpi('Apple 15% Fee & Refunds', P.fmtMoney(appleFee + refunds), 'Commission ' + P.fmtMoney(appleFee) + ' · Refunds ' + P.fmtMoney(refunds)) +
+          kpi('Total Net Revenue', P.fmtMoney(totalNet), 'ARPDAU $' + arpdau.toFixed(3)) +
+          kpi('UA / Marketing Spend', P.fmtMoney(spend), 'ROAS ' + roas.toFixed(2) + 'x') +
+          kpi('Studio Net Profit', P.fmtMoney(netProfit), 'Margin ' + P.fmtPct(totalNet ? (netProfit / totalNet) * 100 : 0)) +
+          kpi('IAP Conversion Rate', P.fmtPct(iapConv), P.fmtInt(iapCount) + ' paid unlocks') +
+        '</div>' +
+        '<div class="panel-grid">' +
+          '<div class="p-card col-7">' +
+            '<div class="p-card-head"><div><h2>Gross vs. Net Revenue &amp; Ad Spend</h2><p class="p-card-sub">Daily P&amp;L efficiency after Apple 15% cut</p></div></div>' +
+            '<div class="chart-box"><canvas id="chFinance"></canvas></div>' +
+          '</div>' +
+          '<div class="p-card col-5">' +
+            '<div class="p-card-head"><div><h2>Top In-App Purchase SKUs (Units)</h2><p class="p-card-sub">Pro, No Ads &amp; Cosmetics breakdown</p></div></div>' +
+            renderBarList(topSkus, '#14233a') +
+          '</div>' +
+          payoutsHtml +
+        '</div>';
+
+      makeChart('chFinance', {
+        type: 'bar',
+        data: {
+          labels: labels,
+          datasets: [
+            { label: 'Net Revenue ($)', data: byDate.map(function (d) { return +(d.iap_net + d.ad_revenue).toFixed(2); }), backgroundColor: '#158f77' },
+            { label: 'Apple Cut + Refunds ($)', data: byDate.map(function (d) { return +Math.max(0, d.iap_gross - d.iap_net).toFixed(2); }), backgroundColor: '#f2a51f' },
+            { label: 'Marketing Spend ($)', data: byDate.map(function (d) { return +d.spend.toFixed(2); }), backgroundColor: '#e35d3f' }
+          ]
+        },
+        options: { responsive: true, maintainAspectRatio: false, scales: { y: { ticks: { callback: function (v) { return '$' + v; } } } } }
+      });
+    }
+
+    /* ========== LENS 3: ADS & eCPM ========== */
+    else if (state.lens === 'ads') {
+      root.innerHTML =
+        '<div class="kpi-grid">' +
+          kpi('Total Ad Impressions', P.fmtInt(adImps), 'Interstitial ' + P.fmtInt(intImps) + ' · Rewarded ' + P.fmtInt(rewImps)) +
+          kpi('Total Ad Revenue', P.fmtMoney(adRev), 'Share of Net Rev: ' + P.fmtPct(totalNet ? (adRev / totalNet) * 100 : 0)) +
+          kpi('Blended eCPM', '$' + blendedEcpm.toFixed(2), 'Revenue per 1,000 impressions') +
+          kpi('Average Fill Rate', P.fmtPct(avgFill), 'AdMob mediation availability') +
+        '</div>' +
+        '<div class="panel-grid">' +
+          '<div class="p-card col-8">' +
+            '<div class="p-card-head"><div><h2>Daily Ad Impressions (Interstitial vs. Rewarded)</h2><p class="p-card-sub">Monitored against Guidnic 5-rule player-friendly AdSchedule</p></div></div>' +
+            '<div class="chart-box"><canvas id="chAdImps"></canvas></div>' +
+          '</div>' +
+          '<div class="p-card col-4">' +
+            '<div class="p-card-head"><div><h2>Daily eCPM Trend ($)</h2><p class="p-card-sub">Blended AdMob eCPM</p></div></div>' +
+            '<div class="chart-box"><canvas id="chEcpm"></canvas></div>' +
+          '</div>' +
+          '<div class="p-card col-12">' +
+            '<div class="p-card-head"><div><h2>Ad Monetization by App</h2></div></div>' +
+            '<div class="table-scroll"><table class="p-table"><thead><tr><th>App</th><th class="num">Total Imps</th><th class="num">Interstitial</th><th class="num">Rewarded</th><th class="num">eCPM</th><th class="num">Fill Rate</th><th class="num">Ad Revenue</th></tr></thead><tbody>' +
+            byApp.map(function (a) {
+              return '<tr><td><div class="app-cell"><img src="' + a.app.icon + '" alt=""><span>' + a.app.name + '</span></div></td>' +
+                '<td class="num">' + P.fmtInt(a.ad_impressions) + '</td>' +
+                '<td class="num">' + P.fmtInt(a.interstitial) + '</td>' +
+                '<td class="num">' + P.fmtInt(a.rewarded) + '</td>' +
+                '<td class="num">$' + a.ecpm.toFixed(2) + '</td>' +
+                '<td class="num">' + P.fmtPct(a.fill) + '</td>' +
+                '<td class="num"><strong>' + P.fmtMoney(a.ad_revenue) + '</strong></td></tr>';
+            }).join('') + '</tbody></table></div></div>' +
+        '</div>';
+
+      makeChart('chAdImps', {
+        type: 'bar',
+        data: {
+          labels: labels,
+          datasets: [
+            { label: 'Interstitial', data: byDate.map(function (d) { return d.interstitial; }), backgroundColor: '#14233a' },
+            { label: 'Rewarded Video', data: byDate.map(function (d) { return d.rewarded; }), backgroundColor: '#f2a51f' }
+          ]
+        },
+        options: { responsive: true, maintainAspectRatio: false, scales: { x: { stacked: true }, y: { stacked: true } } }
+      });
+
+      makeChart('chEcpm', {
+        type: 'line',
+        data: {
+          labels: labels,
+          datasets: [{ label: 'eCPM ($)', data: byDate.map(function (d) { return +d.ecpm.toFixed(2); }), borderColor: '#e35d3f', backgroundColor: 'rgba(227,93,63,0.14)', fill: true, tension: 0.3 }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, scales: { y: { ticks: { callback: function (v) { return '$' + v; } } } } }
+      });
+    }
+
+    /* ========== LENS 4: DOWNLOADS & RETENTION ========== */
+    else if (state.lens === 'retention') {
+      root.innerHTML =
+        '<div class="kpi-grid">' +
+          kpi('New Downloads', P.fmtInt(downloads), '+' + P.fmtInt(redownloads) + ' re-downloads') +
+          kpi('Avg DAU / MAU', P.fmtInt(avgDau) + ' / ' + P.fmtInt(avgMau), 'Stickiness ' + P.fmtPct(stickiness)) +
+          kpi('Day 1 Retention', P.fmtPct(avgD1), 'Benchmark: 35–45%') +
+          kpi('Day 7 Retention', P.fmtPct(avgD7), 'Benchmark: 15–25%') +
+          kpi('Day 30 Retention', P.fmtPct(avgD30), 'Benchmark: 8–12%') +
+        '</div>' +
+        '<div class="panel-grid">' +
+          '<div class="p-card col-7">' +
+            '<div class="p-card-head"><div><h2>Daily Downloads &amp; Active Users</h2></div></div>' +
+            '<div class="chart-box"><canvas id="chDlDau"></canvas></div>' +
+          '</div>' +
+          '<div class="p-card col-5">' +
+            '<div class="p-card-head"><div><h2>D1 / D7 / D30 Retention by App</h2></div></div>' +
+            '<div class="chart-box"><canvas id="chRetApp"></canvas></div>' +
+          '</div>' +
+        '</div>';
+
+      makeChart('chDlDau', {
+        type: 'line',
+        data: {
+          labels: labels,
+          datasets: [
+            { label: 'New Downloads', data: byDate.map(function (d) { return d.downloads; }), borderColor: '#2563eb', backgroundColor: 'rgba(37,99,235,0.14)', fill: true, tension: 0.3, yAxisID: 'y' },
+            { label: 'DAU', data: byDate.map(function (d) { return d.dau; }), borderColor: '#158f77', tension: 0.3, yAxisID: 'y1' }
+          ]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          scales: {
+            y: { position: 'left', title: { display: true, text: 'Downloads' } },
+            y1: { position: 'right', grid: { drawOnChartArea: false }, title: { display: true, text: 'DAU' } }
+          }
+        }
+      });
+
+      makeChart('chRetApp', {
+        type: 'bar',
+        data: {
+          labels: byApp.map(function (a) { return a.app.name; }),
+          datasets: [
+            { label: 'D1 %', data: byApp.map(function (a) { return +a.d1.toFixed(1); }), backgroundColor: '#14233a' },
+            { label: 'D7 %', data: byApp.map(function (a) { return +a.d7.toFixed(1); }), backgroundColor: '#f2a51f' },
+            { label: 'D30 %', data: byApp.map(function (a) { return +a.d30.toFixed(1); }), backgroundColor: '#158f77' }
+          ]
+        },
+        options: { responsive: true, maintainAspectRatio: false, scales: { y: { max: 60, ticks: { callback: function (v) { return v + '%'; } } } } }
+      });
+    }
+
+    /* ========== LENS 5: PRODUCT HEALTH & RELEASE PIPELINE ========== */
+    else if (state.lens === 'health') {
+      var ratedApps = byApp.filter(function (a) { return a.app.rating > 0; });
+      var avgRating = ratedApps.length ? ratedApps.reduce(function (acc, a) { return acc + a.app.rating; }, 0) / ratedApps.length : 0;
+      var avgCrashFree = byApp.length ? byApp.reduce(function (acc, a) { return acc + a.app.crashFree; }, 0) / byApp.length : 99.7;
+      var liveCount = byApp.filter(function (a) { return a.app.status === 'Live'; }).length;
+      var reviewCount = byApp.filter(function (a) { return a.app.status === 'In Review'; }).length;
+
+      root.innerHTML =
+        '<div class="kpi-grid">' +
+          kpi('Portfolio Titles Shown', String(byApp.length), liveCount + ' Live · ' + reviewCount + ' In Review') +
+          kpi('Avg App Store Rating', avgRating ? avgRating.toFixed(2) + ' ★' : '—', ratedApps.reduce(function (s, a) { return s + a.app.reviews; }, 0) + ' total reviews') +
+          kpi('Crash-Free Sessions', avgCrashFree.toFixed(2) + '%', 'Target: ≥ 99.5%') +
+        '</div>' +
+        '<div class="p-card">' +
+          '<div class="p-card-head"><div><h2>Release Pipeline &amp; Quality Health</h2><p class="p-card-sub">Click any title to visit its public guidnic.com page with your inline Exec Quick-Bar</p></div></div>' +
+          '<div class="table-scroll"><table class="p-table"><thead><tr><th>App</th><th>Category</th><th>Bundle ID</th><th>Pipeline Status</th><th class="num">Star Rating</th><th class="num">Reviews</th><th class="num">Crash-Free</th><th>Links</th></tr></thead><tbody>' +
+          byApp.map(function (a) {
+            return '<tr>' +
+              '<td><div class="app-cell"><img src="' + a.app.icon + '" alt=""><span>' + a.app.name + '</span></div></td>' +
+              '<td>' + a.app.category + '</td>' +
+              '<td><span class="pill pill-code">' + a.app.bundleId + '</span></td>' +
+              '<td>' + statusPill(a.app.status) + '</td>' +
+              '<td class="num">' + (a.app.rating ? a.app.rating.toFixed(1) + ' ★' : 'Pre-launch') + '</td>' +
+              '<td class="num">' + P.fmtInt(a.app.reviews) + '</td>' +
+              '<td class="num"><strong style="color:var(--ok-ink)">' + a.app.crashFree.toFixed(1) + '%</strong></td>' +
+              '<td><a href="' + a.app.url + '">Public Page</a> · <a href="/portal/reports.html?app=' + encodeURIComponent(a.slug) + '">Reports</a></td>' +
+            '</tr>';
+          }).join('') + '</tbody></table></div></div>';
+    }
+
+    /* ========== LENS 6: GUIDNIC.COM WEBSITE TRAFFIC & FUNNEL ========== */
+    else if (state.lens === 'website') {
+      var srcAgg = {}, ctryAgg = {}, devAgg = {}, appWeb = {};
+      siteRows.forEach(function (s) {
+        Object.keys(s.sources || {}).forEach(function (k) { srcAgg[k] = (srcAgg[k] || 0) + s.sources[k]; });
+        Object.keys(s.countries || {}).forEach(function (k) { ctryAgg[k] = (ctryAgg[k] || 0) + s.countries[k]; });
+        Object.keys(s.devices || {}).forEach(function (k) { devAgg[k] = (devAgg[k] || 0) + s.devices[k]; });
+        Object.keys(s.by_app || {}).forEach(function (slug) {
+          if (state.selectedApp !== 'all' && slug !== state.selectedApp) return;
+          if (!appWeb[slug]) appWeb[slug] = { visitors: 0, pageviews: 0, clicks: 0 };
+          appWeb[slug].visitors += s.by_app[slug].visitors;
+          appWeb[slug].pageviews += s.by_app[slug].pageviews;
+          appWeb[slug].clicks += s.by_app[slug].clicks;
+        });
+      });
+
+      var funnelRows = Object.keys(appWeb).map(function (slug) {
+        var a = P.appBySlug(slug) || { name: slug, icon: '/assets/logo.svg', url: '/' + slug + '/' };
+        var w = appWeb[slug];
+        return { app: a, visitors: w.visitors, pageviews: w.pageviews, clicks: w.clicks, ctr: w.visitors ? (w.clicks / w.visitors) * 100 : 0 };
+      }).sort(function (a, b) { return b.visitors - a.visitors; });
+
+      root.innerHTML =
+        '<div class="kpi-grid">' +
+          kpi('guidnic.com Visitors', P.fmtInt(siteVisitors), P.isExec(state.user) ? 'Whole website (incl. home & community)' : 'Filtered to your assigned apps') +
+          kpi('Total Pageviews', P.fmtInt(sitePageviews), (siteVisitors ? (sitePageviews / siteVisitors).toFixed(2) : '0') + ' pages / visitor') +
+          kpi('App Store Clicks', P.fmtInt(siteClicks), 'Tracked from download buttons') +
+          kpi('Site → App Store CTR', P.fmtPct(siteCtr), 'Landing page conversion') +
+        '</div>' +
+        '<div class="panel-grid">' +
+          '<div class="p-card col-8">' +
+            '<div class="p-card-head"><div><h2>Daily guidnic.com Visitors &amp; App Store Clicks</h2><p class="p-card-sub">Cookieless privacy-first telemetry built into nav.js</p></div></div>' +
+            '<div class="chart-box"><canvas id="chSiteTraffic"></canvas></div>' +
+          '</div>' +
+          '<div class="p-card col-4">' +
+            '<div class="p-card-head"><div><h2>Visitor Devices</h2><p class="p-card-sub">iPhone / iPad / Desktop</p></div></div>' +
+            '<div class="chart-box"><canvas id="chDevices"></canvas></div>' +
+          '</div>' +
+          '<div class="p-card col-6">' +
+            '<div class="p-card-head"><div><h2>Traffic Sources &amp; Referrers</h2></div></div>' +
+            renderBarList(srcAgg, '#2563eb') +
+          '</div>' +
+          '<div class="p-card col-6">' +
+            '<div class="p-card-head"><div><h2>Top Visitor Countries</h2></div></div>' +
+            renderBarList(ctryAgg, '#158f77') +
+          '</div>' +
+          '<div class="p-card col-12">' +
+            '<div class="p-card-head"><div><h2>Landing Page → App Store Funnel</h2></div></div>' +
+            '<div class="table-scroll"><table class="p-table"><thead><tr><th>App Page</th><th class="num">Visitors</th><th class="num">Pageviews</th><th class="num">App Store Clicks</th><th class="num">Click-Through Rate</th></tr></thead><tbody>' +
+            funnelRows.map(function (f) {
+              return '<tr><td><a class="app-cell" href="' + f.app.url + '" style="text-decoration:none"><img src="' + f.app.icon + '" alt=""><span>' + f.app.name + '</span></a></td>' +
+                '<td class="num">' + P.fmtInt(f.visitors) + '</td>' +
+                '<td class="num">' + P.fmtInt(f.pageviews) + '</td>' +
+                '<td class="num"><strong>' + P.fmtInt(f.clicks) + '</strong></td>' +
+                '<td class="num"><span class="pill pill-live">' + P.fmtPct(f.ctr) + '</span></td></tr>';
+            }).join('') + '</tbody></table></div></div>' +
+        '</div>';
+
+      makeChart('chSiteTraffic', {
+        type: 'line',
+        data: {
+          labels: siteSeries.map(function (s) { return s.date.slice(5); }),
+          datasets: [
+            { label: 'Visitors', data: siteSeries.map(function (s) { return s.visitors; }), borderColor: '#14233a', backgroundColor: 'rgba(20,35,58,0.12)', fill: true, tension: 0.3 },
+            { label: 'App Store Clicks', data: siteSeries.map(function (s) { return s.clicks; }), borderColor: '#e35d3f', backgroundColor: 'rgba(227,93,63,0.18)', fill: true, tension: 0.3 }
+          ]
+        },
+        options: { responsive: true, maintainAspectRatio: false }
+      });
+
+      makeChart('chDevices', {
+        type: 'doughnut',
+        data: {
+          labels: Object.keys(devAgg),
+          datasets: [{ data: Object.keys(devAgg).map(function (k) { return devAgg[k]; }), backgroundColor: ['#14233a', '#f2a51f', '#158f77'] }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
+      });
+    }
+  }
+
+  function kpi(label, val, sub) {
+    return '<div class="kpi-card"><div class="kpi-label">' + label + '</div><div class="kpi-value">' + val + '</div><div class="kpi-sub"><span>' + sub + '</span></div></div>';
+  }
+
+  function loadAndRender() {
+    document.getElementById('dashboardRoot').innerHTML = '<div class="p-card">Loading analytics…</div>';
+    P.fetchAnalytics(state.user, state.days).then(function (data) {
+      state.data = data;
+      document.getElementById('lastUpdatedLabel').textContent = (P.isLive ? 'Live Supabase · ' : 'Preview Dataset · ') + state.days + '-day window';
+      render();
+    }).catch(function (err) {
+      document.getElementById('dashboardRoot').innerHTML = '<div class="p-card">Error loading analytics: ' + (err.message || err) + '</div>';
+    });
+  }
+
+  P.getCurrentUser().then(function (user) {
+    if (!user) {
+      window.location.replace('/portal/login.html');
+      return;
+    }
+    state.user = user;
+    if (!P.isLive) document.getElementById('modeRibbon').style.display = 'block';
+
+    var roleMeta = P.config.ROLES[user.role] || { badge: user.role };
+    var authApps = P.getAuthorizedApps(user);
+    document.getElementById('roleEyebrow').textContent = roleMeta.badge + ' · Job Code ' + user.job_code;
+    document.getElementById('scopeSummary').textContent = P.isExec(user)
+      ? 'Full Executive Visibility: all ' + authApps.length + ' Guidnic apps, financials, payouts & guidnic.com website traffic.'
+      : 'Manager Scope: viewing ' + authApps.length + ' assigned app' + (authApps.length === 1 ? '' : 's') + ' (' + authApps.map(function (a) { return a.name; }).join(', ') + ').';
+
+    var select = document.getElementById('appFilter');
+    select.innerHTML = '<option value="all">' + (P.isExec(user) ? 'All 9 Guidnic Apps' : 'All Assigned Apps (' + authApps.length + ')') + '</option>';
+    authApps.forEach(function (a) {
+      var opt = document.createElement('option');
+      opt.value = a.slug;
+      opt.textContent = a.name + ' (' + a.category + ')';
+      select.appendChild(opt);
+    });
+
+    var urlApp = new URLSearchParams(window.location.search).get('app');
+    if (urlApp && P.canAccessApp(user, urlApp)) {
+      state.selectedApp = urlApp;
+      select.value = urlApp;
+    }
+
+    select.addEventListener('change', function () {
+      state.selectedApp = select.value;
+      render();
+    });
+
+    document.getElementById('rangeControl').addEventListener('click', function (e) {
+      var btn = e.target.closest('button[data-days]');
+      if (!btn) return;
+      document.querySelectorAll('#rangeControl button').forEach(function (b) { b.classList.remove('active'); });
+      btn.classList.add('active');
+      state.days = Number(btn.getAttribute('data-days'));
+      loadAndRender();
+    });
+
+    document.getElementById('lensTabs').addEventListener('click', function (e) {
+      var btn = e.target.closest('button[data-lens]');
+      if (!btn) return;
+      document.querySelectorAll('#lensTabs button').forEach(function (b) { b.classList.remove('active'); });
+      btn.classList.add('active');
+      state.lens = btn.getAttribute('data-lens');
+      render();
+    });
+
+    document.getElementById('printBtn').addEventListener('click', function () { window.print(); });
+    document.getElementById('exportCsvBtn').addEventListener('click', function () {
+      var rows = (state.data && state.data.appDaily) || [];
+      if (state.selectedApp !== 'all') rows = rows.filter(function (r) { return r.app_slug === state.selectedApp; });
+      P.downloadCSV(
+        'guidnic-analytics-' + state.selectedApp + '-' + state.days + 'd.csv',
+        ['Date', 'App', 'Downloads', 'DAU', 'Ad Impressions', 'Ad Revenue', 'eCPM', 'IAP Purchases', 'IAP Gross', 'IAP Net', 'Refunds', 'Spend', 'D1%', 'D7%', 'D30%'],
+        rows.map(function (r) {
+          return [r.metric_date, r.app_slug, r.downloads, r.dau, r.ad_impressions, r.ad_revenue, r.ecpm, r.iap_purchases, r.iap_gross_revenue, r.iap_net_revenue, r.refunds, r.marketing_spend, r.d1_ret, r.d7_ret, r.d30_ret];
+        })
+      );
+    });
+
+    if (document.getElementById('switchPersonaLink')) {
+      document.getElementById('switchPersonaLink').addEventListener('click', function (e) {
+        e.preventDefault();
+        P.signOut().then(function () { window.location.href = '/portal/login.html'; });
+      });
+    }
+
+    // Default CMO to Website/Overview and CFO to Overview/Finance if desired; start cleanly on Overview
+    loadAndRender();
+  });
+})();
+</script>
+</body>
+</html>

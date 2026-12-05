@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Reports · Guidnic Exec Portal</title>
+<link rel="icon" href="/assets/logo.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/favicon.png" type="image/png">
+<link rel="stylesheet" href="/assets/style.css">
+<link rel="stylesheet" href="/assets/portal.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="/"><img class="brand-logo" src="/assets/logo.svg" alt="" width="30" height="30">Guidnic Gaming</a>
+    <button class="nav-toggle" type="button" aria-label="Toggle navigation" aria-expanded="false"><span></span><span></span><span></span></button>
+    <nav class="nav"><a href="/#games">Games</a><a href="/#apps">Apps</a><a href="/community/">Community</a><a href="/#about">About</a><a href="/#contact">Contact</a></nav>
+  </div>
+</header>
+
+<div id="modeRibbon" class="mode-ribbon" style="display:none">
+  <div class="portal-wrap">
+    <span><strong>Preview Mode:</strong> Reports, read receipts, and replies persist locally in your browser until Supabase is connected.</span>
+    <a href="/portal/login.html" id="switchPersonaLink">Switch Role / Persona</a>
+  </div>
+</div>
+
+<section class="portal-banner">
+  <div class="portal-wrap portal-banner-row">
+    <div>
+      <p class="eyebrow" id="roleEyebrow">Executive &amp; Management Reports</p>
+      <h1>Team Reports &amp; Briefings</h1>
+      <p id="scopeSummary">Leave and read status reports scoped by Job Code and assigned apps.</p>
+    </div>
+    <div class="toolbar-group">
+      <button class="p-btn p-btn-dark-ghost p-btn-sm" id="exportCsvBtn" type="button">Export CSV</button>
+      <button class="p-btn p-btn-dark-ghost p-btn-sm" id="printBtn" type="button">Print / PDF</button>
+      <button class="p-btn p-btn-amber p-btn-sm" id="composeBtn" type="button">+ New Report</button>
+    </div>
+  </div>
+</section>
+
+<main class="portal-main">
+  <div class="portal-wrap">
+    <div class="portal-toolbar">
+      <div class="toolbar-group">
+        <select class="p-select" id="filterApp" aria-label="Filter by app">
+          <option value="all">All Authorized Apps</option>
+        </select>
+        <select class="p-select" id="filterJobCode" aria-label="Filter by job code">
+          <option value="all">All Visible Job Codes</option>
+        </select>
+        <select class="p-select" id="filterPriority" aria-label="Filter by priority">
+          <option value="all">All Priorities</option>
+          <option value="Confidential">Confidential</option>
+          <option value="Action Needed">Action Needed</option>
+          <option value="FYI">FYI</option>
+        </select>
+      </div>
+      <label style="display:inline-flex;align-items:center;gap:7px;font-size:14px;font-weight:600;cursor:pointer">
+        <input type="checkbox" id="filterUnread"> Unread only
+      </label>
+    </div>
+
+    <div id="reportsList" class="reports-list"></div>
+  </div>
+</main>
+
+<!-- Compose Report Modal -->
+<div class="modal-backdrop" id="composeModal" role="dialog" aria-modal="true" aria-labelledby="composeTitle">
+  <div class="modal-card">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+      <h2 id="composeTitle" style="margin:0;color:var(--navy)">Leave a Team Report</h2>
+      <button type="button" class="p-btn p-btn-ghost p-btn-sm" id="closeComposeBtn">Close</button>
+    </div>
+    <form id="composeForm">
+      <div class="form-field">
+        <label for="repTitle">Report Title</label>
+        <input class="p-input" id="repTitle" required placeholder="e.g., Weekly Retention & IAP Conversion Update">
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+        <div class="form-field">
+          <label for="repPriority">Priority Tag</label>
+          <select class="p-select" id="repPriority">
+            <option value="FYI">FYI</option>
+            <option value="Action Needed">Action Needed</option>
+            <option value="Confidential">Confidential</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label for="repApp">Linked App (Optional)</label>
+          <select class="p-select" id="repApp"></select>
+        </div>
+      </div>
+      <div class="form-field">
+        <label>Target Job Codes (who can read this report)</label>
+        <div id="jobCodeCheckGrid" class="check-grid"></div>
+      </div>
+      <div class="form-field">
+        <label for="repBody">Report Summary &amp; Action Items</label>
+        <textarea class="p-textarea" id="repBody" required placeholder="Key highlights, metrics, blockers, and next steps…"></textarea>
+      </div>
+      <div id="composeMsg" class="form-msg"></div>
+      <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:14px">
+        <button type="button" class="p-btn p-btn-ghost" id="cancelComposeBtn">Cancel</button>
+        <button type="submit" class="p-btn p-btn-primary">Publish Report</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <span>© 2026 Guidnic LLC</span>
+    <span><a href="/">Guidnic Home</a><a href="/portal/analytics.html">Analytics</a><a href="/cubed-loose-ends/privacy.html">Privacy</a></span>
+  </div>
+</footer>
+
+<script src="/assets/portal-config.js"></script>
+<script src="/assets/portal-auth.js"></script>
+<script src="/assets/nav.js"></script>
+<script>
+(function () {
+  var P = window.GuidnicPortal;
+  var state = { user: null, reports: [] };
+
+  function esc(str) {
+    return String(str == null ? '' : str)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  function priorityPill(p) {
+    var cls = p === 'Confidential' ? 'pill-conf' : p === 'Action Needed' ? 'pill-action' : 'pill-fyi';
+    return '<span class="pill ' + cls + '">' + esc(p) + '</span>';
+  }
+
+  function fmtDate(iso) {
+    try {
+      return new Date(iso).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+    } catch (e) { return iso || ''; }
+  }
+
+  function getFilteredReports() {
+    var fApp = document.getElementById('filterApp').value;
+    var fCode = document.getElementById('filterJobCode').value;
+    var fPri = document.getElementById('filterPriority').value;
+    var fUnread = document.getElementById('filterUnread').checked;
+
+    return state.reports.filter(function (r) {
+      if (fApp !== 'all') {
+        if (fApp === 'studio' && r.app_slug) return false;
+        if (fApp !== 'studio' && r.app_slug !== fApp) return false;
+      }
+      if (fCode !== 'all' && (r.target_job_codes || []).indexOf(fCode) === -1) return false;
+      if (fPri !== 'all' && r.priority !== fPri) return false;
+      if (fUnread && (r.reads || []).some(function (x) { return x.user_id === state.user.id; })) return false;
+      return true;
+    });
+  }
+
+  function renderReports() {
+    var list = document.getElementById('reportsList');
+    var items = getFilteredReports();
+    if (!items.length) {
+      list.innerHTML = '<div class="p-card"><p style="margin:0;color:var(--muted)">No reports match your current filters and job-code scope.</p></div>';
+      return;
+    }
+
+    list.innerHTML = items.map(function (r) {
+      var isRead = (r.reads || []).some(function (x) { return x.user_id === state.user.id; });
+      var appObj = r.app_slug ? P.appBySlug(r.app_slug) : null;
+      var roleMeta = P.config.ROLES[r.author_role] || { label: r.author_role };
+      var readers = (r.reads || []).map(function (x) {
+        var rm = P.config.ROLES[x.role];
+        return esc(x.name) + (rm ? ' (' + rm.label + ')' : '');
+      }).join(', ');
+
+      return '<article class="report-card' + (isRead ? '' : ' unread') + '" data-id="' + esc(r.id) + '">' +
+        '<div class="report-meta">' +
+          priorityPill(r.priority) +
+          (appObj ? '<span class="pill pill-live">' + esc(appObj.name) + '</span>' : '<span class="pill pill-dev">Studio-Wide</span>') +
+          (r.target_job_codes || []).map(function (c) { return '<span class="pill pill-code">' + esc(c) + '</span>'; }).join('') +
+          (!isRead ? '<span class="pill pill-review">Unread</span>' : '') +
+        '</div>' +
+        '<h2 class="report-title">' + esc(r.title) + '</h2>' +
+        '<div style="font-size:13px;color:var(--muted);margin-bottom:12px">Posted by <strong>' + esc(r.author_name) + '</strong> (' + esc(roleMeta.label) + ' · ' + esc(r.author_job_code) + ') · ' + fmtDate(r.created_at) + '</div>' +
+        '<p class="report-body">' + esc(r.body) + '</p>' +
+        '<div class="report-footer">' +
+          '<div><strong>Read receipts (' + (r.reads || []).length + '):</strong> ' + (readers || 'None yet') + '</div>' +
+          '<div>' + (!isRead ? '<button type="button" class="p-btn p-btn-ghost p-btn-sm mark-read-btn" data-id="' + esc(r.id) + '">✓ Mark as Read</button>' : '<span style="color:var(--ok-ink);font-weight:700">✓ Read</span>') + '</div>' +
+        '</div>' +
+        '<div class="comment-list">' +
+          (r.comments || []).map(function (c) {
+            var crm = P.config.ROLES[c.author_role];
+            return '<div class="comment-item"><strong>' + esc(c.author_name) + (crm ? ' (' + crm.label + ')' : '') + '</strong> <span style="color:var(--muted);font-size:12px">· ' + fmtDate(c.created_at) + '</span><div style="margin-top:3px">' + esc(c.body) + '</div></div>';
+          }).join('') +
+          '<form class="comment-form" data-id="' + esc(r.id) + '">' +
+            '<input class="p-input" type="text" placeholder="Add a reply or executive note…" required>' +
+            '<button class="p-btn p-btn-ghost p-btn-sm" type="submit">Reply</button>' +
+          '</form>' +
+        '</div>' +
+      '</article>';
+    }).join('');
+  }
+
+  function reload() {
+    P.fetchReports(state.user).then(function (rows) {
+      state.reports = rows || [];
+      renderReports();
+    });
+  }
+
+  function setModalOpen(open) {
+    document.getElementById('composeModal').classList.toggle('open', open);
+    if (open) document.getElementById('repTitle').focus();
+  }
+
+  P.getCurrentUser().then(function (user) {
+    if (!user) {
+      window.location.replace('/portal/login.html');
+      return;
+    }
+    state.user = user;
+    if (!P.isLive) document.getElementById('modeRibbon').style.display = 'block';
+
+    var roleMeta = P.config.ROLES[user.role] || { badge: user.role };
+    var authApps = P.getAuthorizedApps(user);
+    document.getElementById('roleEyebrow').textContent = roleMeta.badge + ' · Job Code ' + user.job_code;
+    document.getElementById('scopeSummary').textContent = P.isExec(user)
+      ? 'Executive Clearance: read and publish reports across every Job Code and all ' + authApps.length + ' apps.'
+      : 'Manager Clearance (' + user.job_code + '): viewing reports addressed to ' + user.job_code + ' or ALL-STAFF for your assigned apps.';
+
+    var fApp = document.getElementById('filterApp');
+    fApp.innerHTML = '<option value="all">All Authorized Apps</option><option value="studio">Studio-Wide Only</option>';
+    var repApp = document.getElementById('repApp');
+    repApp.innerHTML = '<option value="">Studio-Wide (No single app)</option>';
+    authApps.forEach(function (a) {
+      var o1 = document.createElement('option'); o1.value = a.slug; o1.textContent = a.name; fApp.appendChild(o1);
+      var o2 = document.createElement('option'); o2.value = a.slug; o2.textContent = a.name; repApp.appendChild(o2);
+    });
+
+    var urlApp = new URLSearchParams(window.location.search).get('app');
+    if (urlApp && P.canAccessApp(user, urlApp)) fApp.value = urlApp;
+
+    var fJob = document.getElementById('filterJobCode');
+    var jcGrid = document.getElementById('jobCodeCheckGrid');
+    (P.config.JOB_CODES || []).forEach(function (jc) {
+      if (P.isExec(user) || jc.code === user.job_code || jc.code === 'ALL-STAFF') {
+        var oj = document.createElement('option');
+        oj.value = jc.code;
+        oj.textContent = jc.code + ' — ' + jc.label;
+        fJob.appendChild(oj);
+      }
+      var checked = jc.code === 'EXEC-ALL' ? ' checked' : '';
+      var lbl = document.createElement('label');
+      lbl.className = 'check-chip';
+      lbl.innerHTML = '<input type="checkbox" name="jobCodes" value="' + esc(jc.code) + '"' + checked + '><span><strong>' + esc(jc.code) + '</strong></span>';
+      jcGrid.appendChild(lbl);
+    });
+
+    ['filterApp', 'filterJobCode', 'filterPriority', 'filterUnread'].forEach(function (id) {
+      document.getElementById(id).addEventListener('change', renderReports);
+    });
+
+    document.getElementById('composeBtn').addEventListener('click', function () { setModalOpen(true); });
+    document.getElementById('closeComposeBtn').addEventListener('click', function () { setModalOpen(false); });
+    document.getElementById('cancelComposeBtn').addEventListener('click', function () { setModalOpen(false); });
+    document.getElementById('printBtn').addEventListener('click', function () { window.print(); });
+    document.getElementById('exportCsvBtn').addEventListener('click', function () {
+      var items = getFilteredReports();
+      P.downloadCSV(
+        'guidnic-reports.csv',
+        ['Date', 'Priority', 'Title', 'Author', 'Role', 'Target Job Codes', 'App', 'Read Count', 'Body'],
+        items.map(function (r) {
+          return [r.created_at, r.priority, r.title, r.author_name, r.author_role, (r.target_job_codes || []).join('; '), r.app_slug || 'Studio-Wide', (r.reads || []).length, r.body];
+        })
+      );
+    });
+
+    document.getElementById('composeForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var codes = Array.prototype.slice.call(document.querySelectorAll('input[name="jobCodes"]:checked')).map(function (el) { return el.value; });
+      if (!codes.length) {
+        var cm = document.getElementById('composeMsg');
+        cm.textContent = 'Select at least one target Job Code.';
+        cm.className = 'form-msg err';
+        return;
+      }
+      P.createReport(state.user, {
+        title: document.getElementById('repTitle').value,
+        priority: document.getElementById('repPriority').value,
+        app_slug: document.getElementById('repApp').value,
+        target_job_codes: codes,
+        body: document.getElementById('repBody').value
+      }).then(function () {
+        document.getElementById('composeForm').reset();
+        setModalOpen(false);
+        reload();
+      }).catch(function (err) {
+        var cm = document.getElementById('composeMsg');
+        cm.textContent = err.message || 'Could not publish report.';
+        cm.className = 'form-msg err';
+      });
+    });
+
+    document.getElementById('reportsList').addEventListener('click', function (e) {
+      var btn = e.target.closest('.mark-read-btn');
+      if (!btn) return;
+      var rid = btn.getAttribute('data-id');
+      P.markReportRead(state.user, rid).then(reload);
+    });
+
+    document.getElementById('reportsList').addEventListener('submit', function (e) {
+      var form = e.target.closest('.comment-form');
+      if (!form) return;
+      e.preventDefault();
+      var rid = form.getAttribute('data-id');
+      var inp = form.querySelector('input');
+      if (!inp.value.trim()) return;
+      P.addReportComment(state.user, rid, inp.value).then(reload);
+    });
+
+    if (document.getElementById('switchPersonaLink')) {
+      document.getElementById('switchPersonaLink').addEventListener('click', function (e) {
+        e.preventDefault();
+        P.signOut().then(function () { window.location.href = '/portal/login.html'; });
+      });
+    }
+
+    reload();
+  });
+})();
+</script>
+</body>
+</html>

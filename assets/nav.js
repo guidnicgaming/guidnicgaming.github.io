@@ -1,47 +1,201 @@
 (function () {
   var header = document.querySelector('.site-header');
-  if (!header) return;
-  var wrap = header.querySelector('.wrap');
-  var nav = header.querySelector('.nav');
-  if (!wrap || !nav) return;
+  var wrap = header ? header.querySelector('.wrap') : null;
+  var nav = header ? header.querySelector('.nav') : null;
 
-  var btn = header.querySelector('.nav-toggle');
-  if (!btn) {
-    btn = document.createElement('button');
-    btn.className = 'nav-toggle';
-    btn.type = 'button';
-    btn.setAttribute('aria-label', 'Toggle navigation');
-    btn.setAttribute('aria-expanded', 'false');
-    btn.innerHTML = '<span></span><span></span><span></span>';
-    wrap.insertBefore(btn, nav);
-  }
+  /* ---------- Existing mobile hamburger menu ---------- */
+  if (header && wrap && nav) {
+    var btn = header.querySelector('.nav-toggle');
+    if (!btn) {
+      btn = document.createElement('button');
+      btn.className = 'nav-toggle';
+      btn.type = 'button';
+      btn.setAttribute('aria-label', 'Toggle navigation');
+      btn.setAttribute('aria-expanded', 'false');
+      btn.innerHTML = '<span></span><span></span><span></span>';
+      wrap.insertBefore(btn, nav);
+    }
 
-  function setOpen(open) {
-    header.classList.toggle('nav-open', open);
-    btn.setAttribute('aria-expanded', open ? 'true' : 'false');
-  }
+    function setOpen(open) {
+      header.classList.toggle('nav-open', open);
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    }
 
-  btn.addEventListener('click', function (e) {
-    e.stopPropagation();
-    setOpen(!header.classList.contains('nav-open'));
-  });
-
-  nav.querySelectorAll('a').forEach(function (link) {
-    link.addEventListener('click', function () {
-      setOpen(false);
+    btn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      setOpen(!header.classList.contains('nav-open'));
     });
-  });
 
-  document.addEventListener('click', function (e) {
-    if (header.classList.contains('nav-open') && !header.contains(e.target)) {
-      setOpen(false);
-    }
-  });
+    nav.addEventListener('click', function (e) {
+      if (e.target && e.target.tagName === 'A') setOpen(false);
+    });
 
-  document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape' && header.classList.contains('nav-open')) {
-      setOpen(false);
-      btn.focus();
+    document.addEventListener('click', function (e) {
+      if (header.classList.contains('nav-open') && !header.contains(e.target)) {
+        setOpen(false);
+      }
+    });
+
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && header.classList.contains('nav-open')) {
+        setOpen(false);
+        btn.focus();
+      }
+    });
+  }
+
+  /* ---------- Portal Integration (Auth Tabs, App Quick-Bar & Visit Beacon) ---------- */
+  function loadCSS(href) {
+    if (document.querySelector('link[href="' + href + '"]')) return;
+    var l = document.createElement('link');
+    l.rel = 'stylesheet';
+    l.href = href;
+    document.head.appendChild(l);
+  }
+
+  function loadScript(src) {
+    return new Promise(function (resolve, reject) {
+      if (document.querySelector('script[src="' + src + '"]')) {
+        resolve();
+        return;
+      }
+      var s = document.createElement('script');
+      s.src = src;
+      s.onload = resolve;
+      s.onerror = reject;
+      document.head.appendChild(s);
+    });
+  }
+
+  function detectAppSlug(cfg) {
+    var path = (window.location.pathname || '/').replace(/\/+$/, '') + '/';
+    for (var i = 0; i < (cfg.APPS || []).length; i++) {
+      var slug = cfg.APPS[i].slug;
+      if (path.indexOf('/' + slug + '/') === 0) return slug;
     }
-  });
+    return null;
+  }
+
+  function addFooterLoginLink(isLoggedIn) {
+    var footer = document.querySelector('.site-footer .wrap');
+    if (!footer || footer.querySelector('.footer-login-link')) return;
+    var spans = footer.querySelectorAll('span');
+    var target = spans.length > 1 ? spans[spans.length - 1] : footer;
+    var a = document.createElement('a');
+    a.className = 'footer-login-link';
+    a.href = isLoggedIn ? '/portal/analytics.html' : '/portal/login.html';
+    a.textContent = isLoggedIn ? 'Exec Portal' : 'Team Login';
+    target.appendChild(a);
+  }
+
+  function renderPortalNav(user, portal) {
+    if (!nav || nav.querySelector('.nav-portal')) return;
+    var path = window.location.pathname || '';
+    var roleMeta = (portal.config.ROLES && portal.config.ROLES[user.role]) || { label: user.role, color: '#f2a51f' };
+
+    var sep = document.createElement('span');
+    sep.className = 'nav-sep';
+    sep.setAttribute('aria-hidden', 'true');
+    nav.appendChild(sep);
+
+    var tabs = [
+      { label: 'Analytics', href: '/portal/analytics.html' },
+      { label: 'Reports', href: '/portal/reports.html' }
+    ];
+    if (portal.canManageAccounts(user)) {
+      tabs.push({ label: 'Team', href: '/portal/team.html' });
+    }
+
+    tabs.forEach(function (t) {
+      var a = document.createElement('a');
+      a.className = 'nav-portal' + (path.indexOf(t.href) === 0 ? ' active' : '');
+      a.href = t.href;
+      a.textContent = t.label;
+      nav.appendChild(a);
+    });
+
+    var pill = document.createElement('span');
+    pill.className = 'nav-user-pill';
+    pill.innerHTML =
+      '<span class="nav-role-dot" style="background:' + roleMeta.color + '"></span>' +
+      '<span>' + roleMeta.label + '</span>' +
+      '<button type="button" class="nav-signout-btn">Sign out</button>';
+    pill.querySelector('.nav-signout-btn').addEventListener('click', function () {
+      portal.signOut().then(function () {
+        if (window.location.pathname.indexOf('/portal/') === 0) {
+          window.location.href = '/portal/login.html';
+        } else {
+          window.location.reload();
+        }
+      });
+    });
+    nav.appendChild(pill);
+  }
+
+  function injectAppQuickBar(user, portal, slug) {
+    var hero = document.querySelector('.game-hero');
+    if (!hero || document.querySelector('.exec-quickbar')) return;
+    var app = portal.appBySlug(slug);
+    if (!app) return;
+
+    portal.getAppQuickSummary(user, slug).then(function (sum) {
+      if (!sum) return;
+      var roleMeta = portal.config.ROLES[user.role] || { label: user.role };
+      var bar = document.createElement('div');
+      bar.className = 'exec-quickbar';
+      bar.innerHTML =
+        '<div class="wrap exec-quickbar-inner">' +
+          '<div class="exec-quickbar-title"><span>●</span> ' + roleMeta.label + ' View · ' + app.name + ' (30d)</div>' +
+          '<div class="exec-quickbar-metrics">' +
+            '<div class="exec-qm"><span>Net Revenue</span><strong>' + portal.fmtMoney(sum.totalNet30d) + '</strong></div>' +
+            '<div class="exec-qm"><span>Ad Impressions</span><strong>' + portal.fmtInt(sum.impressions30d) + '</strong></div>' +
+            '<div class="exec-qm"><span>Downloads</span><strong>' + portal.fmtInt(sum.downloads30d) + '</strong></div>' +
+            '<div class="exec-qm"><span>Avg DAU</span><strong>' + portal.fmtInt(sum.avgDau) + '</strong></div>' +
+            '<div class="exec-qm"><span>D1 Retention</span><strong>' + portal.fmtPct(sum.avgD1) + '</strong></div>' +
+          '</div>' +
+          '<div class="exec-quickbar-actions">' +
+            '<a href="/portal/analytics.html?app=' + encodeURIComponent(slug) + '">Full Analytics</a>' +
+            '<a class="secondary" href="/portal/reports.html?app=' + encodeURIComponent(slug) + '">Reports</a>' +
+          '</div>' +
+        '</div>';
+      hero.insertAdjacentElement('afterend', bar);
+    });
+  }
+
+  function initPortalIntegration() {
+    var portal = window.GuidnicPortal;
+    if (!portal) return;
+
+    var slug = detectAppSlug(portal.config || {});
+    portal.logSiteEvent('pageview', slug);
+
+    // Track outbound App Store clicks for guidnic.com -> App Store conversion funnel
+    document.addEventListener('click', function (e) {
+      var link = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+      if (!link) return;
+      var href = link.getAttribute('href') || '';
+      if (href.indexOf('apps.apple.com') !== -1) {
+        portal.logSiteEvent('appstore_click', slug);
+      }
+    });
+
+    portal.getCurrentUser().then(function (user) {
+      addFooterLoginLink(Boolean(user));
+      if (!user) return;
+      renderPortalNav(user, portal);
+      if (slug && portal.canAccessApp(user, slug)) {
+        injectAppQuickBar(user, portal, slug);
+      }
+    }).catch(function () {
+      addFooterLoginLink(false);
+    });
+  }
+
+  loadCSS('/assets/portal.css');
+  var boot = window.GuidnicPortal
+    ? Promise.resolve()
+    : loadScript('/assets/portal-config.js').then(function () {
+        return loadScript('/assets/portal-auth.js');
+      });
+  boot.then(initPortalIntegration).catch(function () {});
 })();
