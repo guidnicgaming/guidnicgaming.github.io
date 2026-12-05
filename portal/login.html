@@ -48,6 +48,20 @@
       <div id="loginMsg" class="form-msg" role="alert"></div>
     </form>
 
+    <form id="resetForm" style="display:none" autocomplete="on">
+      <p style="margin:0 0 6px;font-size:16px;color:var(--navy);font-weight:700">Reset your password</p>
+      <p style="margin:0 0 14px;font-size:14px;color:var(--muted)">Enter your titled @guidnic.com address or the personal email on your account. We'll check it's an active team account, then email a reset link to the personal email on file.</p>
+      <div class="form-field">
+        <label for="resetEmail">Titled @guidnic.com or Personal Email</label>
+        <input class="p-input" id="resetEmail" name="email" type="email" required placeholder="ceo@guidnic.com or your personal email">
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:18px">
+        <button class="p-btn p-btn-primary" type="submit" id="resetSubmit" style="flex:1">Check Account &amp; Send Link</button>
+        <button class="p-btn p-btn-ghost" type="button" id="resetBack">Back to Sign In</button>
+      </div>
+      <div id="resetMsg" class="form-msg" role="alert"></div>
+    </form>
+
     <form id="setPasswordForm" style="display:none">
       <p style="margin:0 0 14px;font-size:14px;color:var(--navy);font-weight:600">Welcome! Choose a password for your Guidnic Portal account:</p>
       <div class="form-field">
@@ -90,7 +104,7 @@
 
   function showMsg(text, isErr) {
     msg.textContent = text;
-    msg.className = 'form-msg ' + (isErr ? 'err' : 'ok');
+    msg.className = text ? 'form-msg ' + (isErr ? 'err' : 'ok') : 'form-msg';
   }
 
   var isInviteOrReset = P.isLive && P.hasAuthRedirectToken && P.hasAuthRedirectToken();
@@ -166,16 +180,43 @@
     });
   });
 
+  var loginForm = document.getElementById('loginForm');
+  var resetForm = document.getElementById('resetForm');
+  var resetMsg = document.getElementById('resetMsg');
+  var resetSubmit = document.getElementById('resetSubmit');
+
+  function showResetMsg(text, isErr) {
+    resetMsg.textContent = text;
+    resetMsg.className = text ? 'form-msg ' + (isErr ? 'err' : 'ok') : 'form-msg';
+  }
+
   document.getElementById('resetBtn').addEventListener('click', function () {
-    var email = document.getElementById('email').value.trim();
-    if (!email) {
-      showMsg('Enter your email address first to request a password reset.', true);
-      return;
-    }
-    P.resetPassword(email).then(function (txt) {
-      showMsg(txt, false);
+    loginForm.style.display = 'none';
+    resetForm.style.display = 'block';
+    showResetMsg('', false);
+    var re = document.getElementById('resetEmail');
+    re.value = document.getElementById('email').value.trim();
+    re.focus();
+  });
+
+  document.getElementById('resetBack').addEventListener('click', function () {
+    resetForm.style.display = 'none';
+    loginForm.style.display = 'block';
+    showMsg('', false);
+  });
+
+  resetForm.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var email = document.getElementById('resetEmail').value.trim();
+    if (!email) return;
+    resetSubmit.disabled = true;
+    showResetMsg('Checking account…', false);
+    P.resetPassword(email).then(function (r) {
+      showResetMsg(r.message, !r.ok);
     }).catch(function (err) {
-      showMsg(err.message || 'Could not send reset email.', true);
+      showResetMsg(err.message || 'Could not send the reset email. Please try again.', true);
+    }).then(function () {
+      resetSubmit.disabled = false;
     });
   });
 })();

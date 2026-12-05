@@ -587,23 +587,27 @@
     },
 
     resetPassword: async function (email) {
+      // Returns { ok, message }. The alias-login Edge Function checks the address (titled
+      // @guidnic.com alias OR personal email) against active team accounts server-side and
+      // sends the reset link to the personal email on file.
       if (!isLive) {
-        return "Preview Mode: password reset emails are sent automatically once Supabase is connected.";
+        return { ok: true, message: "Preview Mode: password reset emails are sent automatically once Supabase is connected." };
       }
       var sb = await ensureSupabase();
       email = (email || "").trim().toLowerCase();
-      if (/@guidnic\.com$/.test(email)) {
-        // Titled alias: the alias-login Edge Function finds the personal email server-side and
-        // sends the reset there, without revealing it (same reply whether or not the alias exists).
-        var fn = await sb.functions.invoke("alias-login", { body: { action: "reset", alias: email } });
-        if (fn.error) throw new Error("Couldn't send the reset email. Please try again in a minute.");
-        return "If " + email + " belongs to an active team member, a password reset link was sent to the personal email on file.";
+      var fn = await sb.functions.invoke("alias-login", { body: { action: "reset", email: email } });
+      var d = fn.data || {};
+      if (fn.error && !fn.data) throw new Error("Couldn't reach the reset service. Please try again in a minute.");
+      if (!d.found && d.reason) {
+        return { ok: false, message: "Couldn't check that account right now (" + d.reason + "). Please try again later or contact the CEO." };
       }
-      var res = await sb.auth.resetPasswordForEmail(email, {
-        redirectTo: window.location.origin + "/portal/login.html"
-      });
-      if (res.error) throw res.error;
-      return "Password reset email sent to " + email + ".";
+      if (!d.found) {
+        return { ok: false, message: "No active Guidnic team account uses " + email + ". Check the spelling, or ask the CEO to set up your account." };
+      }
+      if (!d.sent) {
+        return { ok: false, message: "Account found, but the reset email couldn't be sent" + (d.reason ? " (" + d.reason + ")" : "") + ". Please try again in a few minutes." };
+      }
+      return { ok: true, message: "Account found. A reset link was sent to " + (d.to || "the personal email on file") + " — check that inbox (and spam)." };
     },
 
     updatePassword: async function (newPassword) {
