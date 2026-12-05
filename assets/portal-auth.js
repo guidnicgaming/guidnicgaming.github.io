@@ -562,12 +562,16 @@
         return user;
       }
       var sb = await ensureSupabase();
-      // Titled @guidnic.com aliases are forwarding-only; looking them up publicly would expose
-      // each holder's personal email, so sign-in uses the personal email the account was created with.
+      var res;
       if (/@guidnic\.com$/.test(email)) {
-        throw new Error("Please sign in with the personal email your account was created with. @guidnic.com titled addresses only forward mail.");
+        // Titled alias: resolved server-side by the alias-login Edge Function, which only returns a
+        // session when the password is correct (so the alias never reveals the personal email).
+        var fn = await sb.functions.invoke("alias-login", { body: { alias: email, password: password } });
+        if (fn.error || !fn.data || !fn.data.access_token) throw new Error("Invalid login credentials");
+        res = await sb.auth.setSession({ access_token: fn.data.access_token, refresh_token: fn.data.refresh_token });
+      } else {
+        res = await sb.auth.signInWithPassword({ email: email, password: password });
       }
-      var res = await sb.auth.signInWithPassword({ email: email, password: password });
       if (res.error) throw res.error;
       await sb.from("profiles").update({ last_login_at: new Date().toISOString() }).eq("user_id", res.data.user.id);
       return await Portal.getCurrentUser();
