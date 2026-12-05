@@ -61,6 +61,7 @@
     <!-- Lens Tabs -->
     <div class="lens-tabs" id="lensTabs" role="tablist">
       <button class="lens-tab active" data-lens="overview" role="tab">Overview</button>
+      <button class="lens-tab" data-lens="byapp" role="tab">Daily by App</button>
       <button class="lens-tab" data-lens="finance" role="tab">Financials &amp; IAP</button>
       <button class="lens-tab" data-lens="ads" role="tab">Ads &amp; eCPM</button>
       <button class="lens-tab" data-lens="retention" role="tab">Downloads &amp; Retention</button>
@@ -91,11 +92,24 @@
     days: 30,
     selectedApp: 'all',
     lens: 'overview',
+    byAppMetric: 'net',
     data: null,
     charts: []
   };
 
   var PALETTE = ['#14233a', '#f2a51f', '#e35d3f', '#158f77', '#2563eb', '#6d4aff', '#0ea5e9', '#d97706', '#64748b'];
+
+  // Metrics for the "Daily by App" lens. rate: a percentage (averaged, blank when no data).
+  var BYAPP_METRICS = [
+    { key: 'net', short: 'Net Revenue', label: 'Net Revenue', money: true, note: 'IAP net proceeds + AdMob earnings, in USD', get: function (r) { return Number(r.iap_net_revenue || 0) + Number(r.ad_revenue || 0); } },
+    { key: 'ads', short: 'Ad Revenue', label: 'Ad Revenue', money: true, note: 'Estimated AdMob earnings, in USD', get: function (r) { return Number(r.ad_revenue || 0); } },
+    { key: 'iap', short: 'IAP Net', label: 'In-App Purchase Net', money: true, note: 'Apple proceeds after the 15% fee, in USD', get: function (r) { return Number(r.iap_net_revenue || 0); } },
+    { key: 'dl', short: 'Downloads', label: 'Downloads', note: 'First-time App Store downloads (Apple sales reports)', get: function (r) { return Number(r.downloads || 0); } },
+    { key: 'imps', short: 'Ad Impressions', label: 'Ad Impressions', note: 'Interstitial + rewarded impressions (AdMob)', get: function (r) { return Number(r.ad_impressions || 0); } },
+    { key: 'dau', short: 'Active Users', label: 'Active Users', avg: true, note: 'Daily active devices from Apple App Analytics (users who share analytics; approximate)', get: function (r) { return Number(r.dau || 0); } },
+    { key: 'd1', short: 'D1 Retention', label: 'Day-1 Retention', rate: true, note: 'Share of each day\'s new installs that came back the next day (Apple App Analytics), shown on the install day', get: function (r) { return Number(r.d1_ret || 0); } },
+    { key: 'crash', short: 'Crash-Free', label: 'Crash-Free Sessions', rate: true, note: '100% minus crashes per session (Apple App Analytics)', get: function (r) { return Number(r.crash_free_rate || 0); } }
+  ];
 
   function destroyCharts() {
     state.charts.forEach(function (c) { try { c.destroy(); } catch (e) {} });
@@ -369,6 +383,86 @@
           datasets: [{ data: byApp.map(function (a) { return +a.totalNet.toFixed(2); }), backgroundColor: PALETTE }]
         },
         options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } } } }
+      });
+    }
+
+    /* ========== DAILY BY APP: one line per app for the chosen metric ========== */
+    else if (state.lens === 'byapp') {
+      var M = BYAPP_METRICS.filter(function (m) { return m.key === state.byAppMetric; })[0] || BYAPP_METRICS[0];
+      var appsShown = P.getAuthorizedApps(state.user).filter(function (a) {
+        return state.selectedApp === 'all' || a.slug === state.selectedApp;
+      });
+      // Every day in the window, so quiet days show as 0 / gaps instead of being skipped.
+      var dayList = [];
+      for (var i = state.days; i >= 1; i--) dayList.push(new Date(Date.now() - i * 86400000).toISOString().slice(0, 10));
+      var cell = {};
+      rows.forEach(function (r) { cell[r.app_slug + '|' + r.metric_date] = r; });
+      var series = appsShown.map(function (a) {
+        return dayList.map(function (d) {
+          var r = cell[a.slug + '|' + d];
+          if (!r) return M.rate ? null : 0;
+          var v = M.get(r);
+          return M.rate && !v ? null : +Number(v).toFixed(M.money ? 2 : 1);
+        });
+      });
+      var totals = series.map(function (s) {
+        var vals = s.filter(function (v) { return v != null; });
+        if (!vals.length) return null;
+        var sum = vals.reduce(function (x, y) { return x + y; }, 0);
+        return M.rate || M.avg ? sum / vals.length : sum;
+      });
+      var fmt = function (v) {
+        if (v == null) return '<span style="color:var(--muted)">—</span>';
+        return M.money ? P.fmtMoney(v) : M.rate ? P.fmtPct(v) : P.fmtInt(Math.round(v));
+      };
+
+      root.innerHTML =
+        '<div class="p-card">' +
+          '<div class="p-card-head"><div><h2>Daily ' + M.label + ' by App</h2><p class="p-card-sub">' + M.note + '</p></div>' +
+            '<div class="seg-control" id="byAppMetric" role="group" aria-label="Metric" style="flex-wrap:wrap">' +
+              BYAPP_METRICS.map(function (m) {
+                return '<button type="button" data-metric="' + m.key + '"' + (m.key === M.key ? ' class="active"' : '') + '>' + m.short + '</button>';
+              }).join('') +
+            '</div>' +
+          '</div>' +
+          '<div class="chart-box" style="height:360px"><canvas id="chByApp"></canvas></div>' +
+        '</div>' +
+        '<div class="p-card">' +
+          '<div class="p-card-head"><div><h2>Day-by-Day Table</h2><p class="p-card-sub">' + M.label + ' per app, newest day first · bottom row is the' + (M.rate || M.avg ? 'average' : 'total') + ' for the period</p></div></div>' +
+          '<div class="table-scroll"><table class="p-table"><thead><tr><th>Date</th>' +
+            appsShown.map(function (a) { return '<th class="num">' + a.name + '</th>'; }).join('') +
+          '</tr></thead><tbody>' +
+            dayList.slice().reverse().map(function (d) {
+              var idx = dayList.indexOf(d);
+              return '<tr><td>' + d + '</td>' + series.map(function (s) { return '<td class="num">' + fmt(s[idx]) + '</td>'; }).join('') + '</tr>';
+            }).join('') +
+            '<tr><td><strong>' + (M.rate || M.avg ? 'Average' : 'Total') + '</strong></td>' +
+              totals.map(function (t) { return '<td class="num"><strong>' + fmt(t) + '</strong></td>'; }).join('') + '</tr>' +
+          '</tbody></table></div>' +
+        '</div>';
+
+      makeChart('chByApp', {
+        type: 'line',
+        data: {
+          labels: dayList.map(function (d) { return d.slice(5); }),
+          datasets: appsShown.map(function (a, k) {
+            var c = PALETTE[(k + 1) % PALETTE.length];
+            return { label: a.name, data: series[k], borderColor: c, backgroundColor: c, tension: 0.3, spanGaps: true, pointRadius: state.days > 30 ? 0 : 2 };
+          })
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: { legend: { position: 'bottom', labels: { boxWidth: 12 } } },
+          scales: { y: { beginAtZero: true, ticks: { callback: function (v) { return M.money ? '$' + v : M.rate ? v + '%' : v; } } } }
+        }
+      });
+
+      document.getElementById('byAppMetric').addEventListener('click', function (e) {
+        var b = e.target.closest('button[data-metric]');
+        if (!b) return;
+        state.byAppMetric = b.getAttribute('data-metric');
+        render();
       });
     }
 
