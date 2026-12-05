@@ -112,7 +112,7 @@
           author_role: "ceo",
           author_job_code: "EXEC-CEO",
           title: "Q4 Launch Priorities & App Store Review Cadence",
-          body: "Cubed Loose Ends is live and trending above 4.9 stars. Block Tide 1.0 review notes and physical-device screen recording have been uploaded — targeting approval within 48 hours.\n\nNext priority queue: Tide Deck and Kingsmoor (with new Game Center online ratings & win streaks). Please keep daily retention and crash-free rates above 99.5%.",
+          body: "Cubed Loose Ends is live and trending above 4.9 stars. Pearlwave 1.0 review notes and physical-device screen recording have been uploaded — targeting approval within 48 hours.\n\nNext priority queue: Tide Deck and Kingsmoor (with new Game Center online ratings & win streaks). Please keep daily retention and crash-free rates above 99.5%.",
           priority: "Action Needed",
           target_job_codes: ["EXEC-ALL", "MGR-PROD", "MGR-ENG"],
           app_slug: "",
@@ -156,7 +156,7 @@
           author_role: "cmo",
           author_job_code: "EXEC-CMO",
           title: "Cubed Loose Ends — guidnic.com Funnel & Discord Spike",
-          body: "Traffic to /cubed-loose-ends/ grew 34% WoW following the Reddit r/iosgaming showcase and Discord Daily Puzzle challenge. Site-to-App-Store click-through is 26.8% on iPhone visitors.\n\nRecommendation: add a short 8-second gameplay loop GIF above the fold once Block Tide goes live.",
+          body: "Traffic to /cubed-loose-ends/ grew 34% WoW following the Reddit r/iosgaming showcase and Discord Daily Puzzle challenge. Site-to-App-Store click-through is 26.8% on iPhone visitors.\n\nRecommendation: add a short 8-second gameplay loop GIF above the fold once Pearlwave goes live.",
           priority: "FYI",
           target_job_codes: ["EXEC-ALL", "MGR-PROD", "MGR-GROWTH"],
           app_slug: "cubed-loose-ends",
@@ -173,7 +173,7 @@
           author_name: "Marcus Reid",
           author_role: "manager",
           author_job_code: "MGR-PROD",
-          title: "Block Tide 1.0 — Sandbox IAP & Ad Schedule QA Signoff",
+          title: "Pearlwave 1.0 — Sandbox IAP & Ad Schedule QA Signoff",
           body: "Verified all 25 non-consumable IAP SKUs in Sandbox including Starter Pack ($7.99) -> Upgrade to Complete ($6.99) conditional visibility. Confirmed 5-rule AdSchedule respects the 3-minute cooldown and 4-game grace period.",
           priority: "Action Needed",
           target_job_codes: ["EXEC-CEO", "MGR-PROD", "MGR-QA"],
@@ -209,7 +209,7 @@
         { provider: "Google AdMob", period: "Oct 2026", amount: 1744.90, status: "Paid", expected_date: isoDaysAgo(21) }
       ],
       audit_logs: [
-        { id: "aud-1", actor: "Timothy Bishop-Hall (CEO)", action: "Updated Manager app assignments", details: "Marcus Reid -> Cubed Loose Ends, Block Tide", created_at: today + "T14:25:00Z" },
+        { id: "aud-1", actor: "Timothy Bishop-Hall (CEO)", action: "Updated Manager app assignments", details: "Marcus Reid -> Cubed Loose Ends, Pearlwave", created_at: today + "T14:25:00Z" },
         { id: "aud-2", actor: "Elena Vance (CFO)", action: "Exported Monthly Financial CSV", details: "30-day portfolio P&L summary", created_at: yesterday + "T18:22:00Z" },
         { id: "aud-3", actor: "Maya Lin (CMO)", action: "Published Report", details: "Cubed Loose Ends — guidnic.com Funnel & Discord Spike", created_at: threeDaysAgo + "T13:05:00Z" }
       ]

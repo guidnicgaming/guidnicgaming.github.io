@@ -47,7 +47,7 @@ window.GUIDNIC_PORTAL_CONFIG = {
     },
     {
       slug: "block-tide",
-      name: "Block Tide",
+      name: "Pearlwave",
       bundleId: "com.guidnic.blocktide",
       category: "Game",
       icon: "/assets/block-tide-icon.png",
@@ -56,7 +56,7 @@ window.GUIDNIC_PORTAL_CONFIG = {
       rating: 0,
       reviews: 0,
       crashFree: null,
-      skus: ["Block Tide Pro ($4.99)", "No Ads ($4.99)", "Starter Pack ($7.99)", "Complete Collection ($14.99)", "Themes ($1.99)"]
+      skus: ["Pearlwave Pro ($4.99)", "No Ads ($4.99)", "Starter Pack ($7.99)", "Complete Collection ($14.99)", "Themes ($1.99)"]
     },
     {
       slug: "tide-deck",
