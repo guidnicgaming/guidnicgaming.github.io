@@ -130,6 +130,19 @@
       });
     });
     nav.appendChild(pill);
+
+    // Archives tab: CEO always; others only if the CEO granted them archive access.
+    if (portal.hasArchiveAccess) {
+      portal.hasArchiveAccess(user).then(function (ok) {
+        if (!ok || nav.querySelector('.nav-portal-archives')) return;
+        var a = document.createElement('a');
+        var href = '/portal/archives.html';
+        a.className = 'nav-portal nav-portal-archives' + (path.indexOf(href) === 0 ? ' active' : '');
+        a.href = href;
+        a.textContent = 'Archives';
+        nav.insertBefore(a, pill);
+      }).catch(function () {});
+    }
   }
 
   function injectAppQuickBar(user, portal, slug) {

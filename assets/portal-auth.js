@@ -1047,6 +1047,131 @@
       return res.data;
     },
 
+    /* ---------- Report Archives (weekly per-app catalog; CEO-controlled access) ---------- */
+    archiveScopes: function () {
+      return [{ scope: "website", name: "Guidnic.com Website & General" }].concat(
+        (CFG.APPS || []).map(function (a) { return { scope: a.slug, name: a.name }; })
+      );
+    },
+
+    hasArchiveAccess: async function (user) {
+      if (!user) return false;
+      if (isCEO(user)) return true;
+      if (!isLive) {
+        var st = loadDemoState();
+        return (st.archive_access || []).some(function (g) { return g.user_id === user.id; });
+      }
+      var sb = await ensureSupabase();
+      var res = await sb.from("report_archive_access").select("scope").eq("user_id", user.id).limit(1);
+      return !res.error && res.data && res.data.length > 0;
+    },
+
+    fetchArchives: async function (user) {
+      if (!isLive) {
+        var st = loadDemoState();
+        var grants = (st.archive_access || []).filter(function (g) { return g.user_id === user.id; }).map(function (g) { return g.scope; });
+        return (st.report_archives || []).filter(function (a) {
+          return isCEO(user) || grants.indexOf("*") !== -1 || grants.indexOf(a.scope) !== -1;
+        }).map(function (a) { var c = Object.assign({}, a); delete c.content_md; return c; });
+      }
+      var sb = await ensureSupabase();
+      var res = await sb.from("report_archives")
+        .select("id, scope, scope_name, week_start, week_end, title, report_count, reply_count, action_needed_count, confidential_count, generated_at, generated_by")
+        .order("week_start", { ascending: false })
+        .order("scope_name", { ascending: true });
+      if (res.error) throw res.error;
+      return res.data || [];
+    },
+
+    fetchArchiveDoc: async function (user, id) {
+      if (!isLive) {
+        var st = loadDemoState();
+        var doc = (st.report_archives || []).find(function (a) { return a.id === id; });
+        if (!doc) throw new Error("Archive not found or you don't have access.");
+        return doc;
+      }
+      var sb = await ensureSupabase();
+      var res = await sb.from("report_archives").select("*").eq("id", id).maybeSingle();
+      if (res.error) throw res.error;
+      if (!res.data) throw new Error("Archive not found or you don't have access.");
+      return res.data;
+    },
+
+    // CEO only: run the catalog agent now for the week containing weekDate (YYYY-MM-DD), or last week if empty.
+    runReportCatalog: async function (user, weekDate) {
+      if (!isCEO(user)) throw new Error("Only the CEO can run the report catalog.");
+      if (!isLive) {
+        var st = loadDemoState();
+        var base = weekDate ? new Date(weekDate + "T12:00:00") : new Date(Date.now() - 7 * 86400000);
+        var monday = new Date(base); monday.setDate(base.getDate() - ((base.getDay() + 6) % 7)); monday.setHours(0, 0, 0, 0);
+        var next = new Date(monday); next.setDate(monday.getDate() + 7);
+        var sunday = new Date(monday); sunday.setDate(monday.getDate() + 6);
+        var ymd = function (d) { return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
+        var groups = {};
+        (st.reports || []).forEach(function (r) {
+          var t = new Date(r.created_at);
+          if (t >= monday && t < next) { var k = r.app_slug || "website"; (groups[k] = groups[k] || []).push(r); }
+        });
+        st.report_archives = st.report_archives || [];
+        var written = 0;
+        Object.keys(groups).forEach(function (scope) {
+          var list = groups[scope].sort(function (a, b) { return a.created_at < b.created_at ? -1 : 1; });
+          var meta = scope === "website" ? { name: "Guidnic.com Website & General" } : ((CFG.APPS || []).find(function (a) { return a.slug === scope; }) || { name: scope });
+          var replies = list.reduce(function (n, r) { return n + (r.comments || []).length; }, 0);
+          var cnt = function (p) { return list.filter(function (r) { return r.priority === p; }).length; };
+          var md = "# " + meta.name + " — Weekly Report Catalog\n\n**Week:** " + monday.toDateString() + " – " + sunday.toDateString() +
+            "\n\n_Compiled by the Report Catalog Agent (run by CEO) — Preview Mode._\n\n## Summary\n\n- Reports: " + list.length +
+            " (Action Needed: " + cnt("Action Needed") + " · Confidential: " + cnt("Confidential") + " · FYI: " + cnt("FYI") + ")\n- Replies: " + replies +
+            "\n\n## Reports\n\n" + list.map(function (r) {
+              return "### " + r.title + "\n\n**" + r.priority + "** · " + r.author_name + " (" + String(r.author_role).toUpperCase() + " · " + r.author_job_code + ") · " +
+                new Date(r.created_at).toLocaleString() + "\n\nAudience: " + (r.target_job_codes || []).join(", ") + "\n\n" + r.body + "\n" +
+                ((r.comments || []).length ? "\n#### Replies\n\n" + r.comments.map(function (c) { return "- **" + c.author_name + "** (" + new Date(c.created_at).toLocaleString() + "): " + c.body; }).join("\n") + "\n" : "") + "\n---\n";
+            }).join("\n");
+          var doc = {
+            id: "arc-" + scope + "-" + ymd(monday), scope: scope, scope_name: meta.name, week_start: ymd(monday), week_end: ymd(sunday),
+            title: meta.name + " — Week of " + monday.toDateString().slice(4), content_md: md, report_count: list.length, reply_count: replies,
+            action_needed_count: cnt("Action Needed"), confidential_count: cnt("Confidential"), generated_at: new Date().toISOString(),
+            generated_by: "Report Catalog Agent (run by CEO)"
+          };
+          st.report_archives = st.report_archives.filter(function (a) { return a.id !== doc.id; });
+          st.report_archives.unshift(doc);
+          written++;
+        });
+        st.report_archives.sort(function (a, b) { return a.week_start < b.week_start ? 1 : -1; });
+        saveDemoState(st);
+        return written;
+      }
+      var sb = await ensureSupabase();
+      var res = await sb.rpc("catalog_reports_week", { p_week_start: weekDate || null });
+      if (res.error) throw new Error(res.error.message || "Could not run the report catalog. Make sure the archives SQL has been run.");
+      return res.data;
+    },
+
+    fetchArchiveAccess: async function (user) {
+      if (!isCEO(user)) throw new Error("Only the CEO can manage archive access.");
+      if (!isLive) return (loadDemoState().archive_access || []).slice();
+      var sb = await ensureSupabase();
+      var res = await sb.from("report_archive_access").select("user_id, scope, granted_at");
+      if (res.error) throw res.error;
+      return res.data || [];
+    },
+
+    setArchiveAccess: async function (user, targetUserId, scope, allowed) {
+      if (!isCEO(user)) throw new Error("Only the CEO can manage archive access.");
+      if (!isLive) {
+        var st = loadDemoState();
+        st.archive_access = (st.archive_access || []).filter(function (g) { return !(g.user_id === targetUserId && g.scope === scope); });
+        if (allowed) st.archive_access.push({ user_id: targetUserId, scope: scope, granted_at: new Date().toISOString() });
+        saveDemoState(st);
+        return;
+      }
+      var sb = await ensureSupabase();
+      var res = allowed
+        ? await sb.from("report_archive_access").upsert({ user_id: targetUserId, scope: scope, granted_by: user.id }, { onConflict: "user_id,scope", ignoreDuplicates: true })
+        : await sb.from("report_archive_access").delete().eq("user_id", targetUserId).eq("scope", scope);
+      if (res.error) throw res.error;
+    },
+
     // CEO ONLY: set a team member's password directly (no email needed).
     // The server re-checks that the caller is the CEO; this check only hides the UI path.
     setMemberPassword: async function (actor, userId, newPassword) {

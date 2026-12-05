@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Report Archives · Guidnic Exec Portal</title>
+<link rel="icon" href="/assets/logo.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/favicon.png" type="image/png">
+<link rel="stylesheet" href="/assets/style.css">
+<link rel="stylesheet" href="/assets/portal.css">
+<style>
+  .arc-doc { line-height: 1.6; color: var(--navy); }
+  .arc-doc h1 { font-size: 24px; margin: 0 0 10px; }
+  .arc-doc h2 { font-size: 19px; margin: 22px 0 8px; border-bottom: 1px solid #e5e7eb; padding-bottom: 4px; }
+  .arc-doc h3 { font-size: 17px; margin: 18px 0 6px; }
+  .arc-doc h4 { font-size: 14px; margin: 12px 0 4px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+  .arc-doc p { margin: 0 0 10px; white-space: pre-wrap; }
+  .arc-doc ul { margin: 0 0 10px 18px; padding: 0; }
+  .arc-doc hr { border: 0; border-top: 1px dashed #d6d3cc; margin: 16px 0; }
+  .arc-matrix td, .arc-matrix th { text-align: center; }
+  .arc-matrix td:first-child, .arc-matrix th:first-child { text-align: left; }
+  .arc-matrix input { width: 18px; height: 18px; cursor: pointer; }
+  @media print {
+    body * { visibility: hidden; }
+    #viewerCard, #viewerCard * { visibility: visible; }
+    #viewerCard { position: absolute; left: 0; top: 0; width: 100%; box-shadow: none; border: 0; }
+    #viewerCard .no-print { display: none !important; }
+  }
+</style>
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="/"><img class="brand-logo" src="/assets/logo.svg" alt="" width="30" height="30">Guidnic Gaming</a>
+    <button class="nav-toggle" type="button" aria-label="Toggle navigation" aria-expanded="false"><span></span><span></span><span></span></button>
+    <nav class="nav"><a href="/#games">Games</a><a href="/#apps">Apps</a><a href="/community/">Community</a><a href="/#about">About</a><a href="/#contact">Contact</a></nav>
+  </div>
+</header>
+
+<div id="modeRibbon" class="mode-ribbon" style="display:none">
+  <div class="portal-wrap">
+    <span><strong>Preview Mode:</strong> Archives are built from the demo reports in your browser until Supabase is connected.</span>
+    <a href="/portal/login.html" id="switchPersonaLink">Switch Role / Persona</a>
+  </div>
+</div>
+
+<section class="portal-banner">
+  <div class="portal-wrap portal-banner-row">
+    <div>
+      <p class="eyebrow" id="roleEyebrow">Secure Report Archives</p>
+      <h1>Weekly Report Archives</h1>
+      <p>Every Monday morning the Report Catalog Agent collects the previous week's reports (Monday–Sunday, Eastern time) and files one document per app, plus one for the guidnic.com website.</p>
+    </div>
+    <div class="toolbar-group" id="ceoTools" style="display:none">
+      <input class="p-input" id="runWeek" type="date" aria-label="Any day in the week to catalog" style="max-width:170px" title="Any day in the week to catalog (blank = last week)">
+      <button class="p-btn p-btn-amber p-btn-sm" id="runBtn" type="button">Run Catalog Now</button>
+    </div>
+  </div>
+</section>
+
+<main class="portal-main">
+  <div class="portal-wrap" id="archRoot">
+    <div id="runMsg" class="form-msg" role="alert"></div>
+
+    <div class="p-card" style="margin-bottom:22px">
+      <div class="p-card-head">
+        <div><h2>Archived Weekly Documents</h2><p class="p-card-sub" id="listSub">Loading…</p></div>
+        <div class="toolbar-group">
+          <select class="p-select" id="filterScope" aria-label="Filter by app"><option value="all">All Apps &amp; Website</option></select>
+          <select class="p-select" id="filterWeek" aria-label="Filter by week"><option value="all">All Weeks</option></select>
+        </div>
+      </div>
+      <div class="table-scroll"><table class="p-table">
+        <thead><tr><th>Week</th><th>App / Area</th><th>Reports</th><th>Action Needed</th><th>Confidential</th><th>Replies</th><th>Compiled</th><th></th></tr></thead>
+        <tbody id="archBody"></tbody>
+      </table></div>
+    </div>
+
+    <div class="p-card" id="viewerCard" style="display:none;margin-bottom:22px">
+      <div class="p-card-head">
+        <div><h2 id="viewerTitle">Document</h2><p class="p-card-sub" id="viewerSub"></p></div>
+        <div class="toolbar-group no-print">
+          <button class="p-btn p-btn-ghost p-btn-sm" id="dlBtn" type="button">Download (.md)</button>
+          <button class="p-btn p-btn-ghost p-btn-sm" id="printBtn" type="button">Print / PDF</button>
+          <button class="p-btn p-btn-ghost p-btn-sm" id="closeViewer" type="button">Close</button>
+        </div>
+      </div>
+      <div class="arc-doc" id="viewerBody"></div>
+    </div>
+
+    <div class="p-card" id="accessCard" style="display:none">
+      <div class="p-card-head">
+        <div><h2>Who Can See the Archives</h2><p class="p-card-sub">CEO only. Tick the archives each person may open. "All" covers every app and the website, including future weeks. Archives include Confidential reports, so grant carefully. Changes save instantly.</p></div>
+      </div>
+      <div class="table-scroll"><table class="p-table arc-matrix" id="accessTable"></table></div>
+      <div id="accessMsg" class="form-msg" role="alert"></div>
+    </div>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <span>© 2026 Guidnic LLC</span>
+    <span><a href="/">Guidnic Home</a><a href="/portal/analytics.html">Analytics</a><a href="/portal/reports.html">Reports</a></span>
+  </div>
+</footer>
+
+<script src="/assets/portal-config.js?v=11"></script>
+<script src="/assets/portal-auth.js?v=11"></script>
+<script src="/assets/nav.js?v=11"></script>
+<script>
+(function () {
+  var P = window.GuidnicPortal;
+  var state = { user: null, archives: [], current: null, team: [], access: [] };
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+  function fmtDay(ymd) {
+    var d = new Date(ymd + 'T12:00:00');
+    return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+  }
+  function fmtWhen(iso) {
+    try { return new Date(iso).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }); } catch (e) { return iso; }
+  }
+
+  // Minimal, safe Markdown -> HTML (text is escaped first).
+  function inline(t) {
+    return t.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/(^|\s)_(.+?)_(?=\s|$)/g, '$1<em>$2</em>');
+  }
+  function renderMd(md) {
+    var out = [], para = [], list = [];
+    function flushPara() { if (para.length) { out.push('<p>' + inline(para.join('\n')) + '</p>'); para = []; } }
+    function flushList() { if (list.length) { out.push('<ul>' + list.map(function (li) { return '<li>' + inline(li) + '</li>'; }).join('') + '</ul>'); list = []; } }
+    esc(md).split('\n').forEach(function (line) {
+      var m = line.match(/^(#{1,4}) (.*)$/);
+      if (m) { flushPara(); flushList(); out.push('<h' + m[1].length + '>' + inline(m[2]) + '</h' + m[1].length + '>'); return; }
+      if (/^---\s*$/.test(line)) { flushPara(); flushList(); out.push('<hr>'); return; }
+      if (/^- /.test(line)) { flushPara(); list.push(line.slice(2)); return; }
+      if (!line.trim()) { flushPara(); flushList(); return; }
+      flushList(); para.push(line);
+    });
+    flushPara(); flushList();
+    return out.join('');
+  }
+
+  function renderList() {
+    var fs = document.getElementById('filterScope').value;
+    var fw = document.getElementById('filterWeek').value;
+    var rows = state.archives.filter(function (a) {
+      return (fs === 'all' || a.scope === fs) && (fw === 'all' || a.week_start === fw);
+    });
+    document.getElementById('listSub').textContent = state.archives.length
+      ? rows.length + ' of ' + state.archives.length + ' document(s) you can access'
+      : 'No archived weeks yet. The first one is compiled next Monday morning' + (P.isCEO(state.user) ? ', or use Run Catalog Now.' : '.');
+    document.getElementById('archBody').innerHTML = rows.map(function (a) {
+      return '<tr>' +
+        '<td style="white-space:nowrap"><strong>' + esc(fmtDay(a.week_start)) + '</strong><div style="font-size:12px;color:var(--muted)">to ' + esc(fmtDay(a.week_end)) + '</div></td>' +
+        '<td>' + esc(a.scope_name) + '</td>' +
+        '<td>' + a.report_count + '</td>' +
+        '<td>' + (a.action_needed_count ? '<span class="pill pill-review">' + a.action_needed_count + '</span>' : '0') + '</td>' +
+        '<td>' + (a.confidential_count ? '<span class="pill pill-conf">' + a.confidential_count + '</span>' : '0') + '</td>' +
+        '<td>' + a.reply_count + '</td>' +
+        '<td style="font-size:13px;color:var(--muted)">' + esc(fmtWhen(a.generated_at)) + '<div>' + esc(a.generated_by || '') + '</div></td>' +
+        '<td><button type="button" class="p-btn p-btn-primary p-btn-sm open-arc" data-id="' + esc(a.id) + '">Open</button></td>' +
+      '</tr>';
+    }).join('');
+  }
+
+  function fillFilters() {
+    var fs = document.getElementById('filterScope'), fw = document.getElementById('filterWeek');
+    var keepS = fs.value, keepW = fw.value;
+    fs.innerHTML = '<option value="all">All Apps &amp; Website</option>' + P.archiveScopes().map(function (s) {
+      return '<option value="' + esc(s.scope) + '">' + esc(s.name) + '</option>';
+    }).join('');
+    var weeks = [];
+    state.archives.forEach(function (a) { if (weeks.indexOf(a.week_start) === -1) weeks.push(a.week_start); });
+    fw.innerHTML = '<option value="all">All Weeks</option>' + weeks.map(function (w) {
+      return '<option value="' + esc(w) + '">Week of ' + esc(fmtDay(w)) + '</option>';
+    }).join('');
+    fs.value = keepS || 'all'; if (fs.value !== keepS) fs.value = 'all';
+    fw.value = keepW || 'all'; if (fw.value !== keepW) fw.value = 'all';
+  }
+
+  function loadArchives() {
+    return P.fetchArchives(state.user).then(function (list) {
+      state.archives = list || [];
+      fillFilters();
+      renderList();
+    }).catch(function (err) {
+      document.getElementById('listSub').textContent = err.message || 'Could not load archives.';
+    });
+  }
+
+  function openDoc(id) {
+    P.fetchArchiveDoc(state.user, id).then(function (doc) {
+      state.current = doc;
+      document.getElementById('viewerTitle').textContent = doc.title;
+      document.getElementById('viewerSub').textContent = doc.report_count + ' report(s) · ' + doc.reply_count + ' repl' + (doc.reply_count === 1 ? 'y' : 'ies') + ' · compiled ' + fmtWhen(doc.generated_at);
+      document.getElementById('viewerBody').innerHTML = renderMd(doc.content_md || '');
+      var card = document.getElementById('viewerCard');
+      card.style.display = 'block';
+      card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }).catch(function (err) { alert(err.message || 'Could not open the document.'); });
+  }
+
+  // ---------- CEO: access matrix ----------
+  function renderAccess() {
+    var scopes = [{ scope: '*', name: 'All' }].concat(P.archiveScopes());
+    var people = state.team.filter(function (u) { return u.role !== 'ceo'; });
+    var has = function (uid, sc) { return state.access.some(function (g) { return g.user_id === uid && g.scope === sc; }); };
+    var t = document.getElementById('accessTable');
+    if (!people.length) { t.innerHTML = '<tbody><tr><td>No other team members yet.</td></tr></tbody>'; return; }
+    t.innerHTML = '<thead><tr><th>Member</th>' + scopes.map(function (s) {
+      return '<th style="font-size:12px">' + esc(s.scope === 'website' ? 'Website' : s.name) + '</th>';
+    }).join('') + '</tr></thead><tbody>' + people.map(function (u) {
+      var all = has(u.id, '*');
+      return '<tr><td><strong>' + esc(u.full_name) + '</strong><div style="font-size:12px;color:var(--muted)">' + esc(u.job_code) + (u.active ? '' : ' · Disabled') + '</div></td>' +
+        scopes.map(function (s) {
+          var on = has(u.id, s.scope);
+          var implied = s.scope !== '*' && all;
+          return '<td><input type="checkbox" class="acc-cb" data-user="' + esc(u.id) + '" data-scope="' + esc(s.scope) + '"' +
+            (on || implied ? ' checked' : '') + (implied ? ' disabled title="Covered by All"' : '') + ' aria-label="' + esc(u.full_name + ' – ' + s.name) + '"></td>';
+        }).join('') + '</tr>';
+    }).join('') + '</tbody>';
+  }
+
+  function loadAccess() {
+    return Promise.all([P.fetchTeamAndAudit(state.user), P.fetchArchiveAccess(state.user)]).then(function (r) {
+      state.team = (r[0] && r[0].users) || [];
+      state.access = r[1] || [];
+      renderAccess();
+    }).catch(function (err) {
+      var m = document.getElementById('accessMsg');
+      m.textContent = err.message || 'Could not load archive access.';
+      m.className = 'form-msg err';
+    });
+  }
+
+  P.getCurrentUser().then(function (user) {
+    if (!user) { window.location.replace('/portal/login.html'); return; }
+    state.user = user;
+    if (!P.isLive) document.getElementById('modeRibbon').style.display = 'block';
+
+    P.hasArchiveAccess(user).then(function (ok) {
+      if (!ok) {
+        document.getElementById('archRoot').innerHTML =
+          '<div class="p-card" style="max-width:620px;margin:24px auto;text-align:center;padding:34px">' +
+            '<h2 style="margin:0 0 8px;color:var(--navy)">CEO Authorization Required</h2>' +
+            '<p style="color:var(--muted);margin:0 0 18px">The weekly report archives are private. The CEO decides who can open them.</p>' +
+            '<a class="p-btn p-btn-primary" href="/portal/reports.html">Go to Reports</a>' +
+          '</div>';
+        return;
+      }
+
+      var isCeo = P.isCEO(user);
+      document.getElementById('roleEyebrow').textContent = isCeo ? 'CEO · Secure Report Archives' : 'Secure Report Archives · Access granted by the CEO';
+      if (isCeo) {
+        document.getElementById('ceoTools').style.display = 'flex';
+        document.getElementById('accessCard').style.display = 'block';
+        loadAccess();
+      }
+
+      document.getElementById('filterScope').addEventListener('change', renderList);
+      document.getElementById('filterWeek').addEventListener('change', renderList);
+      document.getElementById('archBody').addEventListener('click', function (e) {
+        var b = e.target.closest('.open-arc');
+        if (b) openDoc(b.getAttribute('data-id'));
+      });
+      document.getElementById('closeViewer').addEventListener('click', function () {
+        document.getElementById('viewerCard').style.display = 'none';
+        state.current = null;
+      });
+      document.getElementById('printBtn').addEventListener('click', function () { window.print(); });
+      document.getElementById('dlBtn').addEventListener('click', function () {
+        if (!state.current) return;
+        var blob = new Blob([state.current.content_md || ''], { type: 'text/markdown' });
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = (state.current.scope + '-week-of-' + state.current.week_start + '.md');
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+      });
+
+      document.getElementById('runBtn').addEventListener('click', function () {
+        var btn = this, m = document.getElementById('runMsg');
+        var wk = document.getElementById('runWeek').value;
+        btn.disabled = true;
+        m.textContent = 'Running the Report Catalog Agent…'; m.className = 'form-msg ok';
+        P.runReportCatalog(state.user, wk).then(function (n) {
+          m.textContent = n
+            ? 'Done: ' + n + ' document(s) compiled for ' + (wk ? 'the week of ' + wk : 'last week') + '.'
+            : 'No reports were published in ' + (wk ? 'that week' : 'last week') + ', so there was nothing to compile.';
+          m.className = 'form-msg ok';
+          return loadArchives();
+        }).catch(function (err) {
+          m.textContent = err.message || 'Could not run the catalog.'; m.className = 'form-msg err';
+        }).then(function () { btn.disabled = false; });
+      });
+
+      document.getElementById('accessTable').addEventListener('change', function (e) {
+        var cb = e.target.closest('.acc-cb');
+        if (!cb) return;
+        var uid = cb.getAttribute('data-user'), sc = cb.getAttribute('data-scope'), on = cb.checked;
+        var m = document.getElementById('accessMsg');
+        cb.disabled = true;
+        P.setArchiveAccess(state.user, uid, sc, on).then(function () {
+          state.access = state.access.filter(function (g) { return !(g.user_id === uid && g.scope === sc); });
+          if (on) state.access.push({ user_id: uid, scope: sc });
+          var who = state.team.find(function (u) { return u.id === uid; });
+          m.textContent = (on ? 'Granted ' : 'Removed ') + (who ? who.full_name : 'member') + (on ? ' access to ' : ' from ') + (sc === '*' ? 'all archives' : sc) + '.';
+          m.className = 'form-msg ok';
+          renderAccess();
+        }).catch(function (err) {
+          cb.checked = !on; cb.disabled = false;
+          m.textContent = err.message || 'Could not update access.'; m.className = 'form-msg err';
+        });
+      });
+
+      loadArchives();
+    });
+  });
+})();
+</script>
+</body>
+</html>
