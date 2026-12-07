@@ -564,6 +564,8 @@
 @media (max-width: 760px) {
   .nav .nav-sep { display: none; }
   .nav-user-pill { margin: 8px 10px 0; justify-content: space-between; }
+  .portal-toolbar .toolbar-group { min-width: 0; max-width: 100%; }
+  .portal-toolbar .p-select { max-width: 100%; min-width: 0; }
 }
 @media print {
   .site-header, .site-footer, .mode-ribbon, .portal-toolbar, .lens-tabs, .p-btn, .comment-form, .exec-quickbar { display: none !important; }
