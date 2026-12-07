@@ -82,7 +82,7 @@
 </footer>
 
 <script src="/assets/portal-config.js?v=11"></script>
-<script src="/assets/portal-auth.js?v=11"></script>
+<script src="/assets/portal-auth.js?v=12"></script>
 <script src="/assets/nav.js?v=11"></script>
 <script>
 (function () {
@@ -93,6 +93,9 @@
     selectedApp: 'all',
     lens: 'overview',
     byAppMetric: 'net',
+    adsMetric: 'earn',
+    adsBreak: 'app',
+    chartTypes: (function () { try { return JSON.parse(localStorage.getItem('guidnic_chart_types') || '{}'); } catch (e) { return {}; } })(),
     data: null,
     charts: []
   };
@@ -116,12 +119,96 @@
     state.charts = [];
   }
 
-  function makeChart(canvasId, config) {
+  // Every line chart gets a Line / Bar switch in its card header; the choice is remembered per chart.
+  function makeChart(canvasId, config, opts) {
     if (!window.Chart) return;
     var el = document.getElementById(canvasId);
     if (!el) return;
+    if (config.type === 'line') {
+      var mode = state.chartTypes[canvasId] === 'bar' ? 'bar' : 'line';
+      addChartToggle(el, canvasId, mode);
+      if (mode === 'bar') toBar(config, opts && opts.barStacked);
+    }
     var c = new window.Chart(el.getContext('2d'), config);
     state.charts.push(c);
+  }
+
+  function toBar(config, stacked) {
+    config.type = 'bar';
+    (config.data.datasets || []).forEach(function (ds) {
+      ds.fill = false;
+      if (ds.borderColor) ds.backgroundColor = ds.borderColor;
+      ds.borderWidth = 0;
+      ds.borderRadius = 3;
+    });
+    config.options = config.options || {};
+    var sc = config.options.scales = config.options.scales || {};
+    if (stacked || (sc.y && sc.y.stacked)) {
+      sc.x = Object.assign({}, sc.x, { stacked: true });
+      sc.y = Object.assign({}, sc.y, { stacked: true });
+    }
+  }
+
+  function addChartToggle(canvas, canvasId, mode) {
+    var card = canvas.closest('.p-card');
+    var head = card && card.querySelector('.p-card-head');
+    if (!head || head.querySelector('.chart-type-toggle')) return;
+    var box = document.createElement('div');
+    box.className = 'seg-control chart-type-toggle';
+    box.setAttribute('role', 'group');
+    box.setAttribute('aria-label', 'Chart style');
+    box.innerHTML = ['line', 'bar'].map(function (t) {
+      return '<button type="button" data-type="' + t + '"' + (t === mode ? ' class="active" aria-pressed="true"' : ' aria-pressed="false"') + '>' + (t === 'line' ? 'Line' : 'Bar') + '</button>';
+    }).join('');
+    box.addEventListener('click', function (e) {
+      var b = e.target.closest('button[data-type]');
+      if (!b || b.classList.contains('active')) return;
+      state.chartTypes[canvasId] = b.getAttribute('data-type');
+      try { localStorage.setItem('guidnic_chart_types', JSON.stringify(state.chartTypes)); } catch (err) {}
+      rerenderKeepScroll();
+    });
+    head.appendChild(box);
+  }
+
+  function rerenderKeepScroll() {
+    var y = window.scrollY;
+    render();
+    window.scrollTo(0, y);
+  }
+
+  // ---- AdMob-style ad metrics ----
+  function adCell() { return { req: 0, matched: 0, imps: 0, clicks: 0, earn: 0 }; }
+  function addCell(c, x) {
+    c.req += Number(x.req || 0); c.matched += Number(x.matched || 0); c.imps += Number(x.imps || 0);
+    c.clicks += Number(x.clicks || 0); c.earn += Number(x.earn || 0);
+    return c;
+  }
+  function rowCell(r) {
+    return { req: Number(r.ad_requests || 0), matched: Number(r.ad_matched_requests || 0), imps: Number(r.ad_impressions || 0), clicks: Number(r.ad_clicks || 0), earn: Number(r.ad_revenue || 0) };
+  }
+  function adRates(c) {
+    return {
+      ecpm: c.imps ? (c.earn / c.imps) * 1000 : null,
+      match: c.req ? (c.matched / c.req) * 100 : null,
+      show: c.matched ? Math.min(100, (c.imps / c.matched) * 100) : null,
+      ctr: c.imps ? (c.clicks / c.imps) * 100 : null
+    };
+  }
+  var ADS_METRICS = [
+    { key: 'earn', label: 'Estimated earnings', money: true, note: 'What AdMob estimates you earned, in USD', get: function (c) { return c.earn; } },
+    { key: 'ecpm', label: 'eCPM', money: true, note: 'Earnings per 1,000 impressions', get: function (c) { return adRates(c).ecpm; } },
+    { key: 'req', label: 'Requests', note: 'Times the apps asked AdMob for an ad', needsReq: true, get: function (c) { return c.req; } },
+    { key: 'match', label: 'Match rate', rate: true, note: 'Share of requests AdMob filled with an ad', needsReq: true, get: function (c) { return adRates(c).match; } },
+    { key: 'imps', label: 'Impressions', note: 'Ads actually shown to players', get: function (c) { return c.imps; } },
+    { key: 'show', label: 'Show rate', rate: true, note: 'Share of filled ads that were actually shown', needsReq: true, get: function (c) { return adRates(c).show; } },
+    { key: 'clicks', label: 'Clicks', note: 'Taps on ads', needsReq: true, get: function (c) { return c.clicks; } },
+    { key: 'ctr', label: 'CTR', rate: true, note: 'Clicks per 100 impressions', needsReq: true, get: function (c) { return adRates(c).ctr; } }
+  ];
+  var FORMAT_NAMES = { INTERSTITIAL: 'Interstitial', REWARDED: 'Rewarded', REWARDED_INTERSTITIAL: 'Rewarded interstitial', BANNER: 'Banner', APP_OPEN: 'App open', NATIVE: 'Native' };
+  function formatName(f) { return FORMAT_NAMES[f] || (f ? f.charAt(0) + f.slice(1).toLowerCase().replace(/_/g, ' ') : 'Other'); }
+  var regionNames = null;
+  function countryName(cc) {
+    try { regionNames = regionNames || new Intl.DisplayNames(['en'], { type: 'region' }); return regionNames.of(cc) || cc; } catch (e) { return cc; }
   }
 
   function sumField(rows, key) {
@@ -255,12 +342,12 @@
     return '<span class="pill ' + cls + '">' + status + '</span>';
   }
 
-  function renderBarList(obj, color) {
+  function renderBarList(obj, color, fmtVal) {
     var entries = Object.keys(obj).map(function (k) { return [k, obj[k]]; }).sort(function (a, b) { return b[1] - a[1]; });
     var total = entries.reduce(function (acc, x) { return acc + x[1]; }, 0) || 1;
     return '<div class="bar-list">' + entries.map(function (x) {
       var pct = ((x[1] / total) * 100).toFixed(1);
-      return '<div><div class="bar-row-head"><span>' + x[0] + '</span><strong>' + P.fmtInt(x[1]) + ' <span style="color:var(--muted);font-weight:500">(' + pct + '%)</span></strong></div>' +
+      return '<div><div class="bar-row-head"><span>' + x[0] + '</span><strong>' + (fmtVal ? fmtVal(x[1]) : P.fmtInt(x[1])) + ' <span style="color:var(--muted);font-weight:500">(' + pct + '%)</span></strong></div>' +
         '<div class="bar-track"><div class="bar-fill" style="width:' + pct + '%;background:' + (color || 'var(--navy)') + '"></div></div></div>';
     }).join('') + '</div>';
   }
@@ -456,7 +543,7 @@
           plugins: { legend: { position: 'bottom', labels: { boxWidth: 12 } } },
           scales: { y: { beginAtZero: true, ticks: { callback: function (v) { return M.money ? '$' + v : M.rate ? v + '%' : v; } } } }
         }
-      });
+      }, { barStacked: !M.rate && !M.avg });
 
       document.getElementById('byAppMetric').addEventListener('click', function (e) {
         var b = e.target.closest('button[data-metric]');
@@ -524,37 +611,150 @@
       });
     }
 
-    /* ========== LENS 3: ADS & eCPM ========== */
+    /* ========== LENS 3: ADS (AdMob-style) ========== */
     else if (state.lens === 'ads') {
+      var tot = adCell();
+      rows.forEach(function (r) { addCell(tot, rowCell(r)); });
+      var tr = adRates(tot);
+      var hasReq = tot.req > 0;
+      var dash = '—';
+      var waitNote = 'Fills in from the next AdMob sync';
+      var money2 = function (v) { return v == null ? dash : '$' + v.toFixed(2); };
+      var pct = function (v) { return v == null ? dash : P.fmtPct(v); };
+
+      // Daily cells (every day in the window, so quiet days show as 0).
+      var adDays = [];
+      for (var di = state.days; di >= 1; di--) adDays.push(new Date(Date.now() - di * 86400000).toISOString().slice(0, 10));
+      var dayCells = {};
+      adDays.forEach(function (d) { dayCells[d] = adCell(); });
+      rows.forEach(function (r) { if (dayCells[r.metric_date]) addCell(dayCells[r.metric_date], rowCell(r)); });
+
+      var AM = ADS_METRICS.filter(function (m) { return m.key === state.adsMetric; })[0] || ADS_METRICS[0];
+      var series = adDays.map(function (d) {
+        var c = dayCells[d];
+        if (AM.needsReq && !c.req) return null;
+        var v = AM.get(c);
+        return v == null ? null : +Number(v).toFixed(AM.money || AM.rate ? 2 : 0);
+      });
+
+      // Breakdowns.
+      var groups = {};
+      var addGroup = function (key, label, extra, cell) {
+        if (!groups[key]) groups[key] = Object.assign({ label: label, cell: adCell() }, extra || {});
+        addCell(groups[key].cell, cell);
+      };
+      rows.forEach(function (r) {
+        var app = P.appBySlug(r.app_slug) || { name: r.app_slug, icon: '/assets/logo.svg' };
+        if (state.adsBreak === 'app') addGroup(r.app_slug, app.name, { icon: app.icon }, rowCell(r));
+        else if (state.adsBreak === 'format') {
+          Object.keys(r.ad_format_breakdown || {}).forEach(function (f) { addGroup(f, formatName(f), null, r.ad_format_breakdown[f]); });
+        } else if (state.adsBreak === 'unit') {
+          Object.keys(r.ad_unit_breakdown || {}).forEach(function (u) {
+            var cellU = r.ad_unit_breakdown[u];
+            var name = u.toLowerCase().indexOf(app.name.toLowerCase()) === -1 ? app.name + ' · ' + u : u;
+            addGroup(r.app_slug + '|' + u, name, { icon: app.icon, format: formatName(cellU.format) }, cellU);
+          });
+        } else if (state.adsBreak === 'country') {
+          Object.keys(r.ad_country_breakdown || {}).forEach(function (cc) { addGroup(cc, countryName(cc), null, r.ad_country_breakdown[cc]); });
+        }
+      });
+      var groupRows = Object.keys(groups).map(function (k) { return groups[k]; })
+        .sort(function (x, y) { return y.cell.earn - x.cell.earn || y.cell.imps - x.cell.imps; });
+      var isCountry = state.adsBreak === 'country';
+
+      // Earnings by format & country for the side cards.
+      var fmtEarn = {}, ctryEarn = {};
+      rows.forEach(function (r) {
+        Object.keys(r.ad_format_breakdown || {}).forEach(function (f) { fmtEarn[formatName(f)] = (fmtEarn[formatName(f)] || 0) + Number(r.ad_format_breakdown[f].earn || 0); });
+        Object.keys(r.ad_country_breakdown || {}).forEach(function (cc) { ctryEarn[cc] = (ctryEarn[cc] || 0) + Number(r.ad_country_breakdown[cc].earn || 0); });
+      });
+      var topCtry = {};
+      Object.keys(ctryEarn).sort(function (x, y) { return ctryEarn[y] - ctryEarn[x]; }).slice(0, 8).forEach(function (cc) { topCtry[countryName(cc)] = +ctryEarn[cc].toFixed(2); });
+
+      var BREAKS = [['app', 'App'], ['unit', 'Ad unit'], ['format', 'Format'], ['country', 'Country']];
+      var cellTd = function (v) { return '<td class="num">' + v + '</td>'; };
+
       root.innerHTML =
-        '<div class="kpi-grid">' +
-          kpi('Total Ad Impressions', P.fmtInt(adImps), 'Interstitial ' + P.fmtInt(intImps) + ' · Rewarded ' + P.fmtInt(rewImps)) +
-          kpi('Total Ad Revenue', P.fmtMoney(adRev), 'Share of Net Rev: ' + P.fmtPct(totalNet ? (adRev / totalNet) * 100 : 0)) +
-          kpi('Blended eCPM', '$' + blendedEcpm.toFixed(2), 'Revenue per 1,000 impressions') +
-          kpi('Average Fill Rate', P.fmtPct(avgFill), 'AdMob mediation availability') +
+        '<div class="kpi-grid" style="grid-template-columns:repeat(auto-fill,minmax(225px,1fr))">' +
+          kpi('Estimated earnings', P.fmtMoney(tot.earn), P.fmtPct(totalNet ? (tot.earn / totalNet) * 100 : 0) + ' of net revenue') +
+          kpi('eCPM', money2(tr.ecpm), 'Earnings per 1,000 impressions') +
+          kpi('Requests', hasReq ? P.fmtInt(tot.req) : dash, hasReq ? P.fmtInt(tot.matched) + ' matched' : waitNote) +
+          kpi('Match rate', hasReq ? pct(tr.match) : dash, hasReq ? 'Requests AdMob filled' : waitNote) +
+          kpi('Impressions', P.fmtInt(tot.imps), 'Interstitial ' + P.fmtInt(intImps) + ' · Rewarded ' + P.fmtInt(rewImps)) +
+          kpi('Show rate', hasReq ? pct(tr.show) : dash, hasReq ? 'Filled ads actually shown' : waitNote) +
+          kpi('Clicks', hasReq ? P.fmtInt(tot.clicks) : dash, hasReq ? 'Taps on ads' : waitNote) +
+          kpi('CTR', hasReq ? pct(tr.ctr) : dash, hasReq ? 'Clicks per 100 impressions' : waitNote) +
         '</div>' +
-        '<div class="panel-grid">' +
+
+        '<div class="p-card">' +
+          '<div class="p-card-head"><div><h2>Daily ' + AM.label + '</h2><p class="p-card-sub">' + AM.note + (AM.needsReq && !hasReq ? ' · ' + waitNote.toLowerCase() : '') + '</p></div>' +
+            '<div class="seg-control" id="adsMetric" role="group" aria-label="Metric" style="flex-wrap:wrap">' +
+              ADS_METRICS.map(function (m) { return '<button type="button" data-metric="' + m.key + '"' + (m.key === AM.key ? ' class="active"' : '') + '>' + m.label + '</button>'; }).join('') +
+            '</div>' +
+          '</div>' +
+          '<div class="chart-box" style="height:320px"><canvas id="chAdsMetric"></canvas></div>' +
+        '</div>' +
+
+        '<div class="panel-grid" style="margin-top:18px">' +
           '<div class="p-card col-8">' +
-            '<div class="p-card-head"><div><h2>Daily Ad Impressions (Interstitial vs. Rewarded)</h2><p class="p-card-sub">Monitored against Guidnic 5-rule player-friendly AdSchedule</p></div></div>' +
+            '<div class="p-card-head"><div><h2>Daily Impressions by Format</h2><p class="p-card-sub">Interstitial vs. rewarded, checked against the player-friendly ad schedule</p></div></div>' +
             '<div class="chart-box"><canvas id="chAdImps"></canvas></div>' +
           '</div>' +
           '<div class="p-card col-4">' +
-            '<div class="p-card-head"><div><h2>Daily eCPM Trend ($)</h2><p class="p-card-sub">Blended AdMob eCPM</p></div></div>' +
-            '<div class="chart-box"><canvas id="chEcpm"></canvas></div>' +
+            '<div class="p-card-head"><div><h2>Earnings by Format</h2><p class="p-card-sub">Share of estimated earnings</p></div></div>' +
+            (Object.keys(fmtEarn).length ? '<div class="chart-box short"><canvas id="chFmtEarn"></canvas></div>' : '<p class="p-card-sub">' + waitNote + '.</p>') +
           '</div>' +
           '<div class="p-card col-12">' +
-            '<div class="p-card-head"><div><h2>Ad Monetization by App</h2></div></div>' +
-            '<div class="table-scroll"><table class="p-table"><thead><tr><th>App</th><th class="num">Total Imps</th><th class="num">Interstitial</th><th class="num">Rewarded</th><th class="num">eCPM</th><th class="num">Fill Rate</th><th class="num">Ad Revenue</th></tr></thead><tbody>' +
-            byApp.map(function (a) {
-              return '<tr><td><div class="app-cell"><img src="' + a.app.icon + '" alt=""><span>' + a.app.name + '</span></div></td>' +
-                '<td class="num">' + P.fmtInt(a.ad_impressions) + '</td>' +
-                '<td class="num">' + P.fmtInt(a.interstitial) + '</td>' +
-                '<td class="num">' + P.fmtInt(a.rewarded) + '</td>' +
-                '<td class="num">$' + a.ecpm.toFixed(2) + '</td>' +
-                '<td class="num">' + P.fmtPct(a.fill) + '</td>' +
-                '<td class="num"><strong>' + P.fmtMoney(a.ad_revenue) + '</strong></td></tr>';
-            }).join('') + '</tbody></table></div></div>' +
+            '<div class="p-card-head"><div><h2>Daily eCPM</h2><p class="p-card-sub">Blended earnings per 1,000 impressions</p></div></div>' +
+            '<div class="chart-box short"><canvas id="chEcpm"></canvas></div>' +
+          '</div>' +
+          '<div class="p-card col-12">' +
+            '<div class="p-card-head"><div><h2>Top Countries by Earnings</h2><p class="p-card-sub">Where ad money comes from</p></div></div>' +
+            (Object.keys(topCtry).length ? renderBarList(topCtry, '#158f77', P.fmtMoney) : '<p class="p-card-sub">' + waitNote + '.</p>') +
+          '</div>' +
+        '</div>' +
+
+        '<div class="p-card">' +
+          '<div class="p-card-head"><div><h2>Ad Performance by ' + BREAKS.filter(function (x) { return x[0] === state.adsBreak; })[0][1] + '</h2><p class="p-card-sub">Same columns as the AdMob reports page' + (isCountry ? ' · AdMob doesn\'t split requests by country' : '') + '</p></div>' +
+            '<div class="seg-control" id="adsBreak" role="group" aria-label="Break down by">' +
+              BREAKS.map(function (x) { return '<button type="button" data-break="' + x[0] + '"' + (x[0] === state.adsBreak ? ' class="active"' : '') + '>' + x[1] + '</button>'; }).join('') +
+            '</div>' +
+          '</div>' +
+          (groupRows.length
+            ? '<div class="table-scroll"><table class="p-table"><thead><tr><th>' + BREAKS.filter(function (x) { return x[0] === state.adsBreak; })[0][1] + '</th>' +
+                (state.adsBreak === 'unit' ? '<th>Format</th>' : '') +
+                '<th class="num">Est. earnings</th><th class="num">eCPM</th>' +
+                (isCountry ? '' : '<th class="num">Requests</th><th class="num">Match rate</th><th class="num">Matched</th><th class="num">Show rate</th>') +
+                '<th class="num">Impressions</th><th class="num">Clicks</th><th class="num">CTR</th></tr></thead><tbody>' +
+                groupRows.map(function (g) {
+                  var c = g.cell, rt = adRates(c), rq = c.req > 0;
+                  return '<tr><td>' + (g.icon ? '<div class="app-cell"><img src="' + g.icon + '" alt=""><span>' + g.label + '</span></div>' : g.label) + '</td>' +
+                    (state.adsBreak === 'unit' ? '<td>' + (g.format || dash) + '</td>' : '') +
+                    '<td class="num"><strong>' + P.fmtMoney(c.earn) + '</strong></td>' + cellTd(money2(rt.ecpm)) +
+                    (isCountry ? '' : cellTd(rq ? P.fmtInt(c.req) : dash) + cellTd(rq ? pct(rt.match) : dash) + cellTd(rq ? P.fmtInt(c.matched) : dash) + cellTd(rq ? pct(rt.show) : dash)) +
+                    cellTd(P.fmtInt(c.imps)) + cellTd(rq || isCountry ? P.fmtInt(c.clicks) : dash) + cellTd(rq || isCountry ? pct(rt.ctr) : dash) + '</tr>';
+                }).join('') +
+                '<tr><td><strong>Total</strong></td>' + (state.adsBreak === 'unit' ? '<td></td>' : '') +
+                  '<td class="num"><strong>' + P.fmtMoney(tot.earn) + '</strong></td>' + cellTd('<strong>' + money2(tr.ecpm) + '</strong>') +
+                  (isCountry ? '' : cellTd(hasReq ? P.fmtInt(tot.req) : dash) + cellTd(hasReq ? pct(tr.match) : dash) + cellTd(hasReq ? P.fmtInt(tot.matched) : dash) + cellTd(hasReq ? pct(tr.show) : dash)) +
+                  cellTd(P.fmtInt(tot.imps)) + cellTd(hasReq ? P.fmtInt(tot.clicks) : dash) + cellTd(hasReq ? pct(tr.ctr) : dash) + '</tr>' +
+              '</tbody></table></div>'
+            : '<p class="p-card-sub">No ' + BREAKS.filter(function (x) { return x[0] === state.adsBreak; })[0][1].toLowerCase() + ' detail yet. ' + waitNote + '.</p>') +
         '</div>';
+
+      makeChart('chAdsMetric', {
+        type: 'line',
+        data: {
+          labels: adDays.map(function (d) { return d.slice(5); }),
+          datasets: [{ label: AM.label, data: series, borderColor: '#f2a51f', backgroundColor: 'rgba(242,165,31,0.18)', fill: true, tension: 0.3, spanGaps: true, pointRadius: state.days > 30 ? 0 : 2 }]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: { legend: { display: false } },
+          scales: { y: { beginAtZero: true, ticks: { callback: function (v) { return AM.money ? '$' + v : AM.rate ? v + '%' : v; } } } }
+        }
+      });
 
       makeChart('chAdImps', {
         type: 'bar',
@@ -562,11 +762,19 @@
           labels: labels,
           datasets: [
             { label: 'Interstitial', data: byDate.map(function (d) { return d.interstitial; }), backgroundColor: '#14233a' },
-            { label: 'Rewarded Video', data: byDate.map(function (d) { return d.rewarded; }), backgroundColor: '#f2a51f' }
+            { label: 'Rewarded', data: byDate.map(function (d) { return d.rewarded; }), backgroundColor: '#f2a51f' }
           ]
         },
         options: { responsive: true, maintainAspectRatio: false, scales: { x: { stacked: true }, y: { stacked: true } } }
       });
+
+      if (Object.keys(fmtEarn).length) {
+        makeChart('chFmtEarn', {
+          type: 'doughnut',
+          data: { labels: Object.keys(fmtEarn), datasets: [{ data: Object.keys(fmtEarn).map(function (k) { return +fmtEarn[k].toFixed(2); }), backgroundColor: ['#14233a', '#f2a51f', '#158f77', '#2563eb', '#e35d3f', '#6d4aff'] }] },
+          options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { boxWidth: 12 } } } }
+        });
+      }
 
       makeChart('chEcpm', {
         type: 'line',
@@ -575,6 +783,19 @@
           datasets: [{ label: 'eCPM ($)', data: byDate.map(function (d) { return +d.ecpm.toFixed(2); }), borderColor: '#e35d3f', backgroundColor: 'rgba(227,93,63,0.14)', fill: true, tension: 0.3 }]
         },
         options: { responsive: true, maintainAspectRatio: false, scales: { y: { ticks: { callback: function (v) { return '$' + v; } } } } }
+      });
+
+      document.getElementById('adsMetric').addEventListener('click', function (e) {
+        var b = e.target.closest('button[data-metric]');
+        if (!b) return;
+        state.adsMetric = b.getAttribute('data-metric');
+        rerenderKeepScroll();
+      });
+      document.getElementById('adsBreak').addEventListener('click', function (e) {
+        var b = e.target.closest('button[data-break]');
+        if (!b) return;
+        state.adsBreak = b.getAttribute('data-break');
+        rerenderKeepScroll();
       });
     }
 
@@ -818,9 +1039,9 @@
       if (state.selectedApp !== 'all') rows = rows.filter(function (r) { return r.app_slug === state.selectedApp; });
       P.downloadCSV(
         'guidnic-analytics-' + state.selectedApp + '-' + state.days + 'd.csv',
-        ['Date', 'App', 'Downloads', 'DAU', 'Ad Impressions', 'Ad Revenue', 'eCPM', 'IAP Purchases', 'IAP Gross', 'IAP Net', 'Refunds', 'Spend', 'D1%', 'D7%', 'D30%'],
+        ['Date', 'App', 'Downloads', 'DAU', 'Ad Requests', 'Ad Matched Requests', 'Ad Impressions', 'Ad Clicks', 'Ad Revenue', 'eCPM', 'IAP Purchases', 'IAP Gross', 'IAP Net', 'Refunds', 'Spend', 'D1%', 'D7%', 'D30%'],
         rows.map(function (r) {
-          return [r.metric_date, r.app_slug, r.downloads, r.dau, r.ad_impressions, r.ad_revenue, r.ecpm, r.iap_purchases, r.iap_gross_revenue, r.iap_net_revenue, r.refunds, r.marketing_spend, r.d1_ret, r.d7_ret, r.d30_ret];
+          return [r.metric_date, r.app_slug, r.downloads, r.dau, r.ad_requests || 0, r.ad_matched_requests || 0, r.ad_impressions, r.ad_clicks || 0, r.ad_revenue, r.ecpm, r.iap_purchases, r.iap_gross_revenue, r.iap_net_revenue, r.refunds, r.marketing_spend, r.d1_ret, r.d7_ret, r.d30_ret];
         })
       );
     });

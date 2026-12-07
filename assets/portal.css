@@ -380,6 +380,9 @@
 .chart-box { position: relative; height: 290px; width: 100%; }
 .chart-box.short { height: 230px; }
 
+.chart-type-toggle { margin-left: auto; }
+.chart-type-toggle button { padding: 5px 11px; font-size: 12px; }
+
 /* ---------- Data Tables ---------- */
 .table-scroll { overflow-x: auto; }
 .p-table {

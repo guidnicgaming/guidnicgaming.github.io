@@ -284,6 +284,33 @@
         var ecpm = +(p.ecpm * (0.92 + rand() * 0.16)).toFixed(2);
         var fillRate = +(94.5 + rand() * 4.6).toFixed(1);
         var adRevenue = +((adImpressions / 1000) * ecpm).toFixed(2);
+        // AdMob-style detail: requests -> matched -> shown impressions -> clicks.
+        var showRate = 0.86 + rand() * 0.1;
+        var adMatched = Math.round(adImpressions / showRate);
+        var adRequests = Math.round(adMatched / (fillRate / 100));
+        var adClicks = Math.round(adImpressions * (0.012 + rand() * 0.02));
+        var splitCell = function (share) {
+          return {
+            req: Math.round(adRequests * share), matched: Math.round(adMatched * share),
+            imps: Math.round(adImpressions * share), clicks: Math.round(adClicks * share),
+            earn: +(adRevenue * share).toFixed(2)
+          };
+        };
+        var rewShareOfImps = adImpressions ? rewardedImpressions / adImpressions : 0;
+        var interCell = splitCell(1 - rewShareOfImps);
+        var rewCell = splitCell(rewShareOfImps);
+        var adFormats = { INTERSTITIAL: interCell, REWARDED: rewCell };
+        var adUnits = {};
+        adUnits[app.name + ' Interstitial'] = Object.assign({ format: 'INTERSTITIAL' }, interCell);
+        adUnits[app.name + ' Rewarded'] = Object.assign({ format: 'REWARDED' }, rewCell);
+        var adCountries = {};
+        [['US', 0.52, 1.35], ['GB', 0.1, 1.1], ['CA', 0.08, 1.05], ['AU', 0.06, 1.1], ['DE', 0.06, 0.9], ['FR', 0.04, 0.7], ['BR', 0.05, 0.25], ['IN', 0.05, 0.12], ['MX', 0.04, 0.3]].forEach(function (c) {
+          var share = c[1] * (0.85 + rand() * 0.3);
+          adCountries[c[0]] = {
+            req: 0, matched: 0, imps: Math.round(adImpressions * share),
+            clicks: Math.round(adClicks * share), earn: +(adRevenue * share * c[2]).toFixed(2)
+          };
+        });
 
         var iapPurchases = Math.max(0, Math.round(downloads * p.iapRate * (1.2 + rand() * 0.9)));
         var iapGross = +(iapPurchases * p.avgIap * (0.9 + rand() * 0.2)).toFixed(2);
@@ -326,6 +353,12 @@
           ad_revenue: adRevenue,
           ecpm: ecpm,
           fill_rate: fillRate,
+          ad_requests: adRequests,
+          ad_matched_requests: adMatched,
+          ad_clicks: adClicks,
+          ad_format_breakdown: adFormats,
+          ad_unit_breakdown: adUnits,
+          ad_country_breakdown: adCountries,
           iap_purchases: iapPurchases,
           iap_gross_revenue: iapGross,
           iap_net_revenue: iapNet,
