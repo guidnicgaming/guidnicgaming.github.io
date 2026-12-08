@@ -162,5 +162,33 @@ window.GUIDNIC_PORTAL_CONFIG = {
       crashFree: null,
       skus: ["Weekend Camp Pass ($3.99)", "All-Season Pro ($9.99)"]
     }
+  ],
+
+  CHANNELS: [
+    {
+      slug: "facebook-guidnic",
+      name: "Facebook (Guidnic)",
+      shortTag: "Meta",
+      category: "Social",
+      platform: "Meta / Facebook Page",
+      pageId: "840892329111457",
+      profileId: "61583412989377",
+      icon: "/assets/logo.svg",
+      url: "https://www.facebook.com/profile.php?id=61583412989377",
+      businessSuiteUrl: "https://business.facebook.com/latest/insights/overview?asset_id=840892329111457",
+      status: "Live"
+    },
+    {
+      slug: "tiktok-guidnic",
+      name: "TikTok (@guidnic7)",
+      shortTag: "TikTok",
+      category: "Social",
+      platform: "TikTok Creator / Studio",
+      handle: "@guidnic7",
+      icon: "/assets/logo.svg",
+      url: "https://www.tiktok.com/@guidnic7",
+      studioUrl: "https://www.tiktok.com/tiktokstudio/analytics",
+      status: "Live"
+    }
   ]
 };

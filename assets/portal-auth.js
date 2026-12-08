@@ -29,6 +29,12 @@
     return d.toISOString().slice(0, 10);
   }
 
+  function allAssignableSlugs() {
+    var apps = (CFG.APPS || []).map(function (a) { return a.slug; });
+    var chans = (CFG.CHANNELS || []).map(function (c) { return c.slug; });
+    return apps.concat(chans);
+  }
+
   /* ---------- Default Preview Team, Reports, Payouts & Audit Log ---------- */
   function createInitialDemoState() {
     var today = isoDaysAgo(0);
@@ -46,7 +52,7 @@
           full_name: "Timothy Bishop-Hall",
           role: "ceo",
           job_code: "EXEC-CEO",
-          assigned_apps: CFG.APPS.map(function (a) { return a.slug; }),
+          assigned_apps: allAssignableSlugs(),
           can_manage_accounts: true,
           active: true,
           last_login_at: today + "T14:22:00Z"
@@ -59,7 +65,7 @@
           full_name: "Elena Vance",
           role: "cfo",
           job_code: "EXEC-CFO",
-          assigned_apps: CFG.APPS.map(function (a) { return a.slug; }),
+          assigned_apps: allAssignableSlugs(),
           can_manage_accounts: false,
           active: true,
           last_login_at: today + "T11:05:00Z"
@@ -72,7 +78,7 @@
           full_name: "Maya Lin",
           role: "cmo",
           job_code: "EXEC-CMO",
-          assigned_apps: CFG.APPS.map(function (a) { return a.slug; }),
+          assigned_apps: allAssignableSlugs(),
           can_manage_accounts: false,
           active: true,
           last_login_at: yesterday + "T19:40:00Z"
@@ -248,6 +254,7 @@
       "tide-deck":        { dl: 34,  dau: 220,  adPerDau: 2.5, ecpm: 13.9, iapRate: 0.028, avgIap: 5.20, ret: [42, 19, 8],  spend: 8,  revShare: 0.25 },
       "shade-book":       { dl: 29,  dau: 195,  adPerDau: 2.1, ecpm: 12.8, iapRate: 0.034, avgIap: 4.99, ret: [48, 26, 12], spend: 6,  revShare: 0.20 },
       "kingsmoor":        { dl: 41,  dau: 285,  adPerDau: 2.4, ecpm: 15.1, iapRate: 0.038, avgIap: 6.10, ret: [45, 23, 10], spend: 10, revShare: 0.22 },
+      "gate-slide":       { dl: 68,  dau: 490,  adPerDau: 2.5, ecpm: 15.4, iapRate: 0.035, avgIap: 5.50, ret: [47, 25, 11], spend: 14, revShare: 0.26 },
       "dockside-harbor":  { dl: 8,   dau: 44,   adPerDau: 1.4, ecpm: 11.2, iapRate: 0.015, avgIap: 4.99, ret: [38, 16, 6],  spend: 0,  revShare: 0.10 },
       "mint-scout":       { dl: 26,  dau: 165,  adPerDau: 0.9, ecpm: 16.5, iapRate: 0.052, avgIap: 5.60, ret: [41, 22, 11], spend: 9,  revShare: 0.15 },
       "film-drop":        { dl: 19,  dau: 120,  adPerDau: 0.4, ecpm: 14.0, iapRate: 0.064, avgIap: 8.50, ret: [39, 20, 10], spend: 7,  revShare: 0.10 },
@@ -256,6 +263,11 @@
 
     var appDaily = [];
     var siteDaily = [];
+    var fbDaily = [];
+    var tiktokDaily = [];
+    var fbFollowers = 420;
+    var ttFollowers = 680;
+    var ttLikesTotal = 4200;
 
     for (var day = 89; day >= 0; day--) {
       var date = isoDaysAgo(day);
@@ -269,7 +281,7 @@
       var pageBreakdown = {};
 
       CFG.APPS.forEach(function (app) {
-        var p = profiles[app.slug];
+        var p = profiles[app.slug] || { dl: 15, dau: 90, adPerDau: 1.5, ecpm: 13.0, iapRate: 0.025, avgIap: 4.99, ret: [40, 18, 8], spend: 0, revShare: 0.12 };
         var noise = 0.84 + rand() * 0.34;
         var downloads = Math.max(1, Math.round(p.dl * growth * weekendBoost * noise));
         var redownloads = Math.round(downloads * (0.11 + rand() * 0.06));
@@ -412,7 +424,91 @@
           Desktop: Math.round(totalSiteVisitors * 0.22)
         }
       });
+
+      var fbViews = Math.round((850 + rand() * 1400) * growth * weekendBoost);
+      var fbReach = Math.round(fbViews * (0.68 + rand() * 0.14));
+      var fbNewFollows = Math.max(1, Math.round((4 + rand() * 14) * growth));
+      var fbUnfollows = Math.round(rand() * 2);
+      fbFollowers += fbNewFollows - fbUnfollows;
+      var fbEng = Math.round(fbReach * (0.045 + rand() * 0.04));
+      var fbVidViews = Math.round(fbViews * (0.62 + rand() * 0.18));
+      var fbClicks = Math.round(fbReach * (0.018 + rand() * 0.018));
+      fbDaily.push({
+        metric_date: date,
+        page_id: "840892329111457",
+        page_name: "Guidnic",
+        views: fbViews,
+        organic_views: fbViews,
+        paid_views: 0,
+        reach: fbReach,
+        page_visits: Math.round(fbReach * (0.07 + rand() * 0.05)),
+        engagements: fbEng,
+        video_views: fbVidViews,
+        video_watch_seconds: Math.round(fbVidViews * (6.2 + rand() * 4.5)),
+        followers_total: fbFollowers,
+        fans_total: Math.round(fbFollowers * 0.88),
+        new_follows: fbNewFollows,
+        unfollows: fbUnfollows,
+        link_clicks: fbClicks,
+        reactions_breakdown: {
+          like: Math.round(fbEng * 0.56),
+          love: Math.round(fbEng * 0.24),
+          wow: Math.round(fbEng * 0.12),
+          haha: Math.round(fbEng * 0.08)
+        },
+        country_breakdown: { US: 58, CA: 11, GB: 10, AU: 7, DE: 5, Other: 9 },
+        ad_spend: 0,
+        ad_clicks: 0
+      });
+
+      var ttViews = Math.round((1800 + rand() * 3400) * growth * weekendBoost);
+      var ttLikes = Math.round(ttViews * (0.065 + rand() * 0.045));
+      var ttComments = Math.round(ttViews * (0.008 + rand() * 0.012));
+      var ttShares = Math.round(ttViews * (0.006 + rand() * 0.01));
+      var ttSaves = Math.round(ttViews * (0.014 + rand() * 0.016));
+      var ttNewFollows = Math.max(2, Math.round((8 + rand() * 24) * growth));
+      ttFollowers += ttNewFollows;
+      ttLikesTotal += ttLikes;
+      tiktokDaily.push({
+        metric_date: date,
+        account_handle: "@guidnic7",
+        display_name: "Guidnic",
+        views: ttViews,
+        profile_views: Math.round(ttViews * (0.045 + rand() * 0.03)),
+        likes: ttLikes,
+        comments: ttComments,
+        shares: ttShares,
+        saves: ttSaves,
+        followers_total: ttFollowers,
+        following_total: 18,
+        likes_total: ttLikesTotal,
+        video_count: 17,
+        new_follows: ttNewFollows,
+        avg_watch_seconds: +(10.4 + rand() * 5.2).toFixed(1),
+        full_watch_rate: +(24.0 + rand() * 14.0).toFixed(1),
+        traffic_sources: { "For You": 78, "Profile": 11, "Search": 7, "Following": 4 },
+        country_breakdown: { US: 61, CA: 10, GB: 9, AU: 6, DE: 5, Other: 9 }
+      });
     }
+
+    var fbPosts = [
+      { post_id: "demo-fb-1", page_id: "840892329111457", post_type: "reel", game_tag: "gate-slide", published_at: isoDaysAgo(1) + "T20:00:00Z", caption: "Only 3% clear this board in 10 moves 🧠 Which color block moves FIRST?", permalink_url: "https://www.facebook.com/profile.php?id=61583412989377", views: 4820, reach: 3640, reactions: 148, comments: 64, shares: 27, clicks: 89, avg_watch_seconds: 11.4 },
+      { post_id: "demo-fb-2", page_id: "840892329111457", post_type: "reel", game_tag: "kingsmoor", published_at: isoDaysAgo(2) + "T20:00:00Z", caption: "Only 4% spot the winning chess move in 3 seconds ♟️👑", permalink_url: "https://www.facebook.com/profile.php?id=61583412989377", views: 3910, reach: 2950, reactions: 119, comments: 51, shares: 19, clicks: 72, avg_watch_seconds: 9.8 },
+      { post_id: "demo-fb-3", page_id: "840892329111457", post_type: "reel", game_tag: "cubed-loose-ends", published_at: isoDaysAgo(3) + "T20:00:00Z", caption: "Every arrow puzzle is flat & black-and-white… so we wrapped it around a 3D cube 🧊", permalink_url: "https://www.facebook.com/profile.php?id=61583412989377", views: 5410, reach: 4120, reactions: 184, comments: 73, shares: 34, clicks: 116, avg_watch_seconds: 12.6 },
+      { post_id: "demo-fb-4", page_id: "840892329111457", post_type: "carousel", game_tag: "studio", published_at: isoDaysAgo(4) + "T19:00:00Z", caption: "Small games, made with care. 🧊🚪👑 Swipe through our 3 released apps.", permalink_url: "https://www.facebook.com/profile.php?id=61583412989377", views: 2180, reach: 1640, reactions: 96, comments: 28, shares: 15, clicks: 134, avg_watch_seconds: 0 }
+    ];
+
+    var tiktokVideos = [
+      { video_id: "demo-tt-1", account_handle: "@guidnic7", game_tag: "gate-slide", published_at: isoDaysAgo(1) + "T17:00:00Z", title: "GS 01 Only 3%", caption: "Which block would you move first? 👇 Be honest. #puzzle #brainteaser #blockpuzzle", share_url: "https://www.tiktok.com/@guidnic7", duration_seconds: 18, views: 11420, likes: 912, comments: 148, shares: 86, saves: 214, avg_watch_seconds: 14.2, full_watch_rate: 38.4 },
+      { video_id: "demo-tt-2", account_handle: "@guidnic7", game_tag: "kingsmoor", published_at: isoDaysAgo(1) + "T23:00:00Z", title: "KM 02 Boss fight", caption: "Checkers… but every realm has a boss 😳 The Bog Troll blocks squares with bog.", share_url: "https://www.tiktok.com/@guidnic7", duration_seconds: 21, views: 8940, likes: 710, comments: 94, shares: 52, saves: 146, avg_watch_seconds: 13.5, full_watch_rate: 31.2 },
+      { video_id: "demo-tt-3", account_handle: "@guidnic7", game_tag: "cubed-loose-ends", published_at: isoDaysAgo(2) + "T17:00:00Z", title: "Cubed 01 Only 2%", caption: "Only 2% tap the right line first on a 3D cube 🧊 #puzzlegame #3d #brainteaser", share_url: "https://www.tiktok.com/@guidnic7", duration_seconds: 19, views: 14680, likes: 1290, comments: 196, shares: 118, saves: 312, avg_watch_seconds: 15.1, full_watch_rate: 41.6 },
+      { video_id: "demo-tt-4", account_handle: "@guidnic7", game_tag: "gate-slide", published_at: isoDaysAgo(3) + "T17:00:00Z", title: "GS 04 Calm ASMR", caption: "No timer, no lives, just gates 🌙 Sound on 🔊 #asmr #satisfying #cozygames", share_url: "https://www.tiktok.com/@guidnic7", duration_seconds: 22, views: 7650, likes: 620, comments: 44, shares: 38, saves: 185, avg_watch_seconds: 16.0, full_watch_rate: 34.8 }
+    ];
+
+    var socialInsights = [
+      { id: "demo-ins-fb-1", channel: "facebook-guidnic", insight_date: isoDaysAgo(1), source: "auto_sync", headline: "Meta Daily: 3D Cube & 'Only 3%' hooks lead organic reach (+18% vs 7d avg)", summary: "Guidnic Page Reels are driving 74% of non-follower discovery, with question prompts generating 3.2× more comments than standard gameplay clips.", top_game: "cubed-loose-ends", action_item: "Pin the first comment on each high-comment Reel and keep mid-day interactive board challenge cards running.", author_name: "Meta Sync Agent" },
+      { id: "demo-ins-tt-1", channel: "tiktok-guidnic", insight_date: isoDaysAgo(1), source: "auto_sync", headline: "TikTok Daily: 2x/day launch cadence hitting 38%+ full-watch rate on Gate Slide & Cubed", summary: "@guidnic7 For You feed accounts for 78% of views; 3-2-1 countdown openers are outperforming calm ASMR clips by 1.5× on views while ASMR leads on saves.", top_game: "gate-slide", action_item: "Pin the App Store search comment within 5 minutes of the 12:00 PM and 7:00 PM ET drops and reply to every first-hour comment.", author_name: "TikTok Sync Agent" }
+    ];
 
     // Fold in any locally recorded browser visits/clicks during preview
     try {
@@ -435,7 +531,12 @@
       }
     } catch (e) {}
 
-    _cachedDemoMetrics = { appDaily: appDaily, siteDaily: siteDaily };
+    _cachedDemoMetrics = {
+      appDaily: appDaily, siteDaily: siteDaily,
+      fbDaily: fbDaily, fbPosts: fbPosts,
+      tiktokDaily: tiktokDaily, tiktokVideos: tiktokVideos,
+      socialInsights: socialInsights
+    };
     return _cachedDemoMetrics;
   }
 
@@ -529,6 +630,32 @@
     return (user.assigned_apps || []).indexOf(slug) !== -1;
   }
 
+  function canAccessChannel(user, slug) {
+    if (!user) return false;
+    if (isExec(user)) return true;
+    return (user.assigned_apps || []).indexOf(slug) !== -1;
+  }
+
+  function canAccessFacebook(user) {
+    return canAccessChannel(user, "facebook-guidnic");
+  }
+
+  function canAccessTikTok(user) {
+    return canAccessChannel(user, "tiktok-guidnic");
+  }
+
+  function canAdminSocialChannel(user, channel) {
+    return Boolean(user && canAccessChannel(user, channel) && (isExec(user) || canManageAccounts(user)));
+  }
+
+  function getAuthorizedChannels(user) {
+    if (!user) return [];
+    var chans = CFG.CHANNELS || [];
+    if (isExec(user)) return chans.slice();
+    var assigned = user.assigned_apps || [];
+    return chans.filter(function (c) { return assigned.indexOf(c.slug) !== -1; });
+  }
+
   function canReadReport(user, report) {
     if (!user || !report) return false;
     if (isExec(user)) return true;
@@ -548,7 +675,12 @@
     isCEO: isCEO,
     canManageAccounts: canManageAccounts,
     getAuthorizedApps: getAuthorizedApps,
+    getAuthorizedChannels: getAuthorizedChannels,
     canAccessApp: canAccessApp,
+    canAccessChannel: canAccessChannel,
+    canAccessFacebook: canAccessFacebook,
+    canAccessTikTok: canAccessTikTok,
+    canAdminSocialChannel: canAdminSocialChannel,
     canReadReport: canReadReport,
     getDemoSessionSync: getDemoSessionSync,
 
@@ -567,7 +699,7 @@
       if (profRes.error || !profRes.data || !profRes.data.active) return null;
 
       var profile = profRes.data;
-      var assigned = CFG.APPS.map(function (a) { return a.slug; });
+      var assigned = allAssignableSlugs();
       if (profile.role === "manager") {
         var asgRes = await sb
           .from("manager_app_assignments")
@@ -711,10 +843,30 @@
             devices: row.devices
           };
         });
+        var fbAllowed = canAccessFacebook(user);
+        var ttAllowed = canAccessTikTok(user);
+        var extraFb = (st.fb_daily_overrides || []);
+        var extraTt = (st.tiktok_daily_overrides || []);
+        var mergeDaily = function (base, ovs, key) {
+          var map = {};
+          base.forEach(function (r) { map[r[key]] = r; });
+          ovs.forEach(function (r) { map[r[key]] = Object.assign({}, map[r[key]] || {}, r); });
+          return Object.keys(map).sort().map(function (k) { return map[k]; }).filter(function (r) { return r.metric_date >= cutoff; });
+        };
+        var allIns = (st.social_insights_custom || []).concat(demo.socialInsights || []).filter(function (i) {
+          return (i.channel === "facebook-guidnic" && fbAllowed) || (i.channel === "tiktok-guidnic" && ttAllowed);
+        }).sort(function (a, b) { return a.insight_date < b.insight_date ? 1 : -1; });
         return {
           appDaily: appRows,
           siteDaily: siteRows,
-          payouts: isExec(user) ? st.payouts : []
+          payouts: isExec(user) ? st.payouts : [],
+          fbDaily: fbAllowed ? mergeDaily(demo.fbDaily || [], extraFb, "metric_date") : [],
+          fbPosts: fbAllowed ? (demo.fbPosts || []).slice() : [],
+          fbError: null,
+          tiktokDaily: ttAllowed ? mergeDaily(demo.tiktokDaily || [], extraTt, "metric_date") : [],
+          tiktokVideos: ttAllowed ? (demo.tiktokVideos || []).slice() : [],
+          tiktokError: null,
+          socialInsights: allIns
         };
       }
 
@@ -731,6 +883,60 @@
       if (isExec(user)) {
         var payRes = await sb.from("payouts").select("*").order("expected_date", { ascending: false });
         if (!payRes.error) payoutRows = payRes.data || [];
+      }
+
+      // Facebook / Meta Page Insights (RLS gated by `facebook-guidnic` assignment)
+      var fbDaily = [], fbPosts = [], fbError = null;
+      if (canAccessFacebook(user)) {
+        var fbDRes = await sb
+          .from("fb_page_daily_metrics")
+          .select("*")
+          .gte("metric_date", cutoff)
+          .order("metric_date", { ascending: true });
+        if (fbDRes.error) {
+          fbError = fbDRes.error.message || "Facebook metrics table not migrated yet.";
+        } else {
+          fbDaily = fbDRes.data || [];
+        }
+        var fbPRes = await sb
+          .from("fb_post_metrics")
+          .select("*")
+          .order("published_at", { ascending: false })
+          .limit(50);
+        if (!fbPRes.error) fbPosts = fbPRes.data || [];
+      }
+
+      // TikTok (@guidnic7) Account & Video Insights (RLS gated by `tiktok-guidnic` assignment)
+      var tiktokDaily = [], tiktokVideos = [], tiktokError = null;
+      if (canAccessTikTok(user)) {
+        var ttDRes = await sb
+          .from("tiktok_account_daily_metrics")
+          .select("*")
+          .gte("metric_date", cutoff)
+          .order("metric_date", { ascending: true });
+        if (ttDRes.error) {
+          tiktokError = ttDRes.error.message || "TikTok metrics table not migrated yet.";
+        } else {
+          tiktokDaily = ttDRes.data || [];
+        }
+        var ttVRes = await sb
+          .from("tiktok_video_metrics")
+          .select("*")
+          .order("published_at", { ascending: false })
+          .limit(60);
+        if (!ttVRes.error) tiktokVideos = ttVRes.data || [];
+      }
+
+      // Shared Daily Insights Feed (RLS gated per channel)
+      var socialInsights = [];
+      if (canAccessFacebook(user) || canAccessTikTok(user)) {
+        var insRes = await sb
+          .from("social_daily_insights")
+          .select("*")
+          .order("insight_date", { ascending: false })
+          .order("updated_at", { ascending: false })
+          .limit(60);
+        if (!insRes.error) socialInsights = insRes.data || [];
       }
 
       var evRes = await sb
@@ -783,8 +989,145 @@
       return {
         appDaily: appRes.data || [],
         siteDaily: siteDaily,
-        payouts: payoutRows
+        payouts: payoutRows,
+        fbDaily: fbDaily,
+        fbPosts: fbPosts,
+        fbError: fbError,
+        tiktokDaily: tiktokDaily,
+        tiktokVideos: tiktokVideos,
+        tiktokError: tiktokError,
+        socialInsights: socialInsights
       };
+    },
+
+    triggerSocialSync: async function (user, source, days) {
+      if (!isCEO(user)) throw new Error("Only the CEO can trigger a live sync.");
+      if (!isLive) return { ok: true, results: [{ source: source, note: "Preview Mode sample data refreshed." }] };
+      var sb = await ensureSupabase();
+      var res = await sb.functions.invoke("sync-metrics", {
+        body: { days: days || 14, sources: [source] }
+      });
+      if (res.error) throw await edgeFnError(res.error, "Could not reach sync-metrics Edge Function.");
+      if (res.data && res.data.error) throw new Error(res.data.error);
+      return res.data;
+    },
+
+    triggerMetaSync: async function (user, days) {
+      return Portal.triggerSocialSync(user, "facebook", days);
+    },
+
+    saveSocialDailyEntry: async function (user, channel, entry) {
+      if (!canAdminSocialChannel(user, channel)) {
+        throw new Error("Admin access to this channel is required to add daily metrics & insights.");
+      }
+      var date = String(entry.metric_date || "").trim();
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) throw new Error("Please select a valid date (YYYY-MM-DD).");
+      var isFb = channel === "facebook-guidnic";
+
+      if (!isLive) {
+        var st = loadDemoState();
+        if (entry.save_metrics) {
+          if (isFb) {
+            st.fb_daily_overrides = (st.fb_daily_overrides || []).filter(function (r) { return r.metric_date !== date; });
+            st.fb_daily_overrides.push({
+              metric_date: date, page_id: "840892329111457", page_name: "Guidnic",
+              views: Number(entry.views || 0), organic_views: Number(entry.views || 0), paid_views: 0,
+              reach: Number(entry.reach || 0), page_visits: Number(entry.page_visits || 0),
+              engagements: Number(entry.engagements || 0), video_views: Number(entry.video_views || 0),
+              video_watch_seconds: Number(entry.video_watch_seconds || 0),
+              followers_total: Number(entry.followers_total || 0), new_follows: Number(entry.new_follows || 0),
+              unfollows: Number(entry.unfollows || 0), link_clicks: Number(entry.link_clicks || 0),
+              ad_spend: Number(entry.ad_spend || 0), ad_clicks: 0
+            });
+          } else {
+            st.tiktok_daily_overrides = (st.tiktok_daily_overrides || []).filter(function (r) { return r.metric_date !== date; });
+            st.tiktok_daily_overrides.push({
+              metric_date: date, account_handle: "@guidnic7", display_name: "Guidnic",
+              views: Number(entry.views || 0), profile_views: Number(entry.profile_views || 0),
+              likes: Number(entry.likes || 0), comments: Number(entry.comments || 0),
+              shares: Number(entry.shares || 0), saves: Number(entry.saves || 0),
+              followers_total: Number(entry.followers_total || 0), new_follows: Number(entry.new_follows || 0),
+              avg_watch_seconds: Number(entry.avg_watch_seconds || 0), full_watch_rate: Number(entry.full_watch_rate || 0)
+            });
+          }
+        }
+        if (entry.headline && entry.summary) {
+          st.social_insights_custom = (st.social_insights_custom || []).filter(function (i) {
+            return !(i.channel === channel && i.insight_date === date && i.source === "admin_entry");
+          });
+          st.social_insights_custom.unshift({
+            id: "ins-" + Date.now(), channel: channel, insight_date: date, source: "admin_entry",
+            headline: entry.headline.trim(), summary: entry.summary.trim(),
+            top_game: entry.top_game || "studio", action_item: (entry.action_item || "").trim(),
+            author_name: user.full_name
+          });
+        }
+        saveDemoState(st);
+        return { ok: true };
+      }
+
+      var sb = await ensureSupabase();
+      if (entry.save_metrics) {
+        if (isFb) {
+          var fbRow = {
+            metric_date: date,
+            page_id: "840892329111457",
+            page_name: "Guidnic",
+            views: Math.max(0, Math.round(Number(entry.views || 0))),
+            organic_views: Math.max(0, Math.round(Number(entry.views || 0))),
+            reach: Math.max(0, Math.round(Number(entry.reach || 0))),
+            page_visits: Math.max(0, Math.round(Number(entry.page_visits || 0))),
+            engagements: Math.max(0, Math.round(Number(entry.engagements || 0))),
+            video_views: Math.max(0, Math.round(Number(entry.video_views || 0))),
+            followers_total: Math.max(0, Math.round(Number(entry.followers_total || 0))),
+            new_follows: Math.max(0, Math.round(Number(entry.new_follows || 0))),
+            unfollows: Math.max(0, Math.round(Number(entry.unfollows || 0))),
+            link_clicks: Math.max(0, Math.round(Number(entry.link_clicks || 0))),
+            ad_spend: Number(Number(entry.ad_spend || 0).toFixed(2)),
+            updated_at: new Date().toISOString()
+          };
+          var fbSave = await sb.from("fb_page_daily_metrics").upsert(fbRow, { onConflict: "metric_date,page_id" });
+          if (fbSave.error) throw fbSave.error;
+        } else {
+          var ttRow = {
+            metric_date: date,
+            account_handle: "@guidnic7",
+            display_name: "Guidnic",
+            views: Math.max(0, Math.round(Number(entry.views || 0))),
+            profile_views: Math.max(0, Math.round(Number(entry.profile_views || 0))),
+            likes: Math.max(0, Math.round(Number(entry.likes || 0))),
+            comments: Math.max(0, Math.round(Number(entry.comments || 0))),
+            shares: Math.max(0, Math.round(Number(entry.shares || 0))),
+            saves: Math.max(0, Math.round(Number(entry.saves || 0))),
+            followers_total: Math.max(0, Math.round(Number(entry.followers_total || 0))),
+            new_follows: Math.max(0, Math.round(Number(entry.new_follows || 0))),
+            avg_watch_seconds: Number(Number(entry.avg_watch_seconds || 0).toFixed(2)),
+            full_watch_rate: Number(Number(entry.full_watch_rate || 0).toFixed(2)),
+            updated_at: new Date().toISOString()
+          };
+          var ttSave = await sb.from("tiktok_account_daily_metrics").upsert(ttRow, { onConflict: "metric_date,account_handle" });
+          if (ttSave.error) throw ttSave.error;
+        }
+      }
+
+      if (entry.headline && entry.summary) {
+        var insRow = {
+          channel: channel,
+          insight_date: date,
+          source: "admin_entry",
+          headline: entry.headline.trim(),
+          summary: entry.summary.trim(),
+          top_game: entry.top_game || "studio",
+          action_item: (entry.action_item || "").trim(),
+          author_id: user.id,
+          author_name: user.full_name,
+          updated_at: new Date().toISOString()
+        };
+        var insSave = await sb.from("social_daily_insights").upsert(insRow, { onConflict: "channel,insight_date,source" });
+        if (insSave.error) throw insSave.error;
+      }
+
+      return { ok: true };
     },
 
     /* ---------- Reports CRUD ---------- */
@@ -946,7 +1289,7 @@
           role: p.role,
           job_code: p.job_code,
           can_manage_accounts: Boolean(p.role === "ceo" || p.can_manage_accounts),
-          assigned_apps: p.role === "manager" ? (byUser[p.user_id] || []) : CFG.APPS.map(function (x) { return x.slug; }),
+          assigned_apps: p.role === "manager" ? (byUser[p.user_id] || []) : allAssignableSlugs(),
           active: p.active,
           last_login_at: p.last_login_at
         };
@@ -972,7 +1315,7 @@
         if (existing && existing.role === "ceo" && !isCEO(actor)) {
           throw new Error("Only the CEO can modify the CEO account.");
         }
-        var apps = member.role === "manager" ? (member.assigned_apps || []) : CFG.APPS.map(function (a) { return a.slug; });
+        var apps = member.role === "manager" ? (member.assigned_apps || []) : allAssignableSlugs();
         var allowManage = existing ? Boolean(existing.can_manage_accounts) : false;
         if (isCEO(actor) && typeof member.can_manage_accounts === "boolean") {
           allowManage = member.role === "ceo" ? true : member.can_manage_accounts;
@@ -1083,7 +1426,8 @@
     /* ---------- Report Archives (weekly per-app catalog; CEO-controlled access) ---------- */
     archiveScopes: function () {
       return [{ scope: "website", name: "Guidnic.com Website & General" }].concat(
-        (CFG.APPS || []).map(function (a) { return { scope: a.slug, name: a.name }; })
+        (CFG.APPS || []).map(function (a) { return { scope: a.slug, name: a.name }; }),
+        (CFG.CHANNELS || []).map(function (c) { return { scope: c.slug, name: c.name }; })
       );
     },
 
@@ -1301,7 +1645,13 @@
       return Number(n || 0).toFixed(1) + "%";
     },
     appBySlug: function (slug) {
-      return CFG.APPS.find(function (a) { return a.slug === slug; }) || null;
+      return (CFG.APPS || []).find(function (a) { return a.slug === slug; }) || null;
+    },
+    channelBySlug: function (slug) {
+      return (CFG.CHANNELS || []).find(function (c) { return c.slug === slug; }) || null;
+    },
+    itemBySlug: function (slug) {
+      return Portal.appBySlug(slug) || Portal.channelBySlug(slug);
     },
     downloadCSV: function (filename, headers, rows) {
       var esc = function (v) {

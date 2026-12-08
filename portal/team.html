@@ -85,7 +85,7 @@
       </div>
 
       <div class="form-field" id="appsAssignWrap">
-        <label>Assigned Apps (Manager sees Exec panel, Analytics &amp; Reports ONLY for checked apps)</label>
+        <label>Assigned Apps &amp; Channels (Manager sees Analytics &amp; Reports ONLY for checked items)</label>
         <div id="appsCheckGrid" class="check-grid"></div>
       </div>
 
@@ -153,8 +153,8 @@
   </div>
 </footer>
 
-<script src="/assets/portal-config.js?v=11"></script>
-<script src="/assets/portal-auth.js?v=12"></script>
+<script src="/assets/portal-config.js?v=12"></script>
+<script src="/assets/portal-auth.js?v=13"></script>
 <script src="/assets/nav.js?v=11"></script>
 <script>
 (function () {
@@ -259,15 +259,20 @@
       '</div>' +
 
       '<div class="p-card" style="margin-bottom:22px">' +
-        '<div class="p-card-head"><div><h2>Exec &amp; Manager Roster</h2><p class="p-card-sub">Execs (CEO, CFO, CMO) see all 9 apps. Managers only see their assigned apps.</p></div></div>' +
+        '<div class="p-card-head"><div><h2>Exec &amp; Manager Roster</h2><p class="p-card-sub">Execs (CEO, CFO, CMO) see all apps &amp; Meta channels. Managers only see their assigned apps &amp; channels.</p></div></div>' +
         '<div class="table-scroll"><table class="p-table">' +
-          '<thead><tr><th>Member</th><th>Role &amp; Job Title</th><th>Titled Email Portal (→ Personal)</th><th>Assigned Apps</th><th>Can Create Accounts</th><th>Status</th><th></th></tr></thead>' +
+          '<thead><tr><th>Member</th><th>Role &amp; Job Title</th><th>Titled Email Portal (→ Personal)</th><th>Assigned Apps &amp; Channels</th><th>Can Create Accounts</th><th>Status</th><th></th></tr></thead>' +
           '<tbody>' + state.users.map(function (u) {
             var rm = P.config.ROLES[u.role] || { label: u.role, color: '#64748b' };
+            var chanCount = (P.config.CHANNELS || []).length;
             var appsText = P.isExec(u)
-              ? '<span class="pill pill-live">All ' + P.config.APPS.length + ' Apps</span>'
+              ? '<span class="pill pill-live">All ' + P.config.APPS.length + ' Apps' + (chanCount ? ' + ' + chanCount + ' Social' : '') + '</span>'
               : ((u.assigned_apps || []).length
-                  ? u.assigned_apps.map(function (s) { var a = P.appBySlug(s); return '<span class="pill pill-soon" style="margin:2px">' + esc(a ? a.name : s) + '</span>'; }).join('')
+                  ? u.assigned_apps.map(function (s) {
+                      var item = P.itemBySlug ? P.itemBySlug(s) : P.appBySlug(s);
+                      var isSocial = item && item.category === 'Social';
+                      return '<span class="pill ' + (isSocial ? 'pill-review' : 'pill-soon') + '" style="margin:2px">' + esc(item ? item.name : s) + '</span>';
+                    }).join('')
                   : '<span class="pill pill-dev">None Assigned</span>');
             var canCreateBadge = u.role === 'ceo'
               ? '<span class="pill pill-review">Primary (CEO)</span>'
@@ -361,6 +366,14 @@
       var lbl = document.createElement('label');
       lbl.className = 'check-chip';
       lbl.innerHTML = '<input type="checkbox" name="assignedApps" value="' + esc(a.slug) + '"><span>' + esc(a.name) + '</span>';
+      grid.appendChild(lbl);
+    });
+    (P.config.CHANNELS || []).forEach(function (c) {
+      var lbl = document.createElement('label');
+      lbl.className = 'check-chip';
+      lbl.style.borderColor = '#e6c678';
+      lbl.style.background = '#fffaf0';
+      lbl.innerHTML = '<input type="checkbox" name="assignedApps" value="' + esc(c.slug) + '"><span>' + esc(c.name) + ' <small style="color:var(--warn-ink);font-weight:700">· ' + esc(c.shortTag || 'Social') + '</small></span>';
       grid.appendChild(lbl);
     });
 

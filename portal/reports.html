@@ -117,8 +117,8 @@
   </div>
 </footer>
 
-<script src="/assets/portal-config.js?v=11"></script>
-<script src="/assets/portal-auth.js?v=12"></script>
+<script src="/assets/portal-config.js?v=12"></script>
+<script src="/assets/portal-auth.js?v=13"></script>
 <script src="/assets/nav.js?v=11"></script>
 <script>
 (function () {
@@ -169,7 +169,7 @@
 
     list.innerHTML = items.map(function (r) {
       var isRead = (r.reads || []).some(function (x) { return x.user_id === state.user.id; });
-      var appObj = r.app_slug ? P.appBySlug(r.app_slug) : null;
+      var appObj = r.app_slug ? (P.itemBySlug ? P.itemBySlug(r.app_slug) : P.appBySlug(r.app_slug)) : null;
       var roleMeta = P.config.ROLES[r.author_role] || { label: r.author_role };
       var readers = (r.reads || []).map(function (x) {
         var rm = P.config.ROLES[x.role];
@@ -235,7 +235,8 @@
     fApp.innerHTML = '<option value="all">All Authorized Apps</option><option value="studio">Studio-Wide Only</option>';
     var repApp = document.getElementById('repApp');
     repApp.innerHTML = '<option value="">Studio-Wide (No single app)</option>';
-    authApps.forEach(function (a) {
+    var authItems = authApps.concat(P.getAuthorizedChannels ? P.getAuthorizedChannels(user) : []);
+    authItems.forEach(function (a) {
       var o1 = document.createElement('option'); o1.value = a.slug; o1.textContent = a.name; fApp.appendChild(o1);
       var o2 = document.createElement('option'); o2.value = a.slug; o2.textContent = a.name; repApp.appendChild(o2);
     });
