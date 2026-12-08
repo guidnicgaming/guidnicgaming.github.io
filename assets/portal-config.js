@@ -91,11 +91,24 @@ window.GUIDNIC_PORTAL_CONFIG = {
       category: "Game",
       icon: "/assets/kingsmoor-icon.png",
       url: "/kingsmoor/",
-      status: "Coming Soon",
+      status: "Live",
       rating: 0,
       reviews: 0,
       crashFree: null,
       skus: ["No Ads ($4.99)", "Board & Piece Sets ($1.99)", "Royal Bundle ($14.99)"]
+    },
+    {
+      slug: "gate-slide",
+      name: "Gate Slide",
+      bundleId: "com.guidnic.gateslide",
+      category: "Game",
+      icon: "/assets/gate-slide-icon.png",
+      url: "/gate-slide/",
+      status: "Live",
+      rating: 0,
+      reviews: 0,
+      crashFree: null,
+      skus: ["Gate Slide Pro ($4.99)", "No Ads ($4.99)", "Pro + No Ads ($7.99)", "Everything Bundle ($19.99)", "Theme Packs ($7.99 / $14.99)", "Themes ($1.99)"]
     },
     {
       slug: "dockside-harbor",
