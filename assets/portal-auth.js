@@ -644,6 +644,14 @@
     return canAccessChannel(user, "tiktok-guidnic");
   }
 
+  function canAccessYouTube(user) {
+    return canAccessChannel(user, "youtube-guidnic");
+  }
+
+  function canAccessAnySocial(user) {
+    return canAccessFacebook(user) || canAccessTikTok(user) || canAccessYouTube(user);
+  }
+
   function canAdminSocialChannel(user, channel) {
     return Boolean(user && canAccessChannel(user, channel) && (isExec(user) || canManageAccounts(user)));
   }
@@ -680,6 +688,8 @@
     canAccessChannel: canAccessChannel,
     canAccessFacebook: canAccessFacebook,
     canAccessTikTok: canAccessTikTok,
+    canAccessYouTube: canAccessYouTube,
+    canAccessAnySocial: canAccessAnySocial,
     canAdminSocialChannel: canAdminSocialChannel,
     canReadReport: canReadReport,
     getDemoSessionSync: getDemoSessionSync,
@@ -845,8 +855,10 @@
         });
         var fbAllowed = canAccessFacebook(user);
         var ttAllowed = canAccessTikTok(user);
+        var ytAllowed = canAccessYouTube(user);
         var extraFb = (st.fb_daily_overrides || []);
         var extraTt = (st.tiktok_daily_overrides || []);
+        var extraYt = (st.yt_daily_overrides || []);
         var mergeDaily = function (base, ovs, key) {
           var map = {};
           base.forEach(function (r) { map[r[key]] = r; });
@@ -854,7 +866,7 @@
           return Object.keys(map).sort().map(function (k) { return map[k]; }).filter(function (r) { return r.metric_date >= cutoff; });
         };
         var allIns = (st.social_insights_custom || []).concat(demo.socialInsights || []).filter(function (i) {
-          return (i.channel === "facebook-guidnic" && fbAllowed) || (i.channel === "tiktok-guidnic" && ttAllowed);
+          return (i.channel === "facebook-guidnic" && fbAllowed) || (i.channel === "tiktok-guidnic" && ttAllowed) || (i.channel === "youtube-guidnic" && ytAllowed);
         }).sort(function (a, b) { return a.insight_date < b.insight_date ? 1 : -1; });
         return {
           appDaily: appRows,
@@ -866,6 +878,9 @@
           tiktokDaily: ttAllowed ? mergeDaily(demo.tiktokDaily || [], extraTt, "metric_date") : [],
           tiktokVideos: ttAllowed ? (demo.tiktokVideos || []).slice() : [],
           tiktokError: null,
+          ytDaily: ytAllowed ? mergeDaily(demo.ytDaily || [], extraYt, "metric_date") : [],
+          ytVideos: ytAllowed ? (demo.ytVideos || []).slice() : [],
+          ytError: null,
           socialInsights: allIns
         };
       }
@@ -927,15 +942,36 @@
         if (!ttVRes.error) tiktokVideos = ttVRes.data || [];
       }
 
+      // YouTube (Guidnic) Channel & Shorts Insights (RLS gated by `youtube-guidnic` assignment)
+      var ytDaily = [], ytVideos = [], ytError = null;
+      if (canAccessYouTube(user)) {
+        var ytDRes = await sb
+          .from("yt_channel_daily_metrics")
+          .select("*")
+          .gte("metric_date", cutoff)
+          .order("metric_date", { ascending: true });
+        if (ytDRes.error) {
+          ytError = ytDRes.error.message || "YouTube metrics table not migrated yet.";
+        } else {
+          ytDaily = ytDRes.data || [];
+        }
+        var ytVRes = await sb
+          .from("yt_video_metrics")
+          .select("*")
+          .order("published_at", { ascending: false })
+          .limit(60);
+        if (!ytVRes.error) ytVideos = ytVRes.data || [];
+      }
+
       // Shared Daily Insights Feed (RLS gated per channel)
       var socialInsights = [];
-      if (canAccessFacebook(user) || canAccessTikTok(user)) {
+      if (canAccessFacebook(user) || canAccessTikTok(user) || canAccessYouTube(user)) {
         var insRes = await sb
           .from("social_daily_insights")
           .select("*")
           .order("insight_date", { ascending: false })
           .order("updated_at", { ascending: false })
-          .limit(60);
+          .limit(80);
         if (!insRes.error) socialInsights = insRes.data || [];
       }
 
@@ -996,6 +1032,9 @@
         tiktokDaily: tiktokDaily,
         tiktokVideos: tiktokVideos,
         tiktokError: tiktokError,
+        ytDaily: ytDaily,
+        ytVideos: ytVideos,
+        ytError: ytError,
         socialInsights: socialInsights
       };
     },
@@ -1023,6 +1062,7 @@
       var date = String(entry.metric_date || "").trim();
       if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) throw new Error("Please select a valid date (YYYY-MM-DD).");
       var isFb = channel === "facebook-guidnic";
+      var isYt = channel === "youtube-guidnic";
 
       if (!isLive) {
         var st = loadDemoState();
@@ -1038,6 +1078,16 @@
               followers_total: Number(entry.followers_total || 0), new_follows: Number(entry.new_follows || 0),
               unfollows: Number(entry.unfollows || 0), link_clicks: Number(entry.link_clicks || 0),
               ad_spend: Number(entry.ad_spend || 0), ad_clicks: 0
+            });
+          } else if (isYt) {
+            st.yt_daily_overrides = (st.yt_daily_overrides || []).filter(function (r) { return r.metric_date !== date; });
+            st.yt_daily_overrides.push({
+              metric_date: date, channel_id: "guidnic", channel_title: "Guidnic",
+              views: Number(entry.views || 0), shorts_views: Number(entry.shorts_views || 0),
+              watch_minutes: Number(entry.watch_minutes || 0), avg_view_seconds: Number(entry.avg_view_seconds || 0),
+              likes: Number(entry.likes || 0), comments: Number(entry.comments || 0), shares: Number(entry.shares || 0),
+              subscribers_total: Number(entry.subscribers_total || 0),
+              subscribers_gained: Number(entry.subscribers_gained || 0), subscribers_lost: Number(entry.subscribers_lost || 0)
             });
           } else {
             st.tiktok_daily_overrides = (st.tiktok_daily_overrides || []).filter(function (r) { return r.metric_date !== date; });
@@ -1088,6 +1138,25 @@
           };
           var fbSave = await sb.from("fb_page_daily_metrics").upsert(fbRow, { onConflict: "metric_date,page_id" });
           if (fbSave.error) throw fbSave.error;
+        } else if (isYt) {
+          var ytRow = {
+            metric_date: date,
+            channel_id: "guidnic",
+            channel_title: "Guidnic",
+            views: Math.max(0, Math.round(Number(entry.views || 0))),
+            shorts_views: Math.max(0, Math.round(Number(entry.shorts_views || 0))),
+            watch_minutes: Number(Number(entry.watch_minutes || 0).toFixed(2)),
+            avg_view_seconds: Number(Number(entry.avg_view_seconds || 0).toFixed(2)),
+            likes: Math.max(0, Math.round(Number(entry.likes || 0))),
+            comments: Math.max(0, Math.round(Number(entry.comments || 0))),
+            shares: Math.max(0, Math.round(Number(entry.shares || 0))),
+            subscribers_total: Math.max(0, Math.round(Number(entry.subscribers_total || 0))),
+            subscribers_gained: Math.max(0, Math.round(Number(entry.subscribers_gained || 0))),
+            subscribers_lost: Math.max(0, Math.round(Number(entry.subscribers_lost || 0))),
+            updated_at: new Date().toISOString()
+          };
+          var ytSave = await sb.from("yt_channel_daily_metrics").upsert(ytRow, { onConflict: "metric_date,channel_id" });
+          if (ytSave.error) throw ytSave.error;
         } else {
           var ttRow = {
             metric_date: date,

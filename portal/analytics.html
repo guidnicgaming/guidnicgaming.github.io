@@ -67,8 +67,20 @@
       <button class="lens-tab" data-lens="retention" role="tab">Downloads &amp; Retention</button>
       <button class="lens-tab" data-lens="health" role="tab">Product Health</button>
       <button class="lens-tab" data-lens="website" role="tab">guidnic.com Traffic</button>
-      <button class="lens-tab" data-lens="facebook" id="fbLensTab" role="tab" style="display:none">Facebook / Meta</button>
-      <button class="lens-tab" data-lens="tiktok" id="ttLensTab" role="tab" style="display:none">TikTok (@guidnic7)</button>
+      <button class="lens-tab" data-lens="social" id="socialLensTab" role="tab" style="display:none">Social Media</button>
+    </div>
+
+    <!-- Nested Social Media Channel Sub-Tabs (shown only inside Social Media tab) -->
+    <div id="socialSubTabsWrap" style="display:none;margin:-8px 0 18px;padding:10px 14px;background:var(--card);border:1px solid var(--line);border-radius:14px;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+        <span style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)">Social Channel</span>
+        <div class="seg-control" id="socialSubTabs" role="tablist" aria-label="Social Media Channel">
+          <button type="button" data-channel="facebook" id="subFbTab" role="tab" style="display:none">Facebook / Meta</button>
+          <button type="button" data-channel="tiktok" id="subTtTab" role="tab" style="display:none">TikTok (@guidnic7)</button>
+          <button type="button" data-channel="youtube" id="subYtTab" role="tab" style="display:none">YouTube (Guidnic)</button>
+        </div>
+      </div>
+      <div id="socialQuickSummary" style="font-size:12.5px;color:var(--muted)"></div>
     </div>
 
     <!-- Dynamic Dashboard Container -->
@@ -139,9 +151,9 @@
   </div>
 </footer>
 
-<script src="/assets/portal-config.js?v=12"></script>
-<script src="/assets/portal-auth.js?v=13"></script>
-<script src="/assets/nav.js?v=11"></script>
+<script src="/assets/portal-config.js?v=14"></script>
+<script src="/assets/portal-auth.js?v=14"></script>
+<script src="/assets/nav.js?v=14"></script>
 <script>
 (function () {
   var P = window.GuidnicPortal;
@@ -150,6 +162,7 @@
     days: 30,
     selectedApp: 'all',
     lens: 'overview',
+    socialChannel: 'facebook',
     byAppMetric: 'net',
     adsMetric: 'earn',
     adsBreak: 'app',
@@ -158,6 +171,9 @@
     fbTypeFilter: 'all',
     ttMetric: 'views',
     ttGameFilter: 'all',
+    ytMetric: 'views',
+    ytGameFilter: 'all',
+    ytFormatFilter: 'all',
     chartTypes: (function () { try { return JSON.parse(localStorage.getItem('guidnic_chart_types') || '{}'); } catch (e) { return {}; } })(),
     data: null,
     charts: []
@@ -186,6 +202,16 @@
     { key: 'profile_views', label: 'Profile Views', note: 'Daily @guidnic7 profile visits (bio link funnel)', get: function (r) { return Number(r.profile_views || 0); } },
     { key: 'new_follows', label: 'New Follows', note: 'Daily net follower growth on @guidnic7', get: function (r) { return Number(r.new_follows || 0); } },
     { key: 'avg_watch', label: 'Avg Watch (s)', note: 'Average watch duration in seconds', get: function (r) { return Number(r.avg_watch_seconds || 0); } }
+  ];
+
+  var YT_METRICS = [
+    { key: 'views', label: 'Views', note: 'Daily views across Guidnic YouTube Shorts & videos', get: function (r) { return Number(r.views || 0); } },
+    { key: 'shorts_views', label: 'Shorts Views', note: 'Views on vertical Guidnic Shorts', get: function (r) { return Number(r.shorts_views || 0); } },
+    { key: 'watch_minutes', label: 'Watch Mins', note: 'Estimated minutes watched across the channel', get: function (r) { return Number(r.watch_minutes || 0); } },
+    { key: 'likes', label: 'Likes', note: 'Likes across recent Shorts & videos', get: function (r) { return Number(r.likes || 0); } },
+    { key: 'comments', label: 'Comments', note: 'Viewer comments (puzzle guesses & feedback)', get: function (r) { return Number(r.comments || 0); } },
+    { key: 'net_subs', label: 'Net Subs', note: 'Daily subscribers gained minus lost', get: function (r) { return Number(r.subscribers_gained || 0) - Number(r.subscribers_lost || 0); } },
+    { key: 'subs_total', label: 'Subscribers', note: 'Total Guidnic YouTube channel subscribers', get: function (r) { return Number(r.subscribers_total || 0); } }
   ];
 
   var FB_GAME_LABELS = {
@@ -1118,8 +1144,8 @@
       });
     }
 
-    /* ========== LENS 7: FACEBOOK / META ANALYTICS (GUIDNIC PAGE) ========== */
-    else if (state.lens === 'facebook') {
+    /* ========== SOCIAL MEDIA: FACEBOOK / META ANALYTICS (GUIDNIC PAGE) ========== */
+    else if (state.lens === 'social' && state.socialChannel === 'facebook') {
       if (!P.canAccessFacebook(state.user)) {
         root.innerHTML =
           '<div class="p-card" style="max-width:620px;margin:24px auto;text-align:center;padding:34px">' +
@@ -1433,8 +1459,8 @@
       }
     }
 
-    /* ========== LENS 8: TIKTOK (@GUIDNIC7) ANALYTICS ========== */
-    else if (state.lens === 'tiktok') {
+    /* ========== SOCIAL MEDIA: TIKTOK (@GUIDNIC7) ANALYTICS ========== */
+    else if (state.lens === 'social' && state.socialChannel === 'tiktok') {
       if (!P.canAccessTikTok(state.user)) {
         root.innerHTML =
           '<div class="p-card" style="max-width:620px;margin:24px auto;text-align:center;padding:34px">' +
@@ -1722,6 +1748,279 @@
       }
     }
 
+    /* ========== SOCIAL MEDIA: YOUTUBE (GUIDNIC CHANNEL) ANALYTICS ========== */
+    else if (state.lens === 'social' && state.socialChannel === 'youtube') {
+      if (!P.canAccessYouTube(state.user)) {
+        root.innerHTML =
+          '<div class="p-card" style="max-width:620px;margin:24px auto;text-align:center;padding:34px">' +
+            '<h2 style="margin:0 0 8px;color:var(--navy)">Assignment Required</h2>' +
+            '<p style="color:var(--muted);margin:0 0 18px">YouTube (<strong>Guidnic</strong>) analytics must be assigned to your account in <strong>Team &amp; Access</strong>.</p>' +
+          '</div>';
+        return;
+      }
+
+      var ytMeta = P.channelBySlug ? (P.channelBySlug('youtube-guidnic') || {}) : {};
+      var ytDaily = state.data.ytDaily || [];
+      var ytVideos = state.data.ytVideos || [];
+      var ytError = state.data.ytError || null;
+
+      var ytWebRefVisits = 0;
+      var ytRefSources = {};
+      siteRows.forEach(function (s) {
+        Object.keys(s.sources || {}).forEach(function (src) {
+          if (/youtube|youtu\.be|yt_/i.test(src)) {
+            ytWebRefVisits += Number(s.sources[src] || 0);
+            ytRefSources[src] = (ytRefSources[src] || 0) + Number(s.sources[src] || 0);
+          }
+        });
+      });
+
+      var ytViews = sumField(ytDaily, 'views');
+      var ytShortsViews = sumField(ytDaily, 'shorts_views');
+      var ytWatchMins = sumField(ytDaily, 'watch_minutes');
+      var ytLikes = sumField(ytDaily, 'likes');
+      var ytComments = sumField(ytDaily, 'comments');
+      var ytShares = sumField(ytDaily, 'shares');
+      var ytSubsGained = sumField(ytDaily, 'subscribers_gained');
+      var ytSubsLost = sumField(ytDaily, 'subscribers_lost');
+      var ytNetSubs = ytSubsGained - ytSubsLost;
+      var ytLatestSubs = 0;
+      for (var yi = ytDaily.length - 1; yi >= 0; yi--) {
+        if (Number(ytDaily[yi].subscribers_total || 0) > 0) { ytLatestSubs = Number(ytDaily[yi].subscribers_total); break; }
+      }
+      var ytEngTotal = ytLikes + ytComments + ytShares;
+      var ytEngRate = ytViews ? (ytEngTotal / ytViews) * 100 : 0;
+      var ytWatchFmt = ytWatchMins >= 60 ? (ytWatchMins / 60).toFixed(1) + ' hrs' : Math.round(ytWatchMins) + ' min';
+      var ytAvgDays = ytDaily.filter(function (r) { return Number(r.avg_view_seconds || 0) > 0; });
+      var ytAvgSec = ytAvgDays.length ? ytAvgDays.reduce(function (a, r) { return a + Number(r.avg_view_seconds || 0); }, 0) / ytAvgDays.length : 0;
+
+      var ytHeaderCard =
+        '<div class="p-card" style="margin-bottom:20px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px">' +
+          '<div>' +
+            '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">' +
+              '<h2 style="margin:0">Guidnic YouTube — Channel &amp; Shorts Analytics</h2>' +
+              '<span class="pill pill-live">' + (ytLatestSubs ? P.fmtInt(ytLatestSubs) + ' Subscribers' : '1M+ Lifetime Views') + '</span>' +
+              '<span class="pill pill-soon">Assigned Access Only</span>' +
+            '</div>' +
+            '<p class="p-card-sub" style="margin:4px 0 0">Strictly scoped to the <strong>Guidnic</strong> YouTube channel · YouTube Data v3 / Analytics API sync + guidnic.com referral funnel</p>' +
+          '</div>' +
+          '<div class="toolbar-group">' +
+            '<a class="p-btn p-btn-ghost p-btn-sm" href="' + esc(ytMeta.url || 'https://www.youtube.com/@Guidnic') + '" target="_blank" rel="noopener">Open Channel</a>' +
+            '<a class="p-btn p-btn-ghost p-btn-sm" href="' + esc(ytMeta.studioUrl || 'https://studio.youtube.com') + '" target="_blank" rel="noopener">YouTube Studio</a>' +
+            (P.isCEO(state.user) ? '<button type="button" class="p-btn p-btn-amber p-btn-sm" id="syncYouTubeBtn">Sync YouTube Now</button>' : '') +
+          '</div>' +
+          '<div id="ytSyncMsg" class="form-msg" style="width:100%;margin-top:0"></div>' +
+        '</div>';
+
+      var ytInsightsHtml = renderDailyInsightsPanel('youtube-guidnic');
+
+      if (!ytDaily.length && !ytVideos.length) {
+        root.innerHTML =
+          ytHeaderCard +
+          ytInsightsHtml +
+          '<div class="p-card" style="margin-bottom:20px">' +
+            '<div class="p-card-head"><div><h2>' + (ytError ? 'Finish Supabase Migration to Enable YouTube Sync' : 'Ready for Live YouTube Analytics') + '</h2>' +
+            '<p class="p-card-sub">' + (ytError ? esc(ytError) : 'Connect YouTube API or log today\'s YouTube Studio numbers with + Add Daily Insight & Metrics.') + '</p></div></div>' +
+            '<div style="font-size:14px;line-height:1.6;color:var(--ink)">' +
+              '<p style="margin:0 0 10px">Access control is active — only Executives and Managers explicitly assigned <strong>YouTube (Guidnic)</strong> in <strong>Team &amp; Access</strong> can view this tab.</p>' +
+              (P.isCEO(state.user)
+                ? '<ol style="margin:0 0 10px 18px;padding:0">' +
+                    '<li>Run <code>python3 guidnic-portal-backend/youtube_connect.py</code> once (supports a 30-second YouTube Data API v3 Key OR full Google OAuth).</li>' +
+                    '<li>Click <strong>Sync YouTube Now</strong> above — or use <strong>+ Add Daily Insight &amp; Metrics</strong> anytime.</li>' +
+                  '</ol>'
+                : '<p style="margin:0;color:var(--muted)">Ask an admin to sync or log today\'s YouTube Studio metrics here.</p>') +
+            '</div>' +
+          '</div>' +
+          '<div class="p-card">' +
+            '<div class="p-card-head"><div><h2>YouTube → guidnic.com Referral Traffic (' + state.days + 'D)</h2><p class="p-card-sub">Live website visits from YouTube profile links &amp; Community Tab</p></div></div>' +
+            (ytWebRefVisits ? renderBarList(ytRefSources, '#dc2626') : '<p class="p-card-sub">No YouTube-referred website visits recorded yet in this window.</p>') +
+          '</div>';
+      } else {
+        var ytDays = [];
+        for (var ydi = state.days - 1; ydi >= 0; ydi--) ytDays.push(new Date(Date.now() - ydi * 86400000).toISOString().slice(0, 10));
+        var ytByDate = {};
+        ytDaily.forEach(function (r) { ytByDate[r.metric_date] = r; });
+
+        var YM = YT_METRICS.filter(function (m) { return m.key === state.ytMetric; })[0] || YT_METRICS[0];
+        var ytSeries = ytDays.map(function (d) {
+          var r = ytByDate[d];
+          return r ? YM.get(r) : 0;
+        });
+
+        var ytViewsByGame = {};
+        ytVideos.forEach(function (v) {
+          var gLabel = FB_GAME_LABELS[v.game_tag] || 'Guidnic Studio';
+          ytViewsByGame[gLabel] = (ytViewsByGame[gLabel] || 0) + Number(v.views || 0);
+        });
+
+        var filteredYtVideos = ytVideos.filter(function (v) {
+          var okGame = state.ytGameFilter === 'all' || v.game_tag === state.ytGameFilter;
+          var okFmt = state.ytFormatFilter === 'all' || v.format === state.ytFormatFilter;
+          return okGame && okFmt;
+        });
+
+        root.innerHTML =
+          ytHeaderCard +
+          ytInsightsHtml +
+          '<div class="kpi-grid" style="grid-template-columns:repeat(auto-fill,minmax(225px,1fr))">' +
+            kpi('Subscribers', P.fmtInt(ytLatestSubs), (ytNetSubs >= 0 ? '+' : '') + P.fmtInt(ytNetSubs) + ' net (+' + P.fmtInt(ytSubsGained) + ' / -' + P.fmtInt(ytSubsLost) + ')') +
+            kpi('Channel Views', P.fmtInt(ytViews), ytShortsViews ? P.fmtInt(ytShortsViews) + ' Shorts views' : 'Shorts & long-form') +
+            kpi('Watch Time', ytWatchFmt, ytAvgSec ? ytAvgSec.toFixed(1) + 's avg view duration' : 'Log or OAuth-sync watch time') +
+            kpi('Likes', P.fmtInt(ytLikes), P.fmtPct(ytEngRate) + ' total interaction rate') +
+            kpi('Comments & Shares', P.fmtInt(ytComments + ytShares), P.fmtInt(ytComments) + ' comments · ' + P.fmtInt(ytShares) + ' shares') +
+            kpi('YouTube → Site', P.fmtInt(ytWebRefVisits), 'guidnic.com clicks from YouTube') +
+          '</div>' +
+
+          '<div class="p-card" style="margin-bottom:20px">' +
+            '<div class="p-card-head"><div><h2>Daily ' + YM.label + '</h2><p class="p-card-sub">' + YM.note + '</p></div>' +
+              '<div class="seg-control" id="ytMetricCtrl" role="group" aria-label="YouTube Metric" style="flex-wrap:wrap">' +
+                YT_METRICS.map(function (m) {
+                  return '<button type="button" data-metric="' + m.key + '"' + (m.key === YM.key ? ' class="active"' : '') + '>' + m.label + '</button>';
+                }).join('') +
+              '</div>' +
+            '</div>' +
+            '<div class="chart-box" style="height:320px"><canvas id="chYtMain"></canvas></div>' +
+          '</div>' +
+
+          '<div class="panel-grid" style="margin-bottom:20px">' +
+            '<div class="p-card col-7">' +
+              '<div class="p-card-head"><div><h2>Subscriber Growth</h2><p class="p-card-sub">Subscribers gained vs. lost across the selected window</p></div></div>' +
+              '<div class="chart-box"><canvas id="chYtSubs"></canvas></div>' +
+            '</div>' +
+            '<div class="p-card col-5">' +
+              '<div class="p-card-head"><div><h2>Views by Game Pillar</h2><p class="p-card-sub">Auto-tagged from recent Shorts &amp; videos</p></div></div>' +
+              (Object.keys(ytViewsByGame).length ? '<div class="chart-box"><canvas id="chYtByGame"></canvas></div>' : '<p class="p-card-sub">Populates once YouTube videos are synced.</p>') +
+            '</div>' +
+            '<div class="p-card col-12">' +
+              '<div class="p-card-head"><div><h2>YouTube → guidnic.com Referral Funnel</h2><p class="p-card-sub">Website visits referred by YouTube bio links, Shorts &amp; Community Tab</p></div></div>' +
+              (ytWebRefVisits ? renderBarList(ytRefSources, '#dc2626') : '<p class="p-card-sub">No YouTube-referred website visits recorded yet in this window.</p>') +
+            '</div>' +
+          '</div>' +
+
+          '<div class="p-card">' +
+            '<div class="p-card-head">' +
+              '<div><h2>Top YouTube Shorts &amp; Videos</h2><p class="p-card-sub">Newest first (' + filteredYtVideos.length + ' shown)</p></div>' +
+              '<div class="toolbar-group">' +
+                '<select class="p-select" id="ytGameFilter" aria-label="Filter YouTube videos by game">' +
+                  '<option value="all"' + (state.ytGameFilter === 'all' ? ' selected' : '') + '>All Games &amp; Studio</option>' +
+                  '<option value="cubed-loose-ends"' + (state.ytGameFilter === 'cubed-loose-ends' ? ' selected' : '') + '>Cubed Loose Ends</option>' +
+                  '<option value="gate-slide"' + (state.ytGameFilter === 'gate-slide' ? ' selected' : '') + '>Gate Slide</option>' +
+                  '<option value="kingsmoor"' + (state.ytGameFilter === 'kingsmoor' ? ' selected' : '') + '>Kingsmoor</option>' +
+                  '<option value="studio"' + (state.ytGameFilter === 'studio' ? ' selected' : '') + '>Guidnic Studio / Archive</option>' +
+                '</select>' +
+                '<select class="p-select" id="ytFormatFilter" aria-label="Filter YouTube videos by format">' +
+                  '<option value="all"' + (state.ytFormatFilter === 'all' ? ' selected' : '') + '>Shorts &amp; Long-Form</option>' +
+                  '<option value="short"' + (state.ytFormatFilter === 'short' ? ' selected' : '') + '>Shorts Only</option>' +
+                  '<option value="video"' + (state.ytFormatFilter === 'video' ? ' selected' : '') + '>Standard Videos</option>' +
+                '</select>' +
+              '</div>' +
+            '</div>' +
+            (filteredYtVideos.length
+              ? '<div class="table-scroll"><table class="p-table">' +
+                  '<thead><tr><th>Published</th><th>Format</th><th>Game</th><th>Title</th><th class="num">Len</th><th class="num">Views</th><th class="num">Likes</th><th class="num">Comments</th><th class="num">Eng. Rate</th></tr></thead>' +
+                  '<tbody>' + filteredYtVideos.map(function (v) {
+                    var engV = Number(v.likes || 0) + Number(v.comments || 0);
+                    var erV = Number(v.views || 0) ? (engV / Number(v.views)) * 100 : 0;
+                    var ttl = (v.title || '(Untitled)').replace(/\s+/g, ' ').trim();
+                    if (ttl.length > 74) ttl = ttl.slice(0, 73) + '…';
+                    var pubDay = (v.published_at || '').slice(0, 10);
+                    var gLbl = FB_GAME_LABELS[v.game_tag] || 'Guidnic Studio';
+                    return '<tr>' +
+                      '<td style="white-space:nowrap;color:var(--muted);font-size:13px">' + esc(pubDay) + '</td>' +
+                      '<td><span class="pill ' + (v.format === 'short' ? 'pill-live' : 'pill-soon') + '">' + (v.format === 'short' ? 'Short' : 'Video') + '</span></td>' +
+                      '<td><span class="pill pill-code">' + esc(gLbl) + '</span></td>' +
+                      '<td style="max-width:300px">' + (v.video_url ? '<a href="' + esc(v.video_url) + '" target="_blank" rel="noopener" style="color:var(--navy);text-decoration:none;font-weight:600">' + esc(ttl) + '</a>' : esc(ttl)) + '</td>' +
+                      '<td class="num">' + (Number(v.duration_seconds || 0) ? v.duration_seconds + 's' : '—') + '</td>' +
+                      '<td class="num"><strong>' + P.fmtInt(v.views) + '</strong></td>' +
+                      '<td class="num">' + P.fmtInt(v.likes) + '</td>' +
+                      '<td class="num">' + P.fmtInt(v.comments) + '</td>' +
+                      '<td class="num">' + P.fmtPct(erV) + '</td>' +
+                    '</tr>';
+                  }).join('') + '</tbody>' +
+                '</table></div>'
+              : '<p class="p-card-sub">No YouTube videos synced yet — run <code>youtube_connect.py</code> and click <strong>Sync YouTube Now</strong> to pull your Shorts &amp; channel videos.</p>') +
+          '</div>';
+
+        makeChart('chYtMain', {
+          type: 'line',
+          data: {
+            labels: ytDays.map(function (d) { return d.slice(5); }),
+            datasets: [{ label: YM.label, data: ytSeries, borderColor: '#dc2626', backgroundColor: 'rgba(220,38,38,0.12)', fill: true, tension: 0.3, pointRadius: state.days > 30 ? 0 : 2 }]
+          },
+          options: { responsive: true, maintainAspectRatio: false, interaction: { mode: 'index', intersect: false }, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
+        });
+
+        makeChart('chYtSubs', {
+          type: 'bar',
+          data: {
+            labels: ytDays.map(function (d) { return d.slice(5); }),
+            datasets: [
+              { label: 'Gained', data: ytDays.map(function (d) { return ytByDate[d] ? Number(ytByDate[d].subscribers_gained || 0) : 0; }), backgroundColor: '#158f77' },
+              { label: 'Lost', data: ytDays.map(function (d) { return ytByDate[d] ? -Number(ytByDate[d].subscribers_lost || 0) : 0; }), backgroundColor: '#dc2626' }
+            ]
+          },
+          options: { responsive: true, maintainAspectRatio: false }
+        });
+
+        if (Object.keys(ytViewsByGame).length) {
+          makeChart('chYtByGame', {
+            type: 'doughnut',
+            data: {
+              labels: Object.keys(ytViewsByGame),
+              datasets: [{ data: Object.keys(ytViewsByGame).map(function (k) { return ytViewsByGame[k]; }), backgroundColor: ['#dc2626', '#14233a', '#f2a51f', '#158f77'] }]
+            },
+            options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { boxWidth: 12 } } } }
+          });
+        }
+
+        document.getElementById('ytMetricCtrl').addEventListener('click', function (e) {
+          var b = e.target.closest('button[data-metric]');
+          if (!b) return;
+          state.ytMetric = b.getAttribute('data-metric');
+          rerenderKeepScroll();
+        });
+        document.getElementById('ytGameFilter').addEventListener('change', function () {
+          state.ytGameFilter = this.value;
+          rerenderKeepScroll();
+        });
+        document.getElementById('ytFormatFilter').addEventListener('change', function () {
+          state.ytFormatFilter = this.value;
+          rerenderKeepScroll();
+        });
+      }
+
+      var syncYtBtn = document.getElementById('syncYouTubeBtn');
+      if (syncYtBtn) {
+        syncYtBtn.addEventListener('click', function () {
+          var m = document.getElementById('ytSyncMsg');
+          syncYtBtn.disabled = true;
+          syncYtBtn.textContent = 'Syncing…';
+          m.textContent = 'Pulling latest Guidnic channel & Shorts stats from YouTube…';
+          m.className = 'form-msg ok';
+          P.triggerSocialSync(state.user, 'youtube', Math.min(state.days, 31)).then(function (res) {
+            var ytRes = (res && res.results && res.results[0]) || {};
+            if (ytRes.skipped) {
+              m.textContent = 'YouTube sync skipped: ' + ytRes.skipped + ' (run youtube_connect.py first, or use + Add Daily Insight & Metrics).';
+              m.className = 'form-msg err';
+            } else if (ytRes.error) {
+              m.textContent = 'YouTube sync error: ' + ytRes.error;
+              m.className = 'form-msg err';
+            } else {
+              m.textContent = 'Synced ' + (ytRes.videos_synced || 0) + ' video(s) for ' + (ytRes.channel || 'Guidnic') + ' (' + (ytRes.subscribers || 0) + ' subscribers).';
+              m.className = 'form-msg ok';
+              loadAndRender();
+            }
+          }).catch(function (err) {
+            m.textContent = err.message || 'Could not sync YouTube analytics.';
+            m.className = 'form-msg err';
+          }).then(function () {
+            syncYtBtn.disabled = false;
+            syncYtBtn.textContent = 'Sync YouTube Now';
+          });
+        });
+      }
+    }
+
     // Bind "+ Add Daily Insight & Metrics" button inside either social tab
     root.querySelectorAll('.open-se-btn').forEach(function (btn) {
       btn.addEventListener('click', function () {
@@ -1732,10 +2031,13 @@
 
   function openSocialEntryModal(channel) {
     var isFb = channel === 'facebook-guidnic';
+    var isYt = channel === 'youtube-guidnic';
     document.getElementById('seChannel').value = channel;
     document.getElementById('seTitle').textContent = isFb
       ? 'Add Meta / Facebook Daily Insight & Metrics'
-      : 'Add TikTok (@guidnic7) Daily Insight & Metrics';
+      : isYt
+        ? 'Add YouTube (Guidnic) Daily Insight & Metrics'
+        : 'Add TikTok (@guidnic7) Daily Insight & Metrics';
     document.getElementById('seDate').value = new Date().toISOString().slice(0, 10);
     document.getElementById('seHeadline').value = '';
     document.getElementById('seSummary').value = '';
@@ -1749,15 +2051,22 @@
           ['engagements', 'Engagements'], ['video_views', 'Video / Reel Plays'], ['link_clicks', 'Link Clicks'],
           ['followers_total', 'Total Followers'], ['new_follows', 'New Follows'], ['ad_spend', 'Ad Spend ($)']
         ]
-      : [
-          ['views', 'Video Views'], ['profile_views', 'Profile Views'], ['likes', 'Likes'],
-          ['comments', 'Comments'], ['shares', 'Shares'], ['saves', 'Saves'],
-          ['followers_total', 'Total Followers'], ['new_follows', 'New Follows'], ['avg_watch_seconds', 'Avg Watch (s)'],
-          ['full_watch_rate', 'Full Watch (%)']
-        ];
+      : isYt
+        ? [
+            ['views', 'Channel Views'], ['shorts_views', 'Shorts Views'], ['watch_minutes', 'Watch Minutes'],
+            ['avg_view_seconds', 'Avg View (s)'], ['likes', 'Likes'], ['comments', 'Comments'],
+            ['shares', 'Shares'], ['subscribers_total', 'Total Subscribers'], ['subscribers_gained', 'Subs Gained'],
+            ['subscribers_lost', 'Subs Lost']
+          ]
+        : [
+            ['views', 'Video Views'], ['profile_views', 'Profile Views'], ['likes', 'Likes'],
+            ['comments', 'Comments'], ['shares', 'Shares'], ['saves', 'Saves'],
+            ['followers_total', 'Total Followers'], ['new_follows', 'New Follows'], ['avg_watch_seconds', 'Avg Watch (s)'],
+            ['full_watch_rate', 'Full Watch (%)']
+          ];
 
     document.getElementById('seMetricsFields').innerHTML = fields.map(function (f) {
-      var step = (f[0] === 'ad_spend' || f[0] === 'avg_watch_seconds' || f[0] === 'full_watch_rate') ? '0.01' : '1';
+      var step = (f[0] === 'ad_spend' || f[0] === 'avg_watch_seconds' || f[0] === 'full_watch_rate' || f[0] === 'watch_minutes' || f[0] === 'avg_view_seconds') ? '0.01' : '1';
       return '<div class="form-field" style="margin-bottom:0"><label style="font-size:12px" for="sef_' + f[0] + '">' + f[1] + '</label>' +
         '<input class="p-input" id="sef_' + f[0] + '" name="se_' + f[0] + '" type="number" min="0" step="' + step + '" value="0"></div>';
     }).join('');
@@ -1799,24 +2108,34 @@
     var authApps = P.getAuthorizedApps(user);
     var hasFb = P.canAccessFacebook(user);
     var hasTt = P.canAccessTikTok(user);
-    var socialOnlyManager = !P.isExec(user) && (hasFb || hasTt) && authApps.length === 0;
+    var hasYt = P.canAccessYouTube(user);
+    var hasAnySocial = hasFb || hasTt || hasYt;
+    var socialOnlyManager = !P.isExec(user) && hasAnySocial && authApps.length === 0;
     document.getElementById('roleEyebrow').textContent = roleMeta.badge + ' · Job Code ' + user.job_code;
     if (P.isExec(user)) {
       document.getElementById('scopeSummary').textContent =
-        'Full Executive Visibility: all ' + authApps.length + ' Guidnic apps, financials, payouts, guidnic.com traffic, Facebook (Guidnic) & TikTok (@guidnic7).';
+        'Full Executive Visibility: all ' + authApps.length + ' Guidnic apps, financials, payouts, guidnic.com traffic, and Social Media (Facebook, TikTok & YouTube).';
     } else {
       var scopeNames = authApps.map(function (a) { return a.name; });
       if (hasFb) scopeNames.push('Facebook (Guidnic)');
       if (hasTt) scopeNames.push('TikTok (@guidnic7)');
+      if (hasYt) scopeNames.push('YouTube (Guidnic)');
       document.getElementById('scopeSummary').textContent = scopeNames.length
         ? 'Manager Scope: viewing ' + scopeNames.join(', ') + '.'
         : 'Manager Scope: no apps or channels assigned yet. Ask the CEO to assign access in Team & Access.';
     }
 
-    var fbTabBtn = document.getElementById('fbLensTab');
-    if (fbTabBtn) fbTabBtn.style.display = hasFb ? '' : 'none';
-    var ttTabBtn = document.getElementById('ttLensTab');
-    if (ttTabBtn) ttTabBtn.style.display = hasTt ? '' : 'none';
+    var socialTabBtn = document.getElementById('socialLensTab');
+    if (socialTabBtn) socialTabBtn.style.display = hasAnySocial ? '' : 'none';
+    var subFbBtn = document.getElementById('subFbTab');
+    var subTtBtn = document.getElementById('subTtTab');
+    var subYtBtn = document.getElementById('subYtTab');
+    if (subFbBtn) subFbBtn.style.display = hasFb ? '' : 'none';
+    if (subTtBtn) subTtBtn.style.display = hasTt ? '' : 'none';
+    if (subYtBtn) subYtBtn.style.display = hasYt ? '' : 'none';
+
+    // Pick first authorized social channel as default
+    state.socialChannel = hasFb ? 'facebook' : hasTt ? 'tiktok' : 'youtube';
 
     var select = document.getElementById('appFilter');
     select.innerHTML = '<option value="all">' + (P.isExec(user) ? 'All ' + authApps.length + ' Guidnic Apps' : 'All Assigned Apps (' + authApps.length + ')') + '</option>';
@@ -1828,17 +2147,27 @@
     });
 
     function syncToolbarForLens() {
-      select.style.display = (state.lens === 'facebook' || state.lens === 'tiktok' || socialOnlyManager) ? 'none' : '';
+      var isSocial = state.lens === 'social';
+      select.style.display = (isSocial || socialOnlyManager) ? 'none' : '';
+      var subWrap = document.getElementById('socialSubTabsWrap');
+      if (subWrap) subWrap.style.display = (isSocial && hasAnySocial) ? 'flex' : 'none';
+      document.querySelectorAll('#socialSubTabs button[data-channel]').forEach(function (b) {
+        b.classList.toggle('active', b.getAttribute('data-channel') === state.socialChannel);
+      });
+      var qSum = document.getElementById('socialQuickSummary');
+      if (qSum && isSocial) {
+        var count = (hasFb ? 1 : 0) + (hasTt ? 1 : 0) + (hasYt ? 1 : 0);
+        qSum.textContent = count + ' assigned social channel' + (count === 1 ? '' : 's') + ' · Strict Guidnic Gaming scope';
+      }
     }
 
     if (socialOnlyManager) {
       document.querySelectorAll('#lensTabs button[data-lens]').forEach(function (b) {
-        var dl = b.getAttribute('data-lens');
-        if (dl !== 'facebook' && dl !== 'tiktok') b.style.display = 'none';
+        if (b.getAttribute('data-lens') !== 'social') b.style.display = 'none';
       });
-      state.lens = hasFb ? 'facebook' : 'tiktok';
+      state.lens = 'social';
       document.querySelectorAll('#lensTabs button').forEach(function (b) {
-        b.classList.toggle('active', b.getAttribute('data-lens') === state.lens);
+        b.classList.toggle('active', b.getAttribute('data-lens') === 'social');
       });
     }
 
@@ -1848,18 +2177,22 @@
       state.selectedApp = urlApp;
       select.value = urlApp;
     }
-    var urlTab = params.get('tab');
-    if (urlTab === 'facebook' && hasFb) {
-      state.lens = 'facebook';
-      document.querySelectorAll('#lensTabs button').forEach(function (b) {
-        b.classList.toggle('active', b.getAttribute('data-lens') === 'facebook');
-      });
+    var urlTab = (params.get('tab') || '').toLowerCase();
+    if (urlTab === 'social' && hasAnySocial) {
+      state.lens = 'social';
+    } else if (urlTab === 'facebook' && hasFb) {
+      state.lens = 'social';
+      state.socialChannel = 'facebook';
     } else if (urlTab === 'tiktok' && hasTt) {
-      state.lens = 'tiktok';
-      document.querySelectorAll('#lensTabs button').forEach(function (b) {
-        b.classList.toggle('active', b.getAttribute('data-lens') === 'tiktok');
-      });
+      state.lens = 'social';
+      state.socialChannel = 'tiktok';
+    } else if (urlTab === 'youtube' && hasYt) {
+      state.lens = 'social';
+      state.socialChannel = 'youtube';
     }
+    document.querySelectorAll('#lensTabs button').forEach(function (b) {
+      b.classList.toggle('active', b.getAttribute('data-lens') === state.lens);
+    });
     syncToolbarForLens();
 
     document.getElementById('closeSeBtn').addEventListener('click', closeSocialEntryModal);
@@ -1924,8 +2257,7 @@
       var btn = e.target.closest('button[data-lens]');
       if (!btn) return;
       var targetLens = btn.getAttribute('data-lens');
-      if (targetLens === 'facebook' && !hasFb) return;
-      if (targetLens === 'tiktok' && !hasTt) return;
+      if (targetLens === 'social' && !hasAnySocial) return;
       document.querySelectorAll('#lensTabs button').forEach(function (b) { b.classList.remove('active'); });
       btn.classList.add('active');
       state.lens = targetLens;
@@ -1933,9 +2265,22 @@
       render();
     });
 
+    document.getElementById('socialSubTabs').addEventListener('click', function (e) {
+      var btn = e.target.closest('button[data-channel]');
+      if (!btn) return;
+      var ch = btn.getAttribute('data-channel');
+      if (ch === 'facebook' && !hasFb) return;
+      if (ch === 'tiktok' && !hasTt) return;
+      if (ch === 'youtube' && !hasYt) return;
+      state.lens = 'social';
+      state.socialChannel = ch;
+      syncToolbarForLens();
+      render();
+    });
+
     document.getElementById('printBtn').addEventListener('click', function () { window.print(); });
     document.getElementById('exportCsvBtn').addEventListener('click', function () {
-      if (state.lens === 'facebook') {
+      if (state.lens === 'social' && state.socialChannel === 'facebook') {
         var fbRows = (state.data && state.data.fbDaily) || [];
         P.downloadCSV(
           'guidnic-facebook-meta-' + state.days + 'd.csv',
@@ -1946,13 +2291,24 @@
         );
         return;
       }
-      if (state.lens === 'tiktok') {
+      if (state.lens === 'social' && state.socialChannel === 'tiktok') {
         var ttRows = (state.data && state.data.tiktokDaily) || [];
         P.downloadCSV(
           'guidnic-tiktok-' + state.days + 'd.csv',
           ['Date', 'Handle', 'Views', 'Profile Views', 'Likes', 'Comments', 'Shares', 'Saves', 'Followers Total', 'New Follows', 'Avg Watch (s)', 'Full Watch (%)'],
           ttRows.map(function (r) {
             return [r.metric_date, r.account_handle || '@guidnic7', r.views, r.profile_views, r.likes, r.comments, r.shares, r.saves, r.followers_total, r.new_follows, r.avg_watch_seconds, r.full_watch_rate];
+          })
+        );
+        return;
+      }
+      if (state.lens === 'social' && state.socialChannel === 'youtube') {
+        var ytRows = (state.data && state.data.ytDaily) || [];
+        P.downloadCSV(
+          'guidnic-youtube-' + state.days + 'd.csv',
+          ['Date', 'Channel', 'Views', 'Shorts Views', 'Watch Minutes', 'Avg View (s)', 'Likes', 'Comments', 'Shares', 'Subscribers Total', 'Subs Gained', 'Subs Lost'],
+          ytRows.map(function (r) {
+            return [r.metric_date, r.channel_title || 'Guidnic', r.views, r.shorts_views, r.watch_minutes, r.avg_view_seconds, r.likes, r.comments, r.shares, r.subscribers_total, r.subscribers_gained, r.subscribers_lost];
           })
         );
         return;

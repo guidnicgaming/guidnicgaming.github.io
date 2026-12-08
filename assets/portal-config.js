@@ -190,6 +190,18 @@ window.GUIDNIC_PORTAL_CONFIG = {
       url: "https://www.tiktok.com/@guidnic7",
       studioUrl: "https://www.tiktok.com/tiktokstudio/analytics",
       status: "Live"
+    },
+    {
+      slug: "youtube-guidnic",
+      name: "YouTube (Guidnic)",
+      shortTag: "YouTube",
+      category: "Social",
+      platform: "YouTube Channel & Shorts",
+      handle: "@Guidnic",
+      icon: "/assets/logo.svg",
+      url: "https://www.youtube.com/@Guidnic",
+      studioUrl: "https://studio.youtube.com",
+      status: "Live"
     }
   ]
 };
