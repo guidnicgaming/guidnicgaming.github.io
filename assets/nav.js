@@ -175,9 +175,53 @@
     });
   }
 
+  function resolveAttributionSource() {
+    var src = '';
+    try {
+      var params = new URLSearchParams(window.location.search);
+      var qSrc = (params.get('utm_source') || '').toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 24);
+      if (qSrc) {
+        sessionStorage.setItem('guidnic_utm_source', qSrc);
+        return qSrc;
+      }
+      src = sessionStorage.getItem('guidnic_utm_source') || '';
+      if (!src && document.referrer) {
+        var host = (new URL(document.referrer).hostname || '').toLowerCase();
+        if (host.indexOf('tiktok.') !== -1) src = 'tiktok';
+        else if (host.indexOf('facebook.') !== -1 || host.indexOf('fb.com') !== -1 || host.indexOf('fb.me') !== -1) src = 'facebook';
+        else if (host.indexOf('instagram.') !== -1) src = 'instagram';
+        else if (host.indexOf('youtube.') !== -1 || host.indexOf('youtu.be') !== -1) src = 'youtube';
+        else if (host.indexOf('reddit.') !== -1) src = 'reddit';
+        else if (host.indexOf('discord.') !== -1) src = 'discord';
+        if (src) sessionStorage.setItem('guidnic_utm_source', src);
+      }
+    } catch (e) {}
+    return src || 'site';
+  }
+
+  function decorateAppStoreLinks(config) {
+    var pt = (config && config.APPLE_PROVIDER_TOKEN) || '129916758';
+    if (!pt) return;
+    var src = resolveAttributionSource();
+    var ct = ('guidnic_' + src).slice(0, 40);
+    var links = document.querySelectorAll('a[href*="apps.apple.com"]');
+    for (var i = 0; i < links.length; i++) {
+      try {
+        var u = new URL(links[i].getAttribute('href'), window.location.origin);
+        if (u.hostname.indexOf('apps.apple.com') === -1) continue;
+        if (!u.searchParams.get('pt')) u.searchParams.set('pt', pt);
+        if (!u.searchParams.get('ct')) u.searchParams.set('ct', ct);
+        if (!u.searchParams.get('mt')) u.searchParams.set('mt', '8');
+        links[i].setAttribute('href', u.toString());
+      } catch (e) {}
+    }
+  }
+
   function initPortalIntegration() {
     var portal = window.GuidnicPortal;
     if (!portal) return;
+
+    decorateAppStoreLinks(portal.config || {});
 
     var slug = detectAppSlug(portal.config || {});
     portal.logSiteEvent('pageview', slug);

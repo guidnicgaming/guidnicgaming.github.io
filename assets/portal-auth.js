@@ -1581,6 +1581,14 @@
           }
         } catch (e) {}
         var params = new URLSearchParams(window.location.search);
+        var utmSrc = params.get("utm_source");
+        var utmCamp = params.get("utm_campaign");
+        try {
+          if (utmSrc) sessionStorage.setItem("guidnic_utm_source", utmSrc.toLowerCase().replace(/[^a-z0-9_-]/g, "").slice(0, 32));
+          else utmSrc = sessionStorage.getItem("guidnic_utm_source") || null;
+          if (utmCamp) sessionStorage.setItem("guidnic_utm_campaign", utmCamp.toLowerCase().replace(/[^a-z0-9_-]/g, "").slice(0, 40));
+          else utmCamp = sessionStorage.getItem("guidnic_utm_campaign") || null;
+        } catch (e) {}
         var ua = navigator.userAgent || "";
         var deviceType = /iPad|Tablet/i.test(ua) ? "iPad" : /iPhone|Mobile|Android/i.test(ua) ? "iPhone" : "Desktop";
         var payload = {
@@ -1589,8 +1597,8 @@
           p_path: window.location.pathname || "/",
           p_app_slug: appSlug || null,
           p_referrer_host: refHost || null,
-          p_utm_source: params.get("utm_source") || null,
-          p_utm_campaign: params.get("utm_campaign") || null,
+          p_utm_source: utmSrc || null,
+          p_utm_campaign: utmCamp || null,
           p_device_type: deviceType
         };
 

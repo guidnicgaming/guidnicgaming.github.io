@@ -10,6 +10,7 @@ window.GUIDNIC_PORTAL_CONFIG = {
   SUPABASE_URL: "https://arwdpdhpfwivsfqbgfib.supabase.co",
   SUPABASE_ANON_KEY: "sb_publishable_oxt-ni09Zrntky503aojkA_WawbPJMu",
   APPLE_COMMISSION_RATE: 0.15, // Apple Small Business Program (15%)
+  APPLE_PROVIDER_TOKEN: "129916758", // Apple App Store Connect Campaign Provider Token (pt=)
 
   ROLES: {
     ceo: { label: "CEO", badge: "CEO · Admin", isExec: true, isAdmin: true, color: "#f2a51f" },
