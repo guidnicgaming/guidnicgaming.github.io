@@ -37,6 +37,9 @@
     if (slug.indexOf("facebook") === 0) return "facebook";
     if (slug.indexOf("tiktok") === 0) return "tiktok";
     if (slug.indexOf("youtube") === 0) return "youtube";
+    if (slug === "x" || slug.indexOf("x-") === 0) return "x";
+    if (slug.indexOf("instagram") === 0) return "instagram";
+    if (slug.indexOf("reddit") === 0) return "reddit";
     return "";
   }
 

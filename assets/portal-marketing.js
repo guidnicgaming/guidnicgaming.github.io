@@ -1,6 +1,6 @@
 (function () {
   var rawHash = (window.location.hash || "").replace("#", "").toLowerCase();
-  var hashTarget = { facebook: "facebook", "facebook-guidnic": "facebook", tiktok: "tiktok", "tiktok-guidnic": "tiktok", youtube: "youtube", "youtube-guidnic": "youtube" }[rawHash];
+  var hashTarget = { facebook: "facebook", "facebook-guidnic": "facebook", tiktok: "tiktok", "tiktok-guidnic": "tiktok", youtube: "youtube", "youtube-guidnic": "youtube", x: "x", "x-guidnic": "x", instagram: "instagram", "instagram-guidnic": "instagram", reddit: "reddit", "reddit-guidnic": "reddit" }[rawHash];
   if (hashTarget) {
     window.location.replace("/portal/social.html" + window.GuidnicPortalUI.safeSearch() + "#" + hashTarget);
     return;

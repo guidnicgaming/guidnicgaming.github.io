@@ -2,7 +2,10 @@
   var METRICS = {
     facebook: { daily: "fbDaily", posts: "fbPosts", followers: "followers_total", views: "views", access: "canAccessFacebook", followerLabel: "Followers" },
     tiktok: { daily: "tiktokDaily", posts: "tiktokVideos", followers: "followers_total", views: "views", access: "canAccessTikTok", followerLabel: "Followers" },
-    youtube: { daily: "ytDaily", posts: "ytVideos", followers: "subscribers_total", views: "views", access: "canAccessYouTube", followerLabel: "Subscribers" }
+    youtube: { daily: "ytDaily", posts: "ytVideos", followers: "subscribers_total", views: "views", access: "canAccessYouTube", followerLabel: "Subscribers" },
+    x: { daily: "xDaily", followers: "followers", views: "views", postsField: "posts", engagement: "engagement", followerLabel: "Followers" },
+    instagram: { daily: "instagramDaily", followers: "followers", views: "views", postsField: "posts", engagement: "engagement", followerLabel: "Followers" },
+    reddit: { daily: "redditDaily", followers: "followers", views: "views", postsField: "posts", engagement: "engagement", followerLabel: "Followers" }
   };
 
   function httpUrl(value) {
@@ -26,7 +29,7 @@
         missingProfile: !handle && !url
       };
     }).filter(function (account) {
-      if (!account.metrics) return true;
+      if (!account.metrics || !account.metrics.access) return true;
       return ctx.P[account.metrics.access](ctx.user);
     });
   }
@@ -53,10 +56,11 @@
 
   function channelTab() {
     var hash = (window.location.hash || "").replace("#", "").toLowerCase();
-    if (hash === "facebook" || hash === "facebook-guidnic") return "facebook";
-    if (hash === "tiktok" || hash === "tiktok-guidnic") return "tiktok";
-    if (hash === "youtube" || hash === "youtube-guidnic") return "youtube";
-    return "overview";
+    var list = (window.GUIDNIC_PORTAL_CONFIG && window.GUIDNIC_PORTAL_CONFIG.SOCIAL_ACCOUNTS) || [];
+    var found = list.filter(function (item) {
+      return item.metrics && (item.id === hash || item.slug === hash);
+    })[0];
+    return found ? found.id : "overview";
   }
 
   function tabBar(ctx, tab) {
@@ -76,30 +80,32 @@
 
   function paintColumns(ctx) {
     var cards = accounts(ctx).map(function (account) {
-      if (!account.metrics) {
-        var profile = account.url
-          ? '<a class="p-btn p-btn-ghost p-btn-sm" href="' + ctx.esc(account.url) + '" target="_blank" rel="noopener">Open profile</a>'
-          : "";
+      var spec = account.metrics;
+      var daily = spec ? (ctx.data[spec.daily] || []) : [];
+      var posts = spec && spec.posts ? (ctx.data[spec.posts] || []) : [];
+      var connected = daily.length > 0 || posts.length > 0;
+      var profile = account.url
+        ? '<a class="p-btn p-btn-ghost p-btn-sm" href="' + ctx.esc(account.url) + '" target="_blank" rel="noopener">Open profile</a>'
+        : "";
+      if (!spec || !connected) {
         return '<article class="p-card social-col static"><h2>' + ctx.esc(account.label) + "</h2>" +
           '<p class="p-card-sub">' + ctx.esc(account.handle || "Handle not listed on guidnic.com yet") + "</p>" +
           profile + '<p class="p-card-sub">Metrics not connected yet</p></article>';
       }
-      var spec = account.metrics;
-      var daily = ctx.data[spec.daily] || [];
-      var posts = ctx.data[spec.posts] || [];
-      var followers = latestNumber(daily, spec.followers);
-      var views = ctx.M.hasSignal(daily, spec.views) ? ctx.M.sum(daily, spec.views) : null;
+      var followers = latestPresent(daily, spec.followers);
+      var views = spec.views && !ctx.M.allEmpty(daily, function (r) { return r[spec.views]; }) ? ctx.M.sum(daily, spec.views) : null;
+      var postCount = spec.postsField ? sumNullable(daily, spec.postsField) : posts.length;
       return '<article class="p-card social-col" data-href="#' + ctx.esc(account.id) + '">' +
         "<h2>" + ctx.esc(account.label) + "</h2>" +
         '<p class="p-card-sub">' + ctx.esc(account.handle || "Handle not listed on guidnic.com yet") + "</p>" +
         (account.url ? '<a class="p-btn p-btn-ghost p-btn-sm" href="' + ctx.esc(account.url) + '" target="_blank" rel="noopener">Open profile</a>' : "") +
         '<p class="channel-stat">' + (followers == null ? "—" : ctx.P.fmtInt(followers)) + " " + ctx.esc(spec.followerLabel.toLowerCase()) + "</p>" +
         '<p class="channel-stat">' + (views == null ? "—" : ctx.P.fmtInt(views)) + " " + ctx.esc(viewsLabel(ctx.filters).toLowerCase()) + "</p>" +
-        '<p class="channel-stat">' + ctx.P.fmtInt(posts.length) + " posts</p>" +
+        '<p class="channel-stat">' + (postCount == null ? "—" : ctx.P.fmtInt(postCount)) + " posts</p>" +
         '<span class="channel-open">Open ' + ctx.esc(account.label) + " ›</span></article>";
     }).join("");
     ctx.root.innerHTML = tabBar(ctx, "overview") +
-      '<p class="p-card-sub">Each account is its own column. X, Instagram, and Reddit have no handle or profile URL in this site, so those cards stay as placeholders until the config or the apps table has one.</p>' +
+      '<p class="p-card-sub">Each account is its own column. X, Instagram, and Reddit stay on “Metrics not connected yet” until their daily tables have rows.</p>' +
       '<div class="social-columns">' + (cards || ctx.empty("No social accounts assigned", "Ask the CEO to assign a channel in Settings.", "/portal/settings.html#team")) + "</div>";
     ctx.root.querySelectorAll(".social-col[data-href]").forEach(function (card) {
       card.addEventListener("click", function (e) {
@@ -117,24 +123,26 @@
       return;
     }
     var daily = ctx.data[spec.daily] || [];
-    var posts = ctx.data[spec.posts] || [];
+    var posts = spec.posts ? (ctx.data[spec.posts] || []) : [];
     var M = ctx.M;
     var dates = (ctx.data.window && ctx.data.window.dates) || [];
-    var followers = latestNumber(daily, spec.followers);
-    var views = M.hasSignal(daily, spec.views) ? M.sum(daily, spec.views) : null;
+    var followers = latestPresent(daily, spec.followers);
+    var views = spec.views && !M.allEmpty(daily, function (r) { return r[spec.views]; }) ? M.sum(daily, spec.views) : null;
     var notes = [];
     if (tab === "youtube" && M.allEmpty(daily, function (r) { return r.watch_minutes; })) notes.push("Watch minutes need a YouTube Analytics sign-in. Views and subscribers still come from the channel sync.");
     if (tab === "youtube" && M.allEmpty(daily, function (r) { return r.subscribers_gained; })) notes.push("Subscribers gained and lost are empty until YouTube Analytics is connected.");
     if (tab === "tiktok" && M.allEmpty(daily, function (r) { return r.full_watch_rate; })) notes.push("Full-watch rate is not in the TikTok daily sync. Views and followers are measured.");
-    var columns = postColumns(tab);
-    var sorted = posts.slice().sort(function (a, b) { return (b.views || 0) - (a.views || 0); });
+    var columns = spec.posts ? postColumns(tab) : dailyColumns();
+    var sorted = spec.posts
+      ? posts.slice().sort(function (a, b) { return (b.views || 0) - (a.views || 0); })
+      : daily.slice().sort(function (a, b) { return String(a.metric_date) < String(b.metric_date) ? 1 : -1; }).slice(0, 30);
     var table = sorted.length
       ? '<div class="table-scroll"><table class="p-table"><thead><tr>' + columns.map(function (c) { return "<th" + (c.num ? ' class="num"' : "") + ">" + c.label + "</th>"; }).join("") + "</tr></thead><tbody>" +
         sorted.map(function (post) {
           return "<tr>" + columns.map(function (c) { return "<td" + (c.num ? ' class="num"' : "") + ">" + ctx.esc(c.get(post)) + "</td>"; }).join("") + "</tr>";
         }).join("") + "</tbody></table></div>"
       : ctx.empty("No posts stored", "Daily totals above still come from the channel sync.", null);
-    var has = (followers != null) || (views != null) || posts.length > 0;
+    var has = daily.length > 0 || posts.length > 0;
     ctx.root.innerHTML = tabBar(ctx, tab) +
       '<div class="app-hero"><div><p class="eyebrow">Social</p><h1>' + ctx.esc(account.label) + "</h1><p>" + ctx.esc(account.handle || "") +
       (account.url ? ' · <a href="' + ctx.esc(account.url) + '" target="_blank" rel="noopener">Open profile</a>' : "") + "</p></div></div>" +
@@ -153,6 +161,39 @@
       { label: "Views", data: M.align(dates, daily, function (day) { return M.hasSignal(day, spec.views) ? M.sum(day, spec.views) : null; }), borderColor: "#14233a", backgroundColor: "rgba(20,35,58,.12)", fill: true },
       { label: spec.followerLabel, data: M.align(dates, daily, function (day) { return latestNumber(day, spec.followers); }), borderColor: "#f2a51f", fill: false }
     ]);
+  }
+
+  function latestPresent(rows, key) {
+    var sorted = (rows || []).slice().sort(function (a, b) { return String(a.metric_date) < String(b.metric_date) ? 1 : -1; });
+    for (var i = 0; i < sorted.length; i++) {
+      var n = window.GuidnicMetrics.num(sorted[i][key]);
+      if (n != null) return n;
+    }
+    return null;
+  }
+
+  function sumNullable(rows, key) {
+    var total = 0;
+    var any = false;
+    (rows || []).forEach(function (row) {
+      var n = window.GuidnicMetrics.num(row[key]);
+      if (n == null) return;
+      any = true;
+      total += n;
+    });
+    return any ? total : null;
+  }
+
+  function dailyColumns() {
+    function text(v) { return v == null || v === "" ? "—" : String(v); }
+    function num(v) { return v == null || v === "" ? "—" : window.GuidnicPortal.fmtInt(v); }
+    return [
+      { label: "Date", get: function (r) { return text(r.metric_date); } },
+      { label: "Followers", num: true, get: function (r) { return num(r.followers); } },
+      { label: "Posts", num: true, get: function (r) { return num(r.posts); } },
+      { label: "Views", num: true, get: function (r) { return num(r.views); } },
+      { label: "Engagement", num: true, get: function (r) { return num(r.engagement); } }
+    ];
   }
 
   function latestNumber(rows, key) {

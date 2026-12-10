@@ -34,7 +34,7 @@ window.GUIDNIC_PORTAL_CONFIG = {
 
   // The app catalog (names, statuses, store ids, filters) is read from the
   // Supabase `apps` table at login. Do not add a second list here.
-  ASSET_VERSION: "20261210e",
+  ASSET_VERSION: "20261210f",
   YOUTUBE_CHANNEL_ID: "UCHgoIXxAlqRX3Q0WJLpw2jw",
   REPORTING_TIME_ZONE: "America/New_York",
 
@@ -44,9 +44,9 @@ window.GUIDNIC_PORTAL_CONFIG = {
     { id: "facebook", slug: "facebook-guidnic", label: "Facebook", handle: "Guidnic", url: "https://www.facebook.com/profile.php?id=61583412989377", metrics: "facebook" },
     { id: "tiktok", slug: "tiktok-guidnic", label: "TikTok", handle: "@guidnic7", url: "https://www.tiktok.com/@guidnic7", metrics: "tiktok" },
     { id: "youtube", slug: "youtube-guidnic", label: "YouTube", handle: "@Guidnic", url: "https://www.youtube.com/@Guidnic", metrics: "youtube" },
-    { id: "x", slug: "x-guidnic", label: "X", handle: "", url: "", metrics: null },
-    { id: "instagram", slug: "instagram-guidnic", label: "Instagram", handle: "", url: "", metrics: null },
-    { id: "reddit", slug: "reddit-guidnic", label: "Reddit", handle: "", url: "", metrics: null },
+    { id: "x", slug: "x-guidnic", label: "X", handle: "@GuidnicGaming", url: "https://x.com/GuidnicGaming", metrics: "x" },
+    { id: "instagram", slug: "instagram-guidnic", label: "Instagram", handle: "@guidnic", url: "https://www.instagram.com/guidnic/", metrics: "instagram" },
+    { id: "reddit", slug: "reddit-guidnic", label: "Reddit", handle: "u/Guidnic", url: "https://www.reddit.com/user/Guidnic", metrics: "reddit" },
     { id: "discord", slug: "discord-guidnic", label: "Discord", handle: "Guidnic community", url: "https://discord.gg/9qEjvQqgEP", metrics: null }
   ],
 
@@ -86,6 +86,39 @@ window.GUIDNIC_PORTAL_CONFIG = {
       icon: "/assets/logo.svg",
       url: "https://www.youtube.com/@Guidnic",
       studioUrl: "https://studio.youtube.com",
+      status: "Live"
+    },
+    {
+      slug: "x-guidnic",
+      name: "X (@GuidnicGaming)",
+      shortTag: "X",
+      category: "Social",
+      platform: "X",
+      handle: "@GuidnicGaming",
+      icon: "/assets/logo.svg",
+      url: "https://x.com/GuidnicGaming",
+      status: "Live"
+    },
+    {
+      slug: "instagram-guidnic",
+      name: "Instagram (@guidnic)",
+      shortTag: "Instagram",
+      category: "Social",
+      platform: "Instagram",
+      handle: "@guidnic",
+      icon: "/assets/logo.svg",
+      url: "https://www.instagram.com/guidnic/",
+      status: "Live"
+    },
+    {
+      slug: "reddit-guidnic",
+      name: "Reddit (u/Guidnic)",
+      shortTag: "Reddit",
+      category: "Social",
+      platform: "Reddit",
+      handle: "u/Guidnic",
+      icon: "/assets/logo.svg",
+      url: "https://www.reddit.com/user/Guidnic",
       status: "Live"
     }
   ]
