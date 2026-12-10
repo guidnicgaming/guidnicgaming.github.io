@@ -1,7 +1,7 @@
 /* Portal shell: header, filters, empty states, charts, tables. */
 (function () {
   var charts = [];
-  var V = (window.GUIDNIC_PORTAL_CONFIG && window.GUIDNIC_PORTAL_CONFIG.ASSET_VERSION) || "20261210e";
+  var V = (window.GUIDNIC_PORTAL_CONFIG && window.GUIDNIC_PORTAL_CONFIG.ASSET_VERSION) || "20261210f";
 
   function esc(s) {
     return String(s == null ? "" : s)
