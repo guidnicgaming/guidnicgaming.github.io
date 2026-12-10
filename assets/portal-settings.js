@@ -40,7 +40,7 @@
       body.innerHTML = ctx.empty("Catalog unavailable", ctx.P.catalogError(), null);
       return;
     }
-    var records = ctx.apps.map(function (a) {
+    var records = (ctx.catalog || ctx.apps).map(function (a) {
       return { cells: [
         "<td>" + ctx.esc(a.name) + "</td>",
         "<td>" + ctx.esc(a.slug) + "</td>",
@@ -111,10 +111,14 @@
     var jobs = (ctx.P.config.JOB_CODES || []).filter(function (j) { return j.code !== "ALL-STAFF" && j.code !== "EXEC-ALL"; }).map(function (j) {
       return '<option value="' + ctx.esc(j.code) + '">' + ctx.esc(j.code + " — " + j.label) + "</option>";
     }).join("");
-    var apps = ctx.apps.map(function (a) {
-      return '<label class="check-chip"><input type="checkbox" name="assignedApps" value="' + ctx.esc(a.slug) + '">' + ctx.esc(a.name) + "</label>";
-    }).join("") + (ctx.P.config.CHANNELS || []).map(function (c) {
-      return '<label class="check-chip"><input type="checkbox" name="assignedApps" value="' + ctx.esc(c.slug) + '">' + ctx.esc(c.name) + "</label>";
+    var catalog = ctx.catalog || ctx.apps;
+    var seen = {};
+    var apps = catalog.map(function (a) {
+      seen[a.slug] = true;
+      var tag = ctx.P.isSocialRow(a) ? " · Social" : "";
+      return '<label class="check-chip"><input type="checkbox" name="assignedApps" value="' + ctx.esc(a.slug) + '">' + ctx.esc(a.name + tag) + "</label>";
+    }).join("") + (ctx.P.config.CHANNELS || []).filter(function (c) { return !seen[c.slug]; }).map(function (c) {
+      return '<label class="check-chip"><input type="checkbox" name="assignedApps" value="' + ctx.esc(c.slug) + '">' + ctx.esc(c.name) + " · Social</label>";
     }).join("");
     return '<div class="modal-backdrop" id="memberModal"><div class="modal-card"><h2 id="memberTitle">Account</h2><form id="memberForm">' +
       '<input type="hidden" id="mId"><div class="form-grid-2"><label>Name<input class="p-input" id="mName" required></label><label>Personal email<input class="p-input" id="mEmail" type="email" required></label></div>' +

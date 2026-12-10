@@ -1,7 +1,7 @@
 /* Portal shell: header, filters, empty states, charts, tables. */
 (function () {
   var charts = [];
-  var V = (window.GUIDNIC_PORTAL_CONFIG && window.GUIDNIC_PORTAL_CONFIG.ASSET_VERSION) || "20261210b";
+  var V = (window.GUIDNIC_PORTAL_CONFIG && window.GUIDNIC_PORTAL_CONFIG.ASSET_VERSION) || "20261210c";
 
   function esc(s) {
     return String(s == null ? "" : s)
@@ -415,6 +415,7 @@
               root: root,
               filters: currentFilters(),
               apps: P.getAuthorizedApps(user),
+              catalog: P.getCatalog ? P.getCatalog(user) : P.getAuthorizedApps(user),
               data: data,
               health: health,
               esc: esc,
@@ -451,7 +452,9 @@
             banner.innerHTML = (P.localFixture ? '<div class="mode-ribbon"><div class="portal-wrap">Local sample data for layout checks. These numbers are not live measurements.</div></div>' : "") + errorBanner(notices) + (health && !health.fixture ? sourceChips(health) : "");
             opts.render({
               user: user, P: P, M: M, root: document.getElementById("pageRoot"),
-              filters: currentFilters(), apps: P.getAuthorizedApps(user), data: null, health: health,
+              filters: currentFilters(), apps: P.getAuthorizedApps(user),
+              catalog: P.getCatalog ? P.getCatalog(user) : P.getAuthorizedApps(user),
+              data: null, health: health,
               esc: esc, empty: empty, awaiting: awaiting, kpi: kpi, card: card, chartBox: chartBox,
               mountChart: mountChart, lineOrBar: lineOrBar, statusPill: statusPill, deltaHtml: deltaHtml,
               spark: spark, fmtWhen: fmtWhen, sortableTable: sortableTable, bindTable: bindTable,

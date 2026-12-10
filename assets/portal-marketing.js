@@ -6,9 +6,9 @@
       var P = ctx.P, M = ctx.M, data = ctx.data, user = ctx.user;
       var site = M.siteTotals(data.siteDaily, ctx.filters.app);
       var html = '<div class="channel-grid">';
-      if (P.canAccessFacebook(user)) html += channelCard(ctx, "Facebook", data.fbDaily, data.fbPosts, "followers_total", "views");
-      if (P.canAccessTikTok(user)) html += channelCard(ctx, "TikTok", data.tiktokDaily, data.tiktokVideos, "followers_total", "views");
-      if (P.canAccessYouTube(user)) html += channelCard(ctx, "YouTube", data.ytDaily, data.ytVideos, "subscribers_total", "views");
+      if (P.canAccessFacebook(user)) html += channelCard(ctx, "Facebook", data.fbDaily, data.fbPosts, "followers_total", "views", "facebook-guidnic");
+      if (P.canAccessTikTok(user)) html += channelCard(ctx, "TikTok", data.tiktokDaily, data.tiktokVideos, "followers_total", "views", "tiktok-guidnic");
+      if (P.canAccessYouTube(user)) html += channelCard(ctx, "YouTube", data.ytDaily, data.ytVideos, "subscribers_total", "views", "youtube-guidnic");
       if (!P.canAccessAnySocial(user)) html += ctx.empty("No social channels assigned", "An executive can assign Facebook, TikTok, or YouTube in Settings.", "/portal/settings.html#team");
       html += "</div>";
 
@@ -48,19 +48,38 @@
     return null;
   }
 
-  function channelCard(ctx, label, daily, posts, followerKey, viewKey) {
+  function channelHasMeasuredData(daily, posts) {
+    if (posts && posts.length) return true;
+    var keys = ["views", "followers_total", "subscribers_total", "reach", "likes", "shorts_views", "engagements"];
+    return (daily || []).some(function (row) {
+      return keys.some(function (key) {
+        var n = window.GuidnicMetrics.num(row[key]);
+        return n != null && n !== 0;
+      });
+    });
+  }
+
+  function channelCard(ctx, label, daily, posts, followerKey, viewKey, slug) {
     var M = ctx.M;
     var followers = latestNumber(daily, followerKey);
     var views = M.hasSignal(daily, viewKey) ? M.sum(daily, viewKey) : null;
     var top = (posts || []).slice().sort(function (a, b) { return (b.views || 0) - (a.views || 0); })[0];
-    if (followers == null && views == null && !top) {
-      return '<section class="p-card">' + ctx.empty(label + " is not connected", "No follower or view rows in this range.", "/portal/settings.html#sync") + "</section>";
+    var focus = new URLSearchParams(window.location.search).get("channel") === slug;
+    if (!channelHasMeasuredData(daily, posts)) {
+      return '<section class="p-card" id="channel-' + ctx.esc(slug) + '">' + ctx.empty(label + " is not connected", "No follower, view, or post rows in this range.", "/portal/settings.html#sync") + "</section>";
     }
-    return '<section class="p-card"><h2>' + ctx.esc(label) + '</h2>' +
-      '<p class="channel-stat">' + (followers == null ? "Followers not measured" : (ctx.P.fmtInt(followers) + " followers")) + "</p>" +
-      '<p class="channel-stat">' + (views == null ? "Views not measured" : (ctx.P.fmtInt(views) + " views")) + "</p>" +
+    var note = "";
+    if (slug === "youtube-guidnic" && (M.allEmpty(daily, function (r) { return r.watch_minutes; }) || M.allEmpty(daily, function (r) { return r.subscribers_gained; }))) {
+      note = '<p class="p-card-sub">Watch minutes and subscribers gained need a YouTube Analytics sign-in. The totals above are from the channel sync.</p>';
+    }
+    if (slug === "tiktok-guidnic" && M.allEmpty(daily, function (r) { return r.full_watch_rate; })) {
+      note = '<p class="p-card-sub">Full-watch rate is not in the daily sync. Views and followers are measured.</p>';
+    }
+    return '<section class="p-card' + (focus ? " channel-focus" : "") + '" id="channel-' + ctx.esc(slug) + '"><h2>' + ctx.esc(label) + '</h2>' +
+      '<p class="channel-stat">' + (followers == null ? "Followers not in this range" : (ctx.P.fmtInt(followers) + (followerKey === "subscribers_total" ? " subscribers" : " followers"))) + "</p>" +
+      '<p class="channel-stat">' + (views == null ? "Views not in this range" : (ctx.P.fmtInt(views) + " views")) + "</p>" +
       (top ? ('<p class="p-card-sub">Top post: ' + ctx.esc(top.title || top.caption || "Untitled") + " · " + ctx.P.fmtInt(top.views || 0) + " views</p>") : "") +
-      "</section>";
+      note + "</section>";
   }
 
   function appFunnel(ctx, data) {
