@@ -39,6 +39,10 @@
       render: function (ctx) {
         var slug = ctx.filters.app;
         var app = ctx.P.appBySlug(slug);
+        if (app && ctx.P.isSocialRow(app)) {
+          renderSocialChannel(ctx, app);
+          return;
+        }
         if (!app || !ctx.P.canAccessApp(ctx.user, slug)) {
           ctx.root.innerHTML = ctx.empty("This app is not in your catalog", "It is missing from the apps table, or it is not assigned to this account.", "/portal/apps.html");
           return;
@@ -68,6 +72,74 @@
         if (tab === "summary" || tab === "revenue" || tab === "ads") paint(ctx, tab, rows, t);
       }
     });
+  }
+
+  var SOCIAL = {
+    "facebook-guidnic": { daily: "fbDaily", posts: "fbPosts", followers: "followers_total", views: "views", access: "canAccessFacebook" },
+    "tiktok-guidnic": { daily: "tiktokDaily", posts: "tiktokVideos", followers: "followers_total", views: "views", access: "canAccessTikTok" },
+    "youtube-guidnic": { daily: "ytDaily", posts: "ytVideos", followers: "subscribers_total", views: "views", access: "canAccessYouTube" }
+  };
+
+  function latestValue(rows, key) {
+    var sorted = (rows || []).slice().sort(function (a, b) { return String(a.metric_date) < String(b.metric_date) ? 1 : -1; });
+    for (var i = 0; i < sorted.length; i++) {
+      var n = window.GuidnicMetrics.num(sorted[i][key]);
+      if (n != null && n !== 0) return n;
+    }
+    return null;
+  }
+
+  function renderSocialChannel(ctx, app) {
+    var spec = SOCIAL[app.slug] || { daily: "", posts: "", followers: "followers_total", views: "views", access: "" };
+    if (spec.access && !ctx.P[spec.access](ctx.user)) {
+      ctx.root.innerHTML = ctx.empty("This channel is not assigned", "Ask the CEO to assign " + app.name + " in Settings.", "/portal/settings.html#team");
+      return;
+    }
+    var daily = (ctx.data && ctx.data[spec.daily]) || [];
+    var posts = (ctx.data && ctx.data[spec.posts]) || [];
+    var M = ctx.M;
+    var dates = (ctx.data.window && ctx.data.window.dates) || [];
+    var followers = latestValue(daily, spec.followers);
+    var views = M.hasSignal(daily, spec.views) ? M.sum(daily, spec.views) : null;
+    var hasChannel = followers != null || views != null || posts.length > 0 || (daily && daily.length && !M.allEmpty(daily, function (r) { return r[spec.views]; }));
+    var notes = [];
+    if (app.slug === "youtube-guidnic" && M.allEmpty(daily, function (r) { return r.watch_minutes; })) {
+      notes.push("Watch minutes need a YouTube Analytics sign-in. Views and subscribers still come from the channel sync.");
+    }
+    if (app.slug === "youtube-guidnic" && M.allEmpty(daily, function (r) { return r.subscribers_gained; })) {
+      notes.push("Subscribers gained and lost are empty until YouTube Analytics is connected.");
+    }
+    if (app.slug === "tiktok-guidnic" && M.allEmpty(daily, function (r) { return r.full_watch_rate; })) {
+      notes.push("Full-watch rate is not in the TikTok daily sync. Views and followers above are measured.");
+    }
+    var postRows = posts.slice().sort(function (a, b) { return (b.views || 0) - (a.views || 0); }).slice(0, 12).map(function (v) {
+      var title = v.title || v.caption || "Post";
+      return "<tr><td>" + ctx.esc(title) + "</td><td class=\"num\">" + ctx.P.fmtInt(v.views || 0) + "</td><td>" + ctx.esc(String(v.published_at || "").slice(0, 10)) + "</td></tr>";
+    }).join("");
+    ctx.root.innerHTML =
+      '<div class="app-hero"><img src="' + ctx.esc(app.icon) + '" alt="" onerror="this.src=\'/assets/logo.svg\'"><div><p class="eyebrow">Channel</p><h1>' + ctx.esc(app.name) + '</h1><p><span class="pill pill-review">Social</span></p></div>' +
+      '<a class="p-btn p-btn-ghost p-btn-sm" href="/portal/marketing.html?channel=' + encodeURIComponent(app.slug) + '">All channels</a></div>' +
+      (hasChannel
+        ? '<div class="kpi-grid">' +
+            ctx.kpi({ label: spec.followers === "subscribers_total" ? "Subscribers" : "Followers", value: followers == null ? "—" : ctx.P.fmtInt(followers), sub: "Latest stored total" }) +
+            ctx.kpi({ label: "Views", value: views == null ? "—" : ctx.P.fmtInt(views), sub: "Sum of daily views in this range" }) +
+          "</div>" +
+          ctx.card("Daily views", "Studio-wide channel series. Days with no synced row are gaps.", ctx.chartBox("chChannel")) +
+          ctx.card("Posts and videos", "Stored posts for this channel, highest views first.",
+            postRows ? '<div class="table-scroll"><table class="p-table"><thead><tr><th>Title</th><th class="num">Views</th><th>Published</th></tr></thead><tbody>' + postRows + "</tbody></table></div>" : ctx.empty("No posts stored", "The daily totals above are still from the channel sync.", null)) +
+          (notes.length ? '<p class="p-card-sub">' + notes.map(ctx.esc).join(" ") + "</p>" : "")
+        : ctx.empty("Not connected", "No daily rows or posts are stored for this channel yet.", "/portal/settings.html#sync"));
+    if (!hasChannel || !document.getElementById("chChannel")) return;
+    var series = M.align(dates, daily, function (day) {
+      return M.hasSignal(day, spec.views) ? M.sum(day, spec.views) : null;
+    });
+    ctx.lineOrBar("chChannel", dates.map(function (d) { return d.slice(5); }), [{
+      label: "Views",
+      data: series,
+      borderColor: "#14233a",
+      backgroundColor: "rgba(20,35,58,.12)",
+      fill: true
+    }]);
   }
 
   function renderTab(ctx, tab, app, rows, prev, t, group) {

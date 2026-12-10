@@ -141,8 +141,24 @@
     return catalog;
   }
 
+  function isSocialRow(app) {
+    return String(app && app.category || "").toLowerCase() === "social";
+  }
+
+  function productApps(list) {
+    return (list || []).filter(function (a) { return !isSocialRow(a); });
+  }
+
   function allAssignableSlugs() {
-    return currentApps().map(function (a) { return a.slug; }).concat((CFG.CHANNELS || []).map(function (c) { return c.slug; }));
+    var seen = {};
+    var out = [];
+    currentApps().concat(CFG.CHANNELS || []).forEach(function (item) {
+      var slug = item && item.slug;
+      if (!slug || seen[slug]) return;
+      seen[slug] = true;
+      out.push(slug);
+    });
+    return out;
   }
 
   function resolveSlugFromPath(path) {
@@ -291,7 +307,7 @@
         return;
       }
       var s = document.createElement("script");
-      s.src = "/assets/vendor/supabase.min.js?v=" + (CFG.ASSET_VERSION || "20261210b");
+      s.src = "/assets/vendor/supabase.min.js?v=" + (CFG.ASSET_VERSION || "20261210c");
       s.async = true;
       s.onload = initClient;
       s.onerror = function () {
@@ -349,11 +365,15 @@
     return Boolean(user && (user.role === "ceo" || user.can_manage_accounts === true));
   }
 
-  function getAuthorizedApps(user) {
+  function visibleCatalog(user) {
     if (!user) return [];
     if (isExec(user)) return currentApps().slice();
     var assigned = user.assigned_apps || [];
     return currentApps().filter(function (a) { return assigned.indexOf(a.slug) !== -1; });
+  }
+
+  function getAuthorizedApps(user) {
+    return productApps(visibleCatalog(user));
   }
 
   function canAccessApp(user, slug) {
@@ -415,6 +435,8 @@
     isCEO: isCEO,
     canManageAccounts: canManageAccounts,
     getAuthorizedApps: getAuthorizedApps,
+    getCatalog: visibleCatalog,
+    isSocialRow: isSocialRow,
     getAuthorizedChannels: getAuthorizedChannels,
     canAccessApp: canAccessApp,
     canAccessChannel: canAccessChannel,

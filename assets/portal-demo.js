@@ -136,6 +136,30 @@
       reviews: 0,
       crashFree: null,
       skus: ["Weekend Camp Pass ($3.99)", "All-Season Pro ($9.99)"]
+    },
+    {
+      slug: "facebook-guidnic",
+      name: "Facebook (Guidnic)",
+      category: "Social",
+      icon: "/assets/logo.svg",
+      url: "https://www.facebook.com/profile.php?id=61583412989377",
+      status: "Live"
+    },
+    {
+      slug: "tiktok-guidnic",
+      name: "TikTok (@guidnic7)",
+      category: "Social",
+      icon: "/assets/logo.svg",
+      url: "https://www.tiktok.com/@guidnic7",
+      status: "Live"
+    },
+    {
+      slug: "youtube-guidnic",
+      name: "YouTube (Guidnic)",
+      category: "Social",
+      icon: "/assets/logo.svg",
+      url: "https://www.youtube.com/@Guidnic",
+      status: "Live"
     }
   ];
   }
@@ -398,6 +422,8 @@
     var fbFollowers = 420;
     var ttFollowers = 680;
     var ttLikesTotal = 4200;
+    var ytSubs = 1180;
+    var ytDaily = [];
 
     for (var day = 89; day >= 0; day--) {
       var date = isoDaysAgo(day);
@@ -411,6 +437,7 @@
       var pageBreakdown = {};
 
       CFG.APPS.forEach(function (app) {
+        if (String(app.category || "").toLowerCase() === "social") return;
         var p = profiles[app.slug] || { dl: 15, dau: 90, adPerDau: 1.5, ecpm: 13.0, iapRate: 0.025, avgIap: 4.99, ret: [40, 18, 8], spend: 0, revShare: 0.12 };
         var noise = 0.84 + rand() * 0.34;
         var downloads = Math.max(1, Math.round(p.dl * growth * weekendBoost * noise));
@@ -615,9 +642,28 @@
         video_count: 17,
         new_follows: ttNewFollows,
         avg_watch_seconds: +(10.4 + rand() * 5.2).toFixed(1),
-        full_watch_rate: +(24.0 + rand() * 14.0).toFixed(1),
+        full_watch_rate: 0,
         traffic_sources: { "For You": 78, "Profile": 11, "Search": 7, "Following": 4 },
         country_breakdown: { US: 61, CA: 10, GB: 9, AU: 6, DE: 5, Other: 9 }
+      });
+
+      var ytViews = Math.round((900 + rand() * 1600) * growth * weekendBoost);
+      var ytGained = 0;
+      ytSubs += ytGained;
+      ytDaily.push({
+        metric_date: date,
+        channel_id: "UCHgoIXxAlqRX3Q0WJLpw2jw",
+        channel_title: "Guidnic",
+        views: ytViews,
+        shorts_views: Math.round(ytViews * 0.72),
+        watch_minutes: 0,
+        avg_view_seconds: 0,
+        likes: Math.round(ytViews * 0.04),
+        comments: Math.round(ytViews * 0.004),
+        shares: Math.round(ytViews * 0.002),
+        subscribers_total: ytSubs,
+        subscribers_gained: 0,
+        subscribers_lost: 0
       });
     }
 
@@ -661,10 +707,16 @@
       }
     } catch (e) {}
 
+    var ytVideos = [
+      { video_id: "demo-yt-1", title: "Gate Slide short", published_at: isoDaysAgo(1) + "T18:00:00Z", views: 4200, likes: 180, comments: 22 },
+      { video_id: "demo-yt-2", title: "Kingsmoor boss", published_at: isoDaysAgo(2) + "T18:00:00Z", views: 3100, likes: 140, comments: 16 }
+    ];
+
     _cachedDemoMetrics = {
       appDaily: appDaily, siteDaily: siteDaily,
       fbDaily: fbDaily, fbPosts: fbPosts,
       tiktokDaily: tiktokDaily, tiktokVideos: tiktokVideos,
+      ytDaily: ytDaily, ytVideos: ytVideos,
       socialInsights: socialInsights
     };
     return _cachedDemoMetrics;

@@ -34,7 +34,7 @@ window.GUIDNIC_PORTAL_CONFIG = {
 
   // The app catalog (names, statuses, store ids, filters) is read from the
   // Supabase `apps` table at login. Do not add a second list here.
-  ASSET_VERSION: "20261210b",
+  ASSET_VERSION: "20261210c",
   YOUTUBE_CHANNEL_ID: "UCHgoIXxAlqRX3Q0WJLpw2jw",
   REPORTING_TIME_ZONE: "America/New_York",
 

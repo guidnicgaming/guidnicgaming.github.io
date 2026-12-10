@@ -224,7 +224,7 @@
     });
   }
 
-  loadCSS('/assets/portal.css?v=20261210b');
+  loadCSS('/assets/portal.css?v=20261210c');
   var boot = window.GuidnicPortal
     ? Promise.resolve()
     : loadScript('/assets/portal-config.js').then(function () {

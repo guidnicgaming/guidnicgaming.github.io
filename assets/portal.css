@@ -601,7 +601,8 @@
 .attention-item strong { color: var(--navy); font-size: 14px; }
 .attention-item span { color: var(--muted); font-size: 13px; }
 .channel-grid, .market-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-bottom: 18px; }
-.channel-stat { margin: 4px 0; font-weight: 750; color: var(--navy); }
+.channel-stat { margin: 4px 0; font-weight: 700; color: var(--navy); }
+.channel-focus { outline: 2px solid var(--amber); }
 .market-mini { background: #f8f4ec; border-radius: 12px; padding: 12px; }
 .market-mini span { display: block; font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; }
 .form-grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
