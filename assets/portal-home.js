@@ -234,7 +234,13 @@
     }
     if (ctx.P.canAccessFacebook(ctx.user)) top(data.fbPosts, "Facebook", "facebook");
     if (ctx.P.canAccessTikTok(ctx.user)) top(data.tiktokVideos, "TikTok", "tiktok");
-    if (ctx.P.canAccessYouTube(ctx.user)) top(data.ytVideos, "YouTube", "youtube");
+    if (ctx.P.canAccessYouTube(ctx.user)) {
+      var thisYear = String(new Date().getFullYear());
+      var ytThisYear = (data.ytVideos || []).filter(function (v) {
+        return String((v && v.published_at) || "").slice(0, 4) === thisYear;
+      });
+      top(ytThisYear, "YouTube (" + thisYear + ")", "youtube");
+    }
     if (!blocks.length) return ctx.card("Latest from Marketing", "Top post per channel", ctx.empty("Not connected", "No posts are stored for the channels you can see.", "/portal/settings.html#sync"));
     return ctx.card("Latest from Marketing", "Highest-view post currently stored for each channel you can open.", '<div class="market-row">' + blocks.join("") + '</div><p class="p-card-sub" style="margin-top:12px"><a href="/portal/marketing.html">Open Marketing</a></p>');
   }

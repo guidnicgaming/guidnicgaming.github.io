@@ -96,6 +96,28 @@
     youtube: { slug: "youtube-guidnic", label: "YouTube", daily: "ytDaily", posts: "ytVideos", followers: "subscribers_total", views: "views", access: "canAccessYouTube", followerLabel: "Subscribers" }
   };
 
+  var YT_DATE_BUCKETS = [
+    { id: "this_year", label: "This year" },
+    { id: "within_year", label: "Within a year" },
+    { id: "two_years", label: "2 years" },
+    { id: "three_plus", label: "3 years +" }
+  ];
+  var ytDateBucket = "this_year";
+
+  function matchesYtBucket(post, bucket) {
+    var raw = String((post && post.published_at) || "");
+    var ts = Date.parse(raw);
+    if (!isFinite(ts)) return false;
+    var now = Date.now();
+    var ageDays = (now - ts) / 86400000;
+    var curYear = String(new Date(now).getFullYear());
+    if (bucket === "this_year") return raw.slice(0, 4) === curYear;
+    if (bucket === "within_year") return ageDays <= 365;
+    if (bucket === "two_years") return ageDays > 365 && ageDays < 1095;
+    if (bucket === "three_plus") return ageDays >= 1095;
+    return true;
+  }
+
   function paintChannel(ctx, tab) {
     var spec = CHANNELS[tab];
     var allowed = spec && ctx.P[spec.access](ctx.user);
@@ -114,8 +136,23 @@
     if (tab === "youtube" && M.allEmpty(daily, function (r) { return r.subscribers_gained; })) notes.push("Subscribers gained and lost are empty until YouTube Analytics is connected.");
     if (tab === "tiktok" && M.allEmpty(daily, function (r) { return r.full_watch_rate; })) notes.push("Full-watch rate is not in the TikTok daily sync. Views and followers are measured.");
     var columns = postColumns(tab);
-    var sorted = posts.slice().sort(function (a, b) { return (b.views || 0) - (a.views || 0); });
-    var table = sorted.length
+    var ytThisYearCount = tab === "youtube" ? posts.filter(function (p) { return matchesYtBucket(p, "this_year"); }).length : posts.length;
+    var visiblePosts = tab === "youtube"
+      ? posts.filter(function (p) { return matchesYtBucket(p, ytDateBucket); })
+      : posts;
+    var ytBucketBar = tab === "youtube"
+      ? '<div class="seg-control" id="ytMktDateBuckets" role="tablist" aria-label="Filter YouTube videos by date posted" style="margin-bottom:14px;flex-wrap:wrap">' +
+          YT_DATE_BUCKETS.map(function (b) {
+            var count = posts.filter(function (p) { return matchesYtBucket(p, b.id); }).length;
+            return '<button type="button" data-bucket="' + b.id + '" role="tab" class="' + (ytDateBucket === b.id ? "active" : "") + '">' + ctx.esc(b.label) + " (" + count + ")</button>";
+          }).join("") +
+        "</div>"
+      : "";
+    var sorted = visiblePosts.slice().sort(function (a, b) { return (b.views || 0) - (a.views || 0); });
+    var activeBucketLabel = tab === "youtube"
+      ? (YT_DATE_BUCKETS.filter(function (b) { return b.id === ytDateBucket; })[0] || YT_DATE_BUCKETS[0]).label
+      : "";
+    var table = ytBucketBar + (sorted.length
       ? '<div class="table-scroll"><table class="p-table"><thead><tr>' + columns.map(function (c) { return "<th" + (c.num ? ' class="num"' : "") + ">" + ctx.esc(c.label) + "</th>"; }).join("") + "</tr></thead><tbody>" +
         sorted.map(function (post) {
           return "<tr>" + columns.map(function (c) {
@@ -123,7 +160,11 @@
             return "<td" + (c.num ? ' class="num"' : "") + ">" + ctx.esc(raw) + "</td>";
           }).join("") + "</tr>";
         }).join("") + "</tbody></table></div>"
-      : ctx.empty("No posts stored", "Daily totals above still come from the channel sync.", null);
+      : ctx.empty(
+          tab === "youtube" ? "No Shorts or videos in “" + activeBucketLabel + "”" : "No posts stored",
+          tab === "youtube" ? "Switch categories above to view archived uploads from other periods." : "Daily totals above still come from the channel sync.",
+          null
+        ));
     var has = channelHasMeasuredData(daily, posts);
     ctx.root.innerHTML = tabBar(ctx, tab) +
       "<h1 style=\"margin:0 0 12px;color:var(--navy)\">" + ctx.esc(spec.label) + "</h1>" +
@@ -131,12 +172,23 @@
         ? '<div class="kpi-grid">' +
             ctx.kpi({ label: spec.followerLabel, value: followers == null ? "—" : ctx.P.fmtInt(followers), sub: "Latest stored total" }) +
             ctx.kpi({ label: "Views", value: views == null ? "—" : ctx.P.fmtInt(views), sub: "Sum of daily views in this range" }) +
-            ctx.kpi({ label: "Posts", value: ctx.P.fmtInt(posts.length), sub: "Stored in this portal" }) +
+            ctx.kpi({ label: "Posts", value: ctx.P.fmtInt(ytThisYearCount), sub: tab === "youtube" ? ("This year · " + ctx.P.fmtInt(posts.length) + " total stored") : "Stored in this portal" }) +
           "</div>" +
           ctx.card("Daily views and followers", "Views are the daily count. Followers are the running total. Days with no synced row are gaps.", ctx.chartBox("chChannel")) +
-          ctx.card("Posts and videos", "Per-post metrics stored for this channel.", table) +
+          ctx.card("Posts and videos", tab === "youtube" ? "Grouped by date posted so older uploads stay archived without interfering with this year's active tracking." : "Per-post metrics stored for this channel.", table) +
           (notes.length ? '<p class="p-card-sub">' + notes.map(function (n) { return ctx.esc(n); }).join(" ") + "</p>" : "")
         : ctx.empty(spec.label + " is not connected", "No follower, view, or post rows in this range.", "/portal/settings.html#sync"));
+    var mktBucketWrap = document.getElementById("ytMktDateBuckets");
+    if (mktBucketWrap) {
+      mktBucketWrap.addEventListener("click", function (e) {
+        var btn = e.target.closest("button[data-bucket]");
+        if (!btn) return;
+        ytDateBucket = btn.getAttribute("data-bucket") || "this_year";
+        var existing = window.Chart && window.Chart.getChart && window.Chart.getChart(document.getElementById("chChannel"));
+        if (existing) existing.destroy();
+        paintChannel(ctx, tab);
+      });
+    }
     if (!has || !document.getElementById("chChannel")) return;
     ctx.lineOrBar("chChannel", dates.map(function (d) { return d.slice(5); }), [
       { label: "Views", data: M.align(dates, daily, function (day) { return M.hasSignal(day, spec.views) ? M.sum(day, spec.views) : null; }), borderColor: "#14233a", backgroundColor: "rgba(20,35,58,.12)", fill: true },
@@ -167,7 +219,9 @@
         { label: "Saves", num: true, get: function (p) { return num(p.saves); } },
         published];
     }
-    return [title, views,
+    return [title,
+      { label: "Format", get: function (p) { return p.format === "short" ? "Short" : "Video"; } },
+      views,
       { label: "Likes", num: true, get: function (p) { return num(p.likes); } },
       { label: "Comments", num: true, get: function (p) { return num(p.comments); } },
       published];
