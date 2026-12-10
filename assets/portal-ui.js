@@ -1,7 +1,7 @@
 /* Portal shell: header, filters, empty states, charts, tables. */
 (function () {
   var charts = [];
-  var V = (window.GUIDNIC_PORTAL_CONFIG && window.GUIDNIC_PORTAL_CONFIG.ASSET_VERSION) || "20261210c";
+  var V = (window.GUIDNIC_PORTAL_CONFIG && window.GUIDNIC_PORTAL_CONFIG.ASSET_VERSION) || "20261210d";
 
   function esc(s) {
     return String(s == null ? "" : s)
@@ -253,6 +253,28 @@
     { id: "settings", label: "Settings", href: "/portal/settings.html" }
   ];
 
+  function navLinks(user, page) {
+    var P = window.GuidnicPortal;
+    var hash = (window.location.hash || "").replace("#", "").toLowerCase();
+    var channels = [];
+    if (P.canAccessFacebook(user)) channels.push({ id: "facebook", label: "Facebook" });
+    if (P.canAccessTikTok(user)) channels.push({ id: "tiktok", label: "TikTok" });
+    if (P.canAccessYouTube(user)) channels.push({ id: "youtube", label: "YouTube" });
+    var html = "";
+    NAV.forEach(function (item) {
+      var active = page === item.id || (page === "app" && item.id === "apps");
+      if (item.id === "marketing" && (hash === "facebook" || hash === "tiktok" || hash === "youtube")) active = false;
+      html += '<a class="' + (active ? "active" : "") + '" href="' + item.href + '">' + item.label + "</a>";
+      if (item.id === "marketing") {
+        channels.forEach(function (c) {
+          var on = page === "marketing" && (hash === c.id || hash === c.id + "-guidnic");
+          html += '<a class="nav-channel' + (on ? " active" : "") + '" href="/portal/marketing.html#' + c.id + '">' + c.label + "</a>";
+        });
+      }
+    });
+    return html;
+  }
+
   function headerHtml(user, page) {
     var P = window.GuidnicPortal;
     var role = (P.config.ROLES && P.config.ROLES[user.role]) || { label: user.role, color: "#f2a51f" };
@@ -260,10 +282,7 @@
     return '<header class="portal-header"><div class="portal-header-inner">' +
       '<a class="brand" href="/portal/home.html"><img class="brand-logo" src="/assets/logo.svg" alt="" width="30" height="30">Guidnic Portal</a>' +
       '<nav class="portal-nav" aria-label="Portal">' +
-      NAV.map(function (item) {
-        var active = page === item.id || (page === "app" && item.id === "apps");
-        return '<a class="' + (active ? "active" : "") + '" href="' + item.href + '">' + item.label + "</a>";
-      }).join("") +
+      navLinks(user, page) +
       "</nav>" +
       '<div class="portal-header-tools">' +
       '<a class="p-btn p-btn-dark-ghost p-btn-sm" href="/">View site</a>' +

@@ -307,7 +307,7 @@
         return;
       }
       var s = document.createElement("script");
-      s.src = "/assets/vendor/supabase.min.js?v=" + (CFG.ASSET_VERSION || "20261210c");
+      s.src = "/assets/vendor/supabase.min.js?v=" + (CFG.ASSET_VERSION || "20261210d");
       s.async = true;
       s.onload = initClient;
       s.onerror = function () {

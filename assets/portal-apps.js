@@ -14,7 +14,7 @@
           return {
             href: href,
             cells: [
-              '<td data-sort="' + ctx.esc(g.app.name) + '"><a class="app-cell" href="' + href + '"><img src="' + ctx.esc(g.app.icon) + '" alt="" onerror="this.src=\'/assets/logo.svg\'"><span>' + ctx.esc(g.app.name) + "</span></a></td>",
+              '<td data-sort="' + ctx.esc(g.app.name) + '"><a class="app-cell" href="' + href + '"><img src="' + ctx.esc(g.app.icon) + '" alt="" onerror="this.src=\'/assets/logo.svg\'"><span>' + ctx.esc(g.app.name) + '</span><span class="row-go" aria-hidden="true">›</span></a></td>',
               "<td>" + ctx.statusPill(g.app.status) + "</td>",
               '<td class="num" data-sort="' + (g.hasRows ? g.downloads : "") + '">' + (g.hasRows ? ctx.P.fmtInt(g.downloads) : "—") + "</td>",
               '<td class="num" data-sort="' + (g.hasRows ? g.net : "") + '">' + (g.hasRows ? ctx.P.fmtMoney(g.net) : "—") + "</td>",
@@ -32,7 +32,24 @@
     });
   }
 
+  function socialHash(slug) {
+    slug = String(slug || "").toLowerCase();
+    if (slug.indexOf("facebook") === 0) return "facebook";
+    if (slug.indexOf("tiktok") === 0) return "tiktok";
+    if (slug.indexOf("youtube") === 0) return "youtube";
+    return "";
+  }
+
   function bootDetail() {
+    var params = new URLSearchParams(window.location.search);
+    var social = socialHash(params.get("app") || params.get("slug"));
+    if (social) {
+      params.delete("app");
+      params.delete("slug");
+      var qs = params.toString();
+      window.location.replace("/portal/marketing.html" + (qs ? "?" + qs : "") + "#" + social);
+      return;
+    }
     window.GuidnicPortalUI.boot({
       page: "app",
       charts: true,
