@@ -1,7 +1,7 @@
 /* Portal shell: header, filters, empty states, charts, tables. */
 (function () {
   var charts = [];
-  var V = (window.GUIDNIC_PORTAL_CONFIG && window.GUIDNIC_PORTAL_CONFIG.ASSET_VERSION) || "20261210c";
+  var V = (window.GUIDNIC_PORTAL_CONFIG && window.GUIDNIC_PORTAL_CONFIG.ASSET_VERSION) || "20261210f";
 
   function esc(s) {
     return String(s == null ? "" : s)
@@ -145,6 +145,18 @@
     };
   }
 
+  function safeSearch() {
+    var src = new URLSearchParams(window.location.search);
+    var q = new URLSearchParams();
+    ["range", "from", "to", "app", "compare"].forEach(function (key) {
+      var value = src.get(key);
+      if (value == null || value === "") return;
+      q.set(key, String(value).slice(0, 40));
+    });
+    var text = q.toString();
+    return text ? "?" + text : "";
+  }
+
   function writeFilters(f) {
     var q = new URLSearchParams();
     q.set("range", f.range);
@@ -152,7 +164,7 @@
     if (f.range === "custom" && f.to) q.set("to", f.to);
     if (f.app && f.app !== "all") q.set("app", f.app);
     if (f.compare === "off") q.set("compare", "off");
-    var next = window.location.pathname + "?" + q.toString();
+    var next = window.location.pathname + "?" + q.toString() + (window.location.hash || "");
     window.history.replaceState(null, "", next);
   }
 
@@ -248,10 +260,18 @@
     { id: "home", label: "Home", href: "/portal/home.html" },
     { id: "revenue", label: "Revenue", href: "/portal/revenue.html" },
     { id: "apps", label: "Apps", href: "/portal/apps.html" },
+    { id: "social", label: "Social", href: "/portal/social.html" },
     { id: "marketing", label: "Marketing", href: "/portal/marketing.html" },
     { id: "reports", label: "Reports", href: "/portal/reports.html" },
     { id: "settings", label: "Settings", href: "/portal/settings.html" }
   ];
+
+  function navLinks(user, page) {
+    return NAV.map(function (item) {
+      var active = page === item.id || (page === "app" && item.id === "apps");
+      return '<a class="' + (active ? "active" : "") + '" href="' + item.href + '">' + item.label + "</a>";
+    }).join("");
+  }
 
   function headerHtml(user, page) {
     var P = window.GuidnicPortal;
@@ -260,10 +280,7 @@
     return '<header class="portal-header"><div class="portal-header-inner">' +
       '<a class="brand" href="/portal/home.html"><img class="brand-logo" src="/assets/logo.svg" alt="" width="30" height="30">Guidnic Portal</a>' +
       '<nav class="portal-nav" aria-label="Portal">' +
-      NAV.map(function (item) {
-        var active = page === item.id || (page === "app" && item.id === "apps");
-        return '<a class="' + (active ? "active" : "") + '" href="' + item.href + '">' + item.label + "</a>";
-      }).join("") +
+      navLinks(user, page) +
       "</nav>" +
       '<div class="portal-header-tools">' +
       '<a class="p-btn p-btn-dark-ghost p-btn-sm" href="/">View site</a>' +
@@ -272,7 +289,7 @@
       "</div></div></header>";
   }
 
-  function filterBar(filters, apps) {
+  function filterBar(filters, apps, hideApp) {
     var P = window.GuidnicPortal;
     var today = P.todayET ? P.todayET() : "";
     return '<div class="portal-filterbar"><div class="portal-wrap filterbar-inner">' +
@@ -289,12 +306,12 @@
       '<label class="filter-label">Compare <select class="p-select" id="filterCompare">' +
       '<option value="prev"' + (filters.compare !== "off" ? " selected" : "") + ">Previous period</option>" +
       '<option value="off"' + (filters.compare === "off" ? " selected" : "") + ">Off</option></select></label>" +
-      '<label class="filter-label">App <select class="p-select" id="filterApp">' +
+      (hideApp ? "" : ('<label class="filter-label">App <select class="p-select" id="filterApp">' +
       '<option value="all"' + (filters.app === "all" ? " selected" : "") + ">All apps</option>" +
       (apps || []).map(function (a) {
         return '<option value="' + esc(a.slug) + '"' + (filters.app === a.slug ? " selected" : "") + ">" + esc(a.name) + "</option>";
       }).join("") +
-      "</select></label>" +
+      "</select></label>")) +
       "</div></div>";
   }
 
@@ -329,7 +346,7 @@
           filters.app = "all";
         }
         mount.innerHTML = headerHtml(user, opts.page) +
-          (opts.page === "settings" ? "" : filterBar(filters, apps)) +
+          (opts.page === "settings" ? "" : filterBar(filters, apps, opts.page === "social")) +
           '<div class="portal-wrap" id="bannerSlot"></div>' +
           '<main class="portal-main"><div class="portal-wrap" id="pageRoot">Loading…</div></main>' +
           '<footer class="site-footer"><div class="wrap"><span>© ' + new Date().getFullYear() + " Guidnic LLC</span>" +
@@ -472,6 +489,7 @@
 
   window.GuidnicPortalUI = {
     boot: boot,
+    safeSearch: safeSearch,
     esc: esc,
     empty: empty,
     awaiting: awaiting,

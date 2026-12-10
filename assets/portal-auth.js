@@ -125,6 +125,7 @@
       icon: String(firstDefined(row.icon_url, row.icon_path, row.icon) || iconFor(slug)),
       url: String(sitePath || pathFor(slug)),
       status: status,
+      handle: String(firstDefined(row.handle, row.account_handle) || ""),
       ascState: asc,
       releaseCheckedAt: row.release_checked_at || null,
       appStoreId: storeId ? String(storeId) : "",
@@ -307,7 +308,7 @@
         return;
       }
       var s = document.createElement("script");
-      s.src = "/assets/vendor/supabase.min.js?v=" + (CFG.ASSET_VERSION || "20261210c");
+      s.src = "/assets/vendor/supabase.min.js?v=" + (CFG.ASSET_VERSION || "20261210f");
       s.async = true;
       s.onload = initClient;
       s.onerror = function () {
@@ -779,6 +780,9 @@
         var fb = splitExtra(extra.fbDaily);
         var tt = splitExtra(extra.tiktokDaily);
         var yt = splitExtra(extra.ytDaily);
+        var xSplit = splitExtra(extra.xDaily);
+        var igSplit = splitExtra(extra.instagramDaily);
+        var rdSplit = splitExtra(extra.redditDaily);
         return {
           appDaily: appsSplit.current,
           appDailyPrev: appsSplit.previous,
@@ -797,6 +801,12 @@
           ytDailyPrev: yt.previous,
           ytVideos: extra.ytVideos || [],
           ytError: extra.ytError || null,
+          xDaily: xSplit.current,
+          xDailyPrev: xSplit.previous,
+          instagramDaily: igSplit.current,
+          instagramDailyPrev: igSplit.previous,
+          redditDaily: rdSplit.current,
+          redditDailyPrev: rdSplit.previous,
           socialInsights: hideIncompleteInsights(extra.socialInsights),
           window: win,
           errors: errors,
@@ -898,6 +908,20 @@
       var fb = await loadSocial(canAccessFacebook(user), "fb_page_daily_metrics", "metric_date");
       var tt = await loadSocial(canAccessTikTok(user), "tiktok_account_daily_metrics", "metric_date");
       var yt = await loadSocial(canAccessYouTube(user), "yt_channel_daily_metrics", "metric_date");
+      async function loadOptionalDaily(table) {
+        try {
+          var res = await fetchAllRows(function () {
+            return sb.from(table).select("*").gte("metric_date", fetchFrom).order("metric_date", { ascending: true });
+          });
+          if (res.error) return [];
+          return res.data || [];
+        } catch (e) {
+          return [];
+        }
+      }
+      var xDaily = await loadOptionalDaily("x_account_daily_metrics");
+      var instagramDaily = await loadOptionalDaily("instagram_account_daily_metrics");
+      var redditDaily = await loadOptionalDaily("reddit_account_daily_metrics");
       if (fb.error) errors.push({ source: "Meta", message: fb.error });
       if (tt.error) errors.push({ source: "TikTok", message: tt.error });
       if (yt.error) errors.push({ source: "YouTube", message: yt.error });
@@ -946,6 +970,7 @@
         fbDaily: fb.rows, fbPosts: fbPosts, fbError: fb.error,
         tiktokDaily: tt.rows, tiktokVideos: tiktokVideos, tiktokError: tt.error,
         ytDaily: yt.rows, ytVideos: ytVideos, ytError: yt.error,
+        xDaily: xDaily, instagramDaily: instagramDaily, redditDaily: redditDaily,
         socialInsights: socialInsights
       });
     },

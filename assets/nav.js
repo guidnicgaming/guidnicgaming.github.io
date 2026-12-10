@@ -75,10 +75,30 @@
     return aliases[seg] || null;
   }
 
+  function addFooterSocialLinks() {
+    var footer = document.querySelector('.site-footer .wrap');
+    if (!footer || footer.querySelector('.footer-social')) return;
+    var span = document.createElement('span');
+    span.className = 'footer-social';
+    [
+      ['X', 'https://x.com/GuidnicGaming'],
+      ['Instagram', 'https://www.instagram.com/guidnic/'],
+      ['Reddit', 'https://www.reddit.com/user/Guidnic']
+    ].forEach(function (pair) {
+      var a = document.createElement('a');
+      a.href = pair[1];
+      a.target = '_blank';
+      a.rel = 'noopener';
+      a.textContent = pair[0];
+      span.appendChild(a);
+    });
+    footer.appendChild(span);
+  }
+
   function addFooterLoginLink(isLoggedIn) {
     var footer = document.querySelector('.site-footer .wrap');
     if (!footer || footer.querySelector('.footer-login-link')) return;
-    var spans = footer.querySelectorAll('span');
+    var spans = footer.querySelectorAll('span:not(.footer-social)');
     var target = spans.length > 1 ? spans[spans.length - 1] : footer;
     var a = document.createElement('a');
     a.className = 'footer-login-link';
@@ -224,7 +244,8 @@
     });
   }
 
-  loadCSS('/assets/portal.css?v=20261210c');
+  addFooterSocialLinks();
+  loadCSS('/assets/portal.css?v=20261210f');
   var boot = window.GuidnicPortal
     ? Promise.resolve()
     : loadScript('/assets/portal-config.js').then(function () {

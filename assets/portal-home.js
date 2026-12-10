@@ -200,7 +200,7 @@
       return {
         href: href,
         cells: [
-          '<td data-sort="' + ctx.esc(g.app.name) + '"><a class="app-cell" href="' + href + '"><img src="' + ctx.esc(g.app.icon) + '" alt="" onerror="this.src=\'/assets/logo.svg\'"><span>' + ctx.esc(g.app.name) + "</span></a></td>",
+          '<td data-sort="' + ctx.esc(g.app.name) + '"><a class="app-cell" href="' + href + '"><img src="' + ctx.esc(g.app.icon) + '" alt="" onerror="this.src=\'/assets/logo.svg\'"><span>' + ctx.esc(g.app.name) + '</span><span class="row-go" aria-hidden="true">›</span></a></td>',
           "<td>" + ctx.statusPill(g.app.status) + "</td>",
           numCell(g.hasRows ? P.fmtInt(g.downloads) : "—", g.hasRows ? g.downloads : ""),
           numCell(g.hasRows ? P.fmtMoney(g.net) : "—", g.hasRows ? g.net : ""),
@@ -225,15 +225,16 @@
   function marketingStrip(ctx, data) {
     if (!ctx.P.canAccessAnySocial(ctx.user)) return "";
     var blocks = [];
-    function top(videos, label) {
+    function top(videos, label, hash) {
       var list = (videos || []).slice().sort(function (a, b) { return (b.views || 0) - (a.views || 0); });
-      if (!list.length) return;
       var v = list[0];
-      blocks.push('<div class="market-mini"><span>' + ctx.esc(label) + "</span><strong>" + ctx.esc(v.title || v.caption || "Post") + "</strong><em>" + ctx.P.fmtInt(v.views || 0) + " views</em></div>");
+      var title = v ? (v.title || v.caption || "Open channel") : "Open channel";
+      var meta = v ? (ctx.P.fmtInt(v.views || 0) + " views") : "View the channel";
+      blocks.push('<a class="market-mini" href="/portal/social.html' + ctx.esc(window.GuidnicPortalUI.safeSearch()) + '#' + hash + '"><span>' + ctx.esc(label) + "</span><strong>" + ctx.esc(title) + "</strong><em>" + ctx.esc(meta) + " ›</em></a>");
     }
-    if (ctx.P.canAccessFacebook(ctx.user)) top(data.fbPosts, "Facebook");
-    if (ctx.P.canAccessTikTok(ctx.user)) top(data.tiktokVideos, "TikTok");
-    if (ctx.P.canAccessYouTube(ctx.user)) top(data.ytVideos, "YouTube");
+    if (ctx.P.canAccessFacebook(ctx.user)) top(data.fbPosts, "Facebook", "facebook");
+    if (ctx.P.canAccessTikTok(ctx.user)) top(data.tiktokVideos, "TikTok", "tiktok");
+    if (ctx.P.canAccessYouTube(ctx.user)) top(data.ytVideos, "YouTube", "youtube");
     if (!blocks.length) return ctx.card("Latest from Marketing", "Top post per channel", ctx.empty("Not connected", "No posts are stored for the channels you can see.", "/portal/settings.html#sync"));
     return ctx.card("Latest from Marketing", "Highest-view post currently stored for each channel you can open.", '<div class="market-row">' + blocks.join("") + '</div><p class="p-card-sub" style="margin-top:12px"><a href="/portal/marketing.html">Open Marketing</a></p>');
   }

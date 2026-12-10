@@ -1,8 +1,60 @@
 (function () {
+  var rawHash = (window.location.hash || "").replace("#", "").toLowerCase();
+  var hashTarget = { facebook: "facebook", "facebook-guidnic": "facebook", tiktok: "tiktok", "tiktok-guidnic": "tiktok", youtube: "youtube", "youtube-guidnic": "youtube", x: "x", "x-guidnic": "x", instagram: "instagram", "instagram-guidnic": "instagram", reddit: "reddit", "reddit-guidnic": "reddit" }[rawHash];
+  if (hashTarget) {
+    window.location.replace("/portal/social.html" + window.GuidnicPortalUI.safeSearch() + "#" + hashTarget);
+    return;
+  }
   window.GuidnicPortalUI.boot({
     page: "marketing",
     charts: true,
     render: function (ctx) {
+      function paint() {
+        document.querySelectorAll("canvas").forEach(function (canvas) {
+          var existing = window.Chart && window.Chart.getChart && window.Chart.getChart(canvas);
+          if (existing) existing.destroy();
+        });
+        var tab = channelTab();
+        markChannelNav(tab);
+        if (tab === "overview") paintOverview(ctx);
+        else paintChannel(ctx, tab);
+      }
+      paint();
+      if (window.__marketingHash) window.removeEventListener("hashchange", window.__marketingHash);
+      window.__marketingHash = paint;
+      window.addEventListener("hashchange", paint);
+    }
+  });
+
+  function channelTab() {
+    var hash = (window.location.hash || "").replace("#", "").toLowerCase();
+    if (hash === "facebook" || hash === "facebook-guidnic") return "facebook";
+    if (hash === "tiktok" || hash === "tiktok-guidnic") return "tiktok";
+    if (hash === "youtube" || hash === "youtube-guidnic") return "youtube";
+    return "overview";
+  }
+
+  function markChannelNav(tab) {
+    document.querySelectorAll(".portal-nav a.nav-channel").forEach(function (link) {
+      var on = link.getAttribute("href").indexOf("#" + tab) !== -1;
+      link.classList.toggle("active", on);
+    });
+    var marketing = document.querySelector('.portal-nav a[href="/portal/marketing.html"]');
+    if (marketing) marketing.classList.toggle("active", tab === "overview");
+  }
+
+  function tabBar(ctx, tab) {
+    var P = ctx.P;
+    var items = [{ id: "overview", label: "Overview", href: "#overview" }];
+    if (P.canAccessFacebook(ctx.user)) items.push({ id: "facebook", label: "Facebook", href: "#facebook" });
+    if (P.canAccessTikTok(ctx.user)) items.push({ id: "tiktok", label: "TikTok", href: "#tiktok" });
+    if (P.canAccessYouTube(ctx.user)) items.push({ id: "youtube", label: "YouTube", href: "#youtube" });
+    return '<div class="lens-tabs" role="tablist" aria-label="Marketing">' + items.map(function (item) {
+      return '<a class="lens-tab' + (tab === item.id ? " active" : "") + '" role="tab" href="' + item.href + '">' + item.label + "</a>";
+    }).join("") + "</div>";
+  }
+
+  function paintOverview(ctx) {
       var P = ctx.P, M = ctx.M, data = ctx.data, user = ctx.user;
       var site = M.siteTotals(data.siteDaily, ctx.filters.app);
       var html = '<div class="channel-grid">';
@@ -36,8 +88,90 @@
       ctx.root.innerHTML = html;
       paintSite(ctx, data);
       bindForm(ctx);
+  }
+
+  var CHANNELS = {
+    facebook: { slug: "facebook-guidnic", label: "Facebook", daily: "fbDaily", posts: "fbPosts", followers: "followers_total", views: "views", access: "canAccessFacebook", followerLabel: "Followers" },
+    tiktok: { slug: "tiktok-guidnic", label: "TikTok", daily: "tiktokDaily", posts: "tiktokVideos", followers: "followers_total", views: "views", access: "canAccessTikTok", followerLabel: "Followers" },
+    youtube: { slug: "youtube-guidnic", label: "YouTube", daily: "ytDaily", posts: "ytVideos", followers: "subscribers_total", views: "views", access: "canAccessYouTube", followerLabel: "Subscribers" }
+  };
+
+  function paintChannel(ctx, tab) {
+    var spec = CHANNELS[tab];
+    var allowed = spec && ctx.P[spec.access](ctx.user);
+    if (!spec || !allowed) {
+      ctx.root.innerHTML = tabBar(ctx, "overview") + ctx.empty("That channel is not assigned", "Ask the CEO to assign it in Settings.", "/portal/settings.html#team");
+      return;
     }
-  });
+    var daily = ctx.data[spec.daily] || [];
+    var posts = ctx.data[spec.posts] || [];
+    var M = ctx.M;
+    var dates = (ctx.data.window && ctx.data.window.dates) || [];
+    var followers = latestNumber(daily, spec.followers);
+    var views = M.hasSignal(daily, spec.views) ? M.sum(daily, spec.views) : null;
+    var notes = [];
+    if (tab === "youtube" && M.allEmpty(daily, function (r) { return r.watch_minutes; })) notes.push("Watch minutes need a YouTube Analytics sign-in. Views and subscribers still come from the channel sync.");
+    if (tab === "youtube" && M.allEmpty(daily, function (r) { return r.subscribers_gained; })) notes.push("Subscribers gained and lost are empty until YouTube Analytics is connected.");
+    if (tab === "tiktok" && M.allEmpty(daily, function (r) { return r.full_watch_rate; })) notes.push("Full-watch rate is not in the TikTok daily sync. Views and followers are measured.");
+    var columns = postColumns(tab);
+    var sorted = posts.slice().sort(function (a, b) { return (b.views || 0) - (a.views || 0); });
+    var table = sorted.length
+      ? '<div class="table-scroll"><table class="p-table"><thead><tr>' + columns.map(function (c) { return "<th" + (c.num ? ' class="num"' : "") + ">" + ctx.esc(c.label) + "</th>"; }).join("") + "</tr></thead><tbody>" +
+        sorted.map(function (post) {
+          return "<tr>" + columns.map(function (c) {
+            var raw = c.get(post);
+            return "<td" + (c.num ? ' class="num"' : "") + ">" + ctx.esc(raw) + "</td>";
+          }).join("") + "</tr>";
+        }).join("") + "</tbody></table></div>"
+      : ctx.empty("No posts stored", "Daily totals above still come from the channel sync.", null);
+    var has = channelHasMeasuredData(daily, posts);
+    ctx.root.innerHTML = tabBar(ctx, tab) +
+      "<h1 style=\"margin:0 0 12px;color:var(--navy)\">" + ctx.esc(spec.label) + "</h1>" +
+      (has
+        ? '<div class="kpi-grid">' +
+            ctx.kpi({ label: spec.followerLabel, value: followers == null ? "—" : ctx.P.fmtInt(followers), sub: "Latest stored total" }) +
+            ctx.kpi({ label: "Views", value: views == null ? "—" : ctx.P.fmtInt(views), sub: "Sum of daily views in this range" }) +
+            ctx.kpi({ label: "Posts", value: ctx.P.fmtInt(posts.length), sub: "Stored in this portal" }) +
+          "</div>" +
+          ctx.card("Daily views and followers", "Views are the daily count. Followers are the running total. Days with no synced row are gaps.", ctx.chartBox("chChannel")) +
+          ctx.card("Posts and videos", "Per-post metrics stored for this channel.", table) +
+          (notes.length ? '<p class="p-card-sub">' + notes.map(function (n) { return ctx.esc(n); }).join(" ") + "</p>" : "")
+        : ctx.empty(spec.label + " is not connected", "No follower, view, or post rows in this range.", "/portal/settings.html#sync"));
+    if (!has || !document.getElementById("chChannel")) return;
+    ctx.lineOrBar("chChannel", dates.map(function (d) { return d.slice(5); }), [
+      { label: "Views", data: M.align(dates, daily, function (day) { return M.hasSignal(day, spec.views) ? M.sum(day, spec.views) : null; }), borderColor: "#14233a", backgroundColor: "rgba(20,35,58,.12)", fill: true },
+      { label: spec.followerLabel, data: M.align(dates, daily, function (day) { return latestNumber(day, spec.followers); }), borderColor: "#f2a51f", fill: false }
+    ]);
+  }
+
+  function postColumns(tab) {
+    function text(v) { return v == null || v === "" ? "—" : String(v); }
+    function num(v) { return v == null || v === "" ? "—" : window.GuidnicPortal.fmtInt(v); }
+    var title = { label: "Title", get: function (p) { return text(p.title || p.caption || "Post"); } };
+    var published = { label: "Published", get: function (p) { return text(String(p.published_at || "").slice(0, 10)); } };
+    var views = { label: "Views", num: true, get: function (p) { return num(p.views); } };
+    if (tab === "facebook") {
+      return [title, views,
+        { label: "Reach", num: true, get: function (p) { return num(p.reach); } },
+        { label: "Reactions", num: true, get: function (p) { return num(p.reactions); } },
+        { label: "Comments", num: true, get: function (p) { return num(p.comments); } },
+        { label: "Shares", num: true, get: function (p) { return num(p.shares); } },
+        { label: "Clicks", num: true, get: function (p) { return num(p.clicks); } },
+        published];
+    }
+    if (tab === "tiktok") {
+      return [title, views,
+        { label: "Likes", num: true, get: function (p) { return num(p.likes); } },
+        { label: "Comments", num: true, get: function (p) { return num(p.comments); } },
+        { label: "Shares", num: true, get: function (p) { return num(p.shares); } },
+        { label: "Saves", num: true, get: function (p) { return num(p.saves); } },
+        published];
+    }
+    return [title, views,
+      { label: "Likes", num: true, get: function (p) { return num(p.likes); } },
+      { label: "Comments", num: true, get: function (p) { return num(p.comments); } },
+      published];
+  }
 
   function latestNumber(rows, key) {
     var sorted = (rows || []).slice().sort(function (a, b) { return String(a.metric_date) < String(b.metric_date) ? 1 : -1; });
@@ -64,9 +198,9 @@
     var followers = latestNumber(daily, followerKey);
     var views = M.hasSignal(daily, viewKey) ? M.sum(daily, viewKey) : null;
     var top = (posts || []).slice().sort(function (a, b) { return (b.views || 0) - (a.views || 0); })[0];
-    var focus = new URLSearchParams(window.location.search).get("channel") === slug;
+    var href = "/portal/social.html" + ctx.esc(window.GuidnicPortalUI.safeSearch()) + "#" + slug.replace("-guidnic", "");
     if (!channelHasMeasuredData(daily, posts)) {
-      return '<section class="p-card" id="channel-' + ctx.esc(slug) + '">' + ctx.empty(label + " is not connected", "No follower, view, or post rows in this range.", "/portal/settings.html#sync") + "</section>";
+      return '<article class="p-card"><h2>' + ctx.esc(label) + "</h2>" + ctx.empty(label + " is not connected", "No follower, view, or post rows in this range.", "/portal/settings.html#sync") + '<a class="channel-open" href="' + href + '">Open ' + ctx.esc(label) + " ›</a></article>";
     }
     var note = "";
     if (slug === "youtube-guidnic" && (M.allEmpty(daily, function (r) { return r.watch_minutes; }) || M.allEmpty(daily, function (r) { return r.subscribers_gained; }))) {
@@ -75,11 +209,11 @@
     if (slug === "tiktok-guidnic" && M.allEmpty(daily, function (r) { return r.full_watch_rate; })) {
       note = '<p class="p-card-sub">Full-watch rate is not in the daily sync. Views and followers are measured.</p>';
     }
-    return '<section class="p-card' + (focus ? " channel-focus" : "") + '" id="channel-' + ctx.esc(slug) + '"><h2>' + ctx.esc(label) + '</h2>' +
+    return '<a class="p-card channel-link" href="' + href + '" id="channel-' + ctx.esc(slug) + '"><h2>' + ctx.esc(label) + '</h2>' +
       '<p class="channel-stat">' + (followers == null ? "Followers not in this range" : (ctx.P.fmtInt(followers) + (followerKey === "subscribers_total" ? " subscribers" : " followers"))) + "</p>" +
       '<p class="channel-stat">' + (views == null ? "Views not in this range" : (ctx.P.fmtInt(views) + " views")) + "</p>" +
       (top ? ('<p class="p-card-sub">Top post: ' + ctx.esc(top.title || top.caption || "Untitled") + " · " + ctx.P.fmtInt(top.views || 0) + " views</p>") : "") +
-      note + "</section>";
+      note + '<span class="channel-open">Open ' + ctx.esc(label) + " ›</span></a>";
   }
 
   function appFunnel(ctx, data) {
