@@ -1,7 +1,7 @@
 /* Portal shell: header, filters, empty states, charts, tables. */
 (function () {
   var charts = [];
-  var V = (window.GUIDNIC_PORTAL_CONFIG && window.GUIDNIC_PORTAL_CONFIG.ASSET_VERSION) || "20261210d";
+  var V = (window.GUIDNIC_PORTAL_CONFIG && window.GUIDNIC_PORTAL_CONFIG.ASSET_VERSION) || "20261210e";
 
   function esc(s) {
     return String(s == null ? "" : s)
@@ -248,31 +248,17 @@
     { id: "home", label: "Home", href: "/portal/home.html" },
     { id: "revenue", label: "Revenue", href: "/portal/revenue.html" },
     { id: "apps", label: "Apps", href: "/portal/apps.html" },
+    { id: "social", label: "Social", href: "/portal/social.html" },
     { id: "marketing", label: "Marketing", href: "/portal/marketing.html" },
     { id: "reports", label: "Reports", href: "/portal/reports.html" },
     { id: "settings", label: "Settings", href: "/portal/settings.html" }
   ];
 
   function navLinks(user, page) {
-    var P = window.GuidnicPortal;
-    var hash = (window.location.hash || "").replace("#", "").toLowerCase();
-    var channels = [];
-    if (P.canAccessFacebook(user)) channels.push({ id: "facebook", label: "Facebook" });
-    if (P.canAccessTikTok(user)) channels.push({ id: "tiktok", label: "TikTok" });
-    if (P.canAccessYouTube(user)) channels.push({ id: "youtube", label: "YouTube" });
-    var html = "";
-    NAV.forEach(function (item) {
+    return NAV.map(function (item) {
       var active = page === item.id || (page === "app" && item.id === "apps");
-      if (item.id === "marketing" && (hash === "facebook" || hash === "tiktok" || hash === "youtube")) active = false;
-      html += '<a class="' + (active ? "active" : "") + '" href="' + item.href + '">' + item.label + "</a>";
-      if (item.id === "marketing") {
-        channels.forEach(function (c) {
-          var on = page === "marketing" && (hash === c.id || hash === c.id + "-guidnic");
-          html += '<a class="nav-channel' + (on ? " active" : "") + '" href="/portal/marketing.html#' + c.id + '">' + c.label + "</a>";
-        });
-      }
-    });
-    return html;
+      return '<a class="' + (active ? "active" : "") + '" href="' + item.href + '">' + item.label + "</a>";
+    }).join("");
   }
 
   function headerHtml(user, page) {
@@ -291,7 +277,7 @@
       "</div></div></header>";
   }
 
-  function filterBar(filters, apps) {
+  function filterBar(filters, apps, hideApp) {
     var P = window.GuidnicPortal;
     var today = P.todayET ? P.todayET() : "";
     return '<div class="portal-filterbar"><div class="portal-wrap filterbar-inner">' +
@@ -308,12 +294,12 @@
       '<label class="filter-label">Compare <select class="p-select" id="filterCompare">' +
       '<option value="prev"' + (filters.compare !== "off" ? " selected" : "") + ">Previous period</option>" +
       '<option value="off"' + (filters.compare === "off" ? " selected" : "") + ">Off</option></select></label>" +
-      '<label class="filter-label">App <select class="p-select" id="filterApp">' +
+      (hideApp ? "" : ('<label class="filter-label">App <select class="p-select" id="filterApp">' +
       '<option value="all"' + (filters.app === "all" ? " selected" : "") + ">All apps</option>" +
       (apps || []).map(function (a) {
         return '<option value="' + esc(a.slug) + '"' + (filters.app === a.slug ? " selected" : "") + ">" + esc(a.name) + "</option>";
       }).join("") +
-      "</select></label>" +
+      "</select></label>")) +
       "</div></div>";
   }
 
@@ -348,7 +334,7 @@
           filters.app = "all";
         }
         mount.innerHTML = headerHtml(user, opts.page) +
-          (opts.page === "settings" ? "" : filterBar(filters, apps)) +
+          (opts.page === "settings" ? "" : filterBar(filters, apps, opts.page === "social")) +
           '<div class="portal-wrap" id="bannerSlot"></div>' +
           '<main class="portal-main"><div class="portal-wrap" id="pageRoot">Loading…</div></main>' +
           '<footer class="site-footer"><div class="wrap"><span>© ' + new Date().getFullYear() + " Guidnic LLC</span>" +

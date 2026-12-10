@@ -47,7 +47,7 @@
       params.delete("app");
       params.delete("slug");
       var qs = params.toString();
-      window.location.replace("/portal/marketing.html" + (qs ? "?" + qs : "") + "#" + social);
+      window.location.replace("/portal/social.html" + (qs ? "?" + qs : "") + "#" + social);
       return;
     }
     window.GuidnicPortalUI.boot({

@@ -160,7 +160,11 @@
       icon: "/assets/logo.svg",
       url: "https://www.youtube.com/@Guidnic",
       status: "Live"
-    }
+    },
+    { slug: "x-guidnic", name: "X", category: "Social", icon: "/assets/logo.svg", status: "Live" },
+    { slug: "instagram-guidnic", name: "Instagram", category: "Social", icon: "/assets/logo.svg", status: "Live" },
+    { slug: "reddit-guidnic", name: "Reddit", category: "Social", icon: "/assets/logo.svg", status: "Live" },
+    { slug: "discord-guidnic", name: "Discord", category: "Social", icon: "/assets/logo.svg", url: "https://discord.gg/9qEjvQqgEP", status: "Live" }
   ];
   }
   var SESSION_KEY = "guidnic_portal_session_v1";

@@ -1,4 +1,10 @@
 (function () {
+  var rawHash = (window.location.hash || "").replace("#", "").toLowerCase();
+  var hashTarget = { facebook: "facebook", "facebook-guidnic": "facebook", tiktok: "tiktok", "tiktok-guidnic": "tiktok", youtube: "youtube", "youtube-guidnic": "youtube" }[rawHash];
+  if (hashTarget) {
+    window.location.replace("/portal/social.html" + window.location.search + "#" + hashTarget);
+    return;
+  }
   window.GuidnicPortalUI.boot({
     page: "marketing",
     charts: true,
@@ -51,7 +57,7 @@
   function paintOverview(ctx) {
       var P = ctx.P, M = ctx.M, data = ctx.data, user = ctx.user;
       var site = M.siteTotals(data.siteDaily, ctx.filters.app);
-      var html = tabBar(ctx, "overview") + '<div class="channel-grid">';
+      var html = '<div class="channel-grid">';
       if (P.canAccessFacebook(user)) html += channelCard(ctx, "Facebook", data.fbDaily, data.fbPosts, "followers_total", "views", "facebook-guidnic");
       if (P.canAccessTikTok(user)) html += channelCard(ctx, "TikTok", data.tiktokDaily, data.tiktokVideos, "followers_total", "views", "tiktok-guidnic");
       if (P.canAccessYouTube(user)) html += channelCard(ctx, "YouTube", data.ytDaily, data.ytVideos, "subscribers_total", "views", "youtube-guidnic");
@@ -192,7 +198,7 @@
     var followers = latestNumber(daily, followerKey);
     var views = M.hasSignal(daily, viewKey) ? M.sum(daily, viewKey) : null;
     var top = (posts || []).slice().sort(function (a, b) { return (b.views || 0) - (a.views || 0); })[0];
-    var href = "#" + slug.replace("-guidnic", "");
+    var href = "/portal/social.html#" + slug.replace("-guidnic", "");
     if (!channelHasMeasuredData(daily, posts)) {
       return '<a class="p-card channel-link" href="' + href + '"><h2>' + ctx.esc(label) + "</h2>" + ctx.empty(label + " is not connected", "No follower, view, or post rows in this range.", "/portal/settings.html#sync") + '<span class="channel-open">Open ' + ctx.esc(label) + " ›</span></a>";
     }

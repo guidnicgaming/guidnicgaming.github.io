@@ -34,11 +34,23 @@ window.GUIDNIC_PORTAL_CONFIG = {
 
   // The app catalog (names, statuses, store ids, filters) is read from the
   // Supabase `apps` table at login. Do not add a second list here.
-  ASSET_VERSION: "20261210d",
+  ASSET_VERSION: "20261210e",
   YOUTUBE_CHANNEL_ID: "UCHgoIXxAlqRX3Q0WJLpw2jw",
   REPORTING_TIME_ZONE: "America/New_York",
 
-    CHANNELS: [
+  // Order and profile links for the Social tab. Metrics wiring lives in portal-social.js.
+  // A later apps row with the same slug overrides the name and https profile URL.
+  SOCIAL_ACCOUNTS: [
+    { id: "facebook", slug: "facebook-guidnic", label: "Facebook", handle: "Guidnic", url: "https://www.facebook.com/profile.php?id=61583412989377", metrics: "facebook" },
+    { id: "tiktok", slug: "tiktok-guidnic", label: "TikTok", handle: "@guidnic7", url: "https://www.tiktok.com/@guidnic7", metrics: "tiktok" },
+    { id: "youtube", slug: "youtube-guidnic", label: "YouTube", handle: "@Guidnic", url: "https://www.youtube.com/@Guidnic", metrics: "youtube" },
+    { id: "x", slug: "x-guidnic", label: "X", handle: "", url: "", metrics: null },
+    { id: "instagram", slug: "instagram-guidnic", label: "Instagram", handle: "", url: "", metrics: null },
+    { id: "reddit", slug: "reddit-guidnic", label: "Reddit", handle: "", url: "", metrics: null },
+    { id: "discord", slug: "discord-guidnic", label: "Discord", handle: "Guidnic community", url: "https://discord.gg/9qEjvQqgEP", metrics: null }
+  ],
+
+  CHANNELS: [
     {
       slug: "facebook-guidnic",
       name: "Facebook (Guidnic)",
