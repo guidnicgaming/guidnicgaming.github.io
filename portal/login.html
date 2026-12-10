@@ -4,37 +4,30 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>Team Login · Guidnic Gaming</title>
+<title>Team Login · Guidnic Portal</title>
 <link rel="icon" href="/assets/logo.svg" type="image/svg+xml">
-<link rel="icon" href="/assets/favicon.png" type="image/png">
-<link rel="stylesheet" href="/assets/style.css?v=20261206">
-<link rel="stylesheet" href="/assets/portal.css?v=20261206">
+<link rel="stylesheet" href="/assets/style.css?v=20261210b">
+<link rel="stylesheet" href="/assets/portal.css?v=20261210b">
+<script src="/assets/portal-config.js?v=20261210b"></script>
+<script src="/assets/vendor/supabase.min.js?v=20261210b" onerror="window.__supabaseFailed=true"></script>
+<script src="/assets/portal-auth.js?v=20261210b"></script>
 </head>
 <body>
-<header class="site-header">
-  <div class="wrap">
-    <a class="brand" href="/"><img class="brand-logo" src="/assets/logo.svg" alt="" width="30" height="30">Guidnic Gaming</a>
-    <button class="nav-toggle" type="button" aria-label="Toggle navigation" aria-expanded="false"><span></span><span></span><span></span></button>
-    <nav class="nav"><a href="/#games">Games</a><a href="/#apps">Apps</a><a href="/community/">Community</a><a href="/#about">About</a><a href="/#contact">Contact</a></nav>
+<header class="portal-header">
+  <div class="portal-header-inner">
+    <a class="brand" href="/"><img class="brand-logo" src="/assets/logo.svg" alt="" width="30" height="30">Guidnic Portal</a>
+    <div class="portal-header-tools"><a class="p-btn p-btn-dark-ghost p-btn-sm" href="/">View site</a></div>
   </div>
 </header>
-
-<div id="modeRibbon" class="mode-ribbon" style="display:none">
-  <div class="portal-wrap">
-    <span><strong>Preview Mode:</strong> Live Supabase credentials are not configured yet. Sign in with any persona below to test CEO, CFO, CMO, and Manager permissions.</span>
-    <span>Production setup: <code>guidnic-portal-backend/SETUP.md</code></span>
-  </div>
-</div>
-
 <main class="login-shell">
   <div class="login-card">
-    <p class="eyebrow" style="color:var(--coral);margin-bottom:8px">Guidnic LLC · Internal Portal</p>
-    <h1>Executive &amp; Manager Login</h1>
-    <p class="sub">Sign in to access Analytics, Job-Code Reports, and your assigned app dashboards across <strong>guidnic.com</strong>. Accounts are provisioned by the CEO.</p>
-
+    <p class="eyebrow" style="color:var(--coral);margin-bottom:8px">Guidnic LLC · Internal</p>
+    <h1>Team login</h1>
+    <p class="sub">Sign in with your titled @guidnic.com address or the personal email on your account. The CEO provisions accounts.</p>
+    <div id="sdkMsg" class="form-msg err" style="display:none">The database client failed to load. Refresh the page.</div>
     <form id="loginForm" autocomplete="on">
       <div class="form-field">
-        <label for="email">Titled @guidnic.com or Personal Email</label>
+        <label for="email">Titled @guidnic.com or personal email</label>
         <input class="p-input" id="email" name="email" type="email" required placeholder="ceo@guidnic.com or your personal email">
       </div>
       <div class="form-field">
@@ -42,183 +35,107 @@
         <input class="p-input" id="password" name="password" type="password" required placeholder="••••••••••••">
       </div>
       <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:18px">
-        <button class="p-btn p-btn-primary" type="submit" style="flex:1">Sign In</button>
-        <button class="p-btn p-btn-ghost" type="button" id="resetBtn">Reset Password</button>
+        <button class="p-btn p-btn-primary" type="submit" style="flex:1">Sign in</button>
+        <button class="p-btn p-btn-ghost" type="button" id="resetBtn">Reset password</button>
       </div>
       <div id="loginMsg" class="form-msg" role="alert"></div>
     </form>
-
     <form id="resetForm" style="display:none" autocomplete="on">
-      <p style="margin:0 0 6px;font-size:16px;color:var(--navy);font-weight:700">Reset your password</p>
-      <p style="margin:0 0 14px;font-size:14px;color:var(--muted)">Enter your titled @guidnic.com address or the personal email on your account. We'll check it's an active team account, then email a reset link to the personal email on file.</p>
+      <p style="margin:0 0 14px;font-size:14px;color:var(--muted)">Enter your titled @guidnic.com address or the personal email on your account. A reset link goes to the personal email on file.</p>
       <div class="form-field">
-        <label for="resetEmail">Titled @guidnic.com or Personal Email</label>
-        <input class="p-input" id="resetEmail" name="email" type="email" required placeholder="ceo@guidnic.com or your personal email">
+        <label for="resetEmail">Email</label>
+        <input class="p-input" id="resetEmail" name="email" type="email" required>
       </div>
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:18px">
-        <button class="p-btn p-btn-primary" type="submit" id="resetSubmit" style="flex:1">Check Account &amp; Send Link</button>
-        <button class="p-btn p-btn-ghost" type="button" id="resetBack">Back to Sign In</button>
+      <div style="display:flex;gap:12px;margin-top:18px">
+        <button class="p-btn p-btn-primary" type="submit" id="resetSubmit" style="flex:1">Send reset link</button>
+        <button class="p-btn p-btn-ghost" type="button" id="resetBack">Back</button>
       </div>
       <div id="resetMsg" class="form-msg" role="alert"></div>
     </form>
-
     <form id="setPasswordForm" style="display:none">
-      <p style="margin:0 0 14px;font-size:14px;color:var(--navy);font-weight:600">Welcome! Choose a password for your Guidnic Portal account:</p>
+      <p style="margin:0 0 14px;font-size:14px;color:var(--navy);font-weight:600">Choose a password for your portal account.</p>
       <div class="form-field">
-        <label for="newPassword">New Password (8+ characters)</label>
-        <input class="p-input" id="newPassword" type="password" minlength="8" required placeholder="••••••••••••">
+        <label for="newPassword">New password (8+ characters)</label>
+        <input class="p-input" id="newPassword" type="password" minlength="8" required>
       </div>
       <div class="form-field">
-        <label for="confirmPassword">Confirm Password</label>
-        <input class="p-input" id="confirmPassword" type="password" minlength="8" required placeholder="••••••••••••">
+        <label for="confirmPassword">Confirm password</label>
+        <input class="p-input" id="confirmPassword" type="password" minlength="8" required>
       </div>
-      <button class="p-btn p-btn-primary" type="submit" style="width:100%;margin-top:8px">Save Password &amp; Enter Portal</button>
+      <button class="p-btn p-btn-primary" type="submit" style="width:100%;margin-top:8px">Save password and enter</button>
       <div id="setPwMsg" class="form-msg" role="alert"></div>
     </form>
-
-    <div id="demoPersonas" class="persona-box" style="display:none">
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
-        <strong style="font-size:14px;color:var(--navy)">Quick Preview Personas (Test Role Permissions)</strong>
-        <span class="pill pill-review">Demo Data</span>
-      </div>
-      <p style="font-size:13px;color:var(--muted);margin:4px 0 0">Click any account to sign in immediately and compare CEO, CFO, CMO, and Manager access:</p>
-      <div id="personaGrid" class="persona-grid"></div>
-    </div>
   </div>
 </main>
-
-<footer class="site-footer">
-  <div class="wrap">
-    <span>© 2026 Guidnic LLC</span>
-    <span><a href="/">Guidnic Home</a><a href="/cubed-loose-ends/support.html">Support</a><a href="/cubed-loose-ends/privacy.html">Privacy</a></span>
-  </div>
-</footer>
-
-<script src="/assets/portal-config.js?v=11"></script>
-<script src="/assets/portal-auth.js?v=12"></script>
-<script src="/assets/nav.js?v=11"></script>
 <script>
 (function () {
   var P = window.GuidnicPortal;
-  var msg = document.getElementById('loginMsg');
-
+  if (window.__supabaseFailed || !window.supabase) {
+    document.getElementById("sdkMsg").style.display = "block";
+  }
+  function nextUrl() {
+    var next = new URLSearchParams(location.search).get("next") || "";
+    if (next.indexOf("/portal/") === 0 && next.indexOf("//") === -1) return next;
+    return "/portal/home.html";
+  }
   function showMsg(text, isErr) {
+    var msg = document.getElementById("loginMsg");
     msg.textContent = text;
-    msg.className = text ? 'form-msg ' + (isErr ? 'err' : 'ok') : 'form-msg';
+    msg.className = text ? "form-msg " + (isErr ? "err" : "ok") : "form-msg";
   }
-
-  var isInviteOrReset = P.isLive && P.hasAuthRedirectToken && P.hasAuthRedirectToken();
-
+  var invite = P.isLive && P.hasAuthRedirectToken && P.hasAuthRedirectToken();
   P.getCurrentUser().then(function (u) {
-    if (isInviteOrReset) {
-      document.getElementById('loginForm').style.display = 'none';
-      document.getElementById('setPasswordForm').style.display = 'block';
+    if (invite) {
+      document.getElementById("loginForm").style.display = "none";
+      document.getElementById("setPasswordForm").style.display = "block";
       return;
     }
-    if (u) window.location.replace('/portal/analytics.html');
+    if (u) window.location.replace(nextUrl());
+  }).catch(function (err) {
+    showMsg(err.message || "Could not check the current session.", true);
   });
-
-  document.getElementById('setPasswordForm').addEventListener('submit', function (e) {
+  document.getElementById("setPasswordForm").addEventListener("submit", function (e) {
     e.preventDefault();
-    var p1 = document.getElementById('newPassword').value;
-    var p2 = document.getElementById('confirmPassword').value;
-    var sm = document.getElementById('setPwMsg');
-    if (p1 !== p2) {
-      sm.textContent = 'Passwords do not match.';
-      sm.className = 'form-msg err';
-      return;
-    }
-    sm.textContent = 'Saving password…';
-    sm.className = 'form-msg ok';
-    P.updatePassword(p1).then(function () {
-      window.location.replace('/portal/analytics.html');
-    }).catch(function (err) {
-      sm.textContent = err.message || 'Could not update password.';
-      sm.className = 'form-msg err';
+    var p1 = document.getElementById("newPassword").value;
+    var p2 = document.getElementById("confirmPassword").value;
+    var sm = document.getElementById("setPwMsg");
+    if (p1 !== p2) { sm.textContent = "Passwords do not match."; sm.className = "form-msg err"; return; }
+    P.updatePassword(p1).then(function () { window.location.replace(nextUrl()); }).catch(function (err) {
+      sm.textContent = err.message || "Could not update the password.";
+      sm.className = "form-msg err";
     });
   });
-
-  if (!P.isLive) {
-    document.getElementById('modeRibbon').style.display = 'block';
-    document.getElementById('demoPersonas').style.display = 'block';
-    var grid = document.getElementById('personaGrid');
-    var personas = [
-      { email: 'ceo@guidnic.com', name: 'Timothy Bishop-Hall', badge: 'CEO · Admin', color: '#f2a51f', desc: 'All 9 apps · All Reports · Account Creation & Delegation ON' },
-      { email: 'cfo@guidnic.com', name: 'Elena Vance', badge: 'CFO · Exec', color: '#1d9b72', desc: 'All 9 apps · Full Financials & Reports · Account Creation OFF' },
-      { email: 'cmo@guidnic.com', name: 'Maya Lin', badge: 'CMO · Exec', color: '#e35d3f', desc: 'All 9 apps · Full Site Traffic & Reports · Account Creation OFF' },
-      { email: 'games.mgr@guidnic.com', name: 'Marcus Reid', badge: 'Manager · MGR-PROD', color: '#3b82f6', desc: 'Assigned ONLY: Cubed Loose Ends & Pearlwave' },
-      { email: 'apps.mgr@guidnic.com', name: 'Devon Brooks', badge: 'Manager · MGR-ENG', color: '#3b82f6', desc: 'Assigned ONLY: MintScout, FilmDrop & TrailBadge' }
-    ];
-    personas.forEach(function (item) {
-      var b = document.createElement('button');
-      b.type = 'button';
-      b.className = 'persona-btn';
-      b.innerHTML =
-        '<div><strong>' + item.name + ' <span style="font-weight:500;color:var(--muted)">(' + item.email + ')</span></strong>' +
-        '<span>' + item.desc + '</span></div>' +
-        '<span class="pill" style="background:' + item.color + '22;color:var(--navy)">' + item.badge + '</span>';
-      b.addEventListener('click', function () {
-        P.signIn(item.email, 'preview').then(function () {
-          window.location.href = '/portal/analytics.html';
-        }).catch(function (err) {
-          showMsg(err.message || 'Sign-in failed', true);
-        });
-      });
-      grid.appendChild(b);
-    });
-  }
-
-  document.getElementById('loginForm').addEventListener('submit', function (e) {
+  document.getElementById("loginForm").addEventListener("submit", function (e) {
     e.preventDefault();
-    var email = document.getElementById('email').value;
-    var password = document.getElementById('password').value;
-    showMsg('Signing in…', false);
-    P.signIn(email, password).then(function () {
-      window.location.href = '/portal/analytics.html';
+    showMsg("Signing in…", false);
+    P.signIn(document.getElementById("email").value, document.getElementById("password").value).then(function () {
+      window.location.href = nextUrl();
     }).catch(function (err) {
-      showMsg(err.message || 'Invalid credentials.', true);
+      showMsg(err.message || "Invalid credentials.", true);
     });
   });
-
-  var loginForm = document.getElementById('loginForm');
-  var resetForm = document.getElementById('resetForm');
-  var resetMsg = document.getElementById('resetMsg');
-  var resetSubmit = document.getElementById('resetSubmit');
-
-  function showResetMsg(text, isErr) {
-    resetMsg.textContent = text;
-    resetMsg.className = text ? 'form-msg ' + (isErr ? 'err' : 'ok') : 'form-msg';
-  }
-
-  document.getElementById('resetBtn').addEventListener('click', function () {
-    loginForm.style.display = 'none';
-    resetForm.style.display = 'block';
-    showResetMsg('', false);
-    var re = document.getElementById('resetEmail');
-    re.value = document.getElementById('email').value.trim();
-    re.focus();
+  var resetForm = document.getElementById("resetForm");
+  document.getElementById("resetBtn").addEventListener("click", function () {
+    document.getElementById("loginForm").style.display = "none";
+    resetForm.style.display = "block";
+    document.getElementById("resetEmail").value = document.getElementById("email").value.trim();
   });
-
-  document.getElementById('resetBack').addEventListener('click', function () {
-    resetForm.style.display = 'none';
-    loginForm.style.display = 'block';
-    showMsg('', false);
+  document.getElementById("resetBack").addEventListener("click", function () {
+    resetForm.style.display = "none";
+    document.getElementById("loginForm").style.display = "block";
   });
-
-  resetForm.addEventListener('submit', function (e) {
+  resetForm.addEventListener("submit", function (e) {
     e.preventDefault();
-    var email = document.getElementById('resetEmail').value.trim();
-    if (!email) return;
-    resetSubmit.disabled = true;
-    showResetMsg('Checking account…', false);
-    P.resetPassword(email).then(function (r) {
-      if (typeof r === 'string') r = { ok: true, message: r };
-      showResetMsg(r.message, !r.ok);
+    var btn = document.getElementById("resetSubmit");
+    var box = document.getElementById("resetMsg");
+    btn.disabled = true;
+    P.resetPassword(document.getElementById("resetEmail").value.trim()).then(function (r) {
+      box.textContent = r.message;
+      box.className = "form-msg " + (r.ok ? "ok" : "err");
     }).catch(function (err) {
-      showResetMsg(err.message || 'Could not send the reset email. Please try again.', true);
-    }).then(function () {
-      resetSubmit.disabled = false;
-    });
+      box.textContent = err.message || "Could not send the reset email.";
+      box.className = "form-msg err";
+    }).then(function () { btn.disabled = false; });
   });
 })();
 </script>

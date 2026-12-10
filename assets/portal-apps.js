@@ -1,0 +1,172 @@
+(function () {
+  var detail = /\/app\.html$/.test(window.location.pathname);
+  if (detail) bootDetail();
+  else bootList();
+
+  function bootList() {
+    window.GuidnicPortalUI.boot({
+      page: "apps",
+      charts: false,
+      render: function (ctx) {
+        var groups = ctx.M.byApp(ctx.filterRows(ctx.data.appDaily, "all"), ctx.apps);
+        var records = groups.map(function (g) {
+          var href = "/portal/app.html?app=" + encodeURIComponent(g.app.slug) + "&range=" + encodeURIComponent(ctx.filters.range);
+          return {
+            href: href,
+            cells: [
+              '<td data-sort="' + ctx.esc(g.app.name) + '"><a class="app-cell" href="' + href + '"><img src="' + ctx.esc(g.app.icon) + '" alt="" onerror="this.src=\'/assets/logo.svg\'"><span>' + ctx.esc(g.app.name) + "</span></a></td>",
+              "<td>" + ctx.statusPill(g.app.status) + "</td>",
+              '<td class="num" data-sort="' + (g.hasRows ? g.downloads : "") + '">' + (g.hasRows ? ctx.P.fmtInt(g.downloads) : "—") + "</td>",
+              '<td class="num" data-sort="' + (g.hasRows ? g.net : "") + '">' + (g.hasRows ? ctx.P.fmtMoney(g.net) : "—") + "</td>",
+              "<td>" + (g.rating.state === "ok" ? (Number(g.rating.rating).toFixed(1) + " · " + ctx.P.fmtInt(g.rating.reviews || 0) + " reviews") : "Not connected") + "</td>",
+              "<td>" + (g.crash.state === "ok" ? ctx.P.fmtPct(g.crash.value) : "Awaiting data") + "</td>"
+            ]
+          };
+        });
+        ctx.root.innerHTML = ctx.card("App catalog", "Loaded from the apps table at sign-in. Release status is the database value, not a label baked into the page.",
+          records.length ? ctx.sortableTable([
+            { label: "App" }, { label: "Status" }, { label: "Downloads", num: true }, { label: "Net revenue", num: true }, { label: "Rating" }, { label: "Crash-free" }
+          ], records) : ctx.empty("No apps in the catalog", "The apps table did not return any rows you can see.", "/portal/settings.html#catalog"));
+        ctx.bindTable(ctx.root);
+      }
+    });
+  }
+
+  function bootDetail() {
+    window.GuidnicPortalUI.boot({
+      page: "app",
+      charts: true,
+      render: function (ctx) {
+        var slug = ctx.filters.app;
+        var app = ctx.P.appBySlug(slug);
+        if (!app || !ctx.P.canAccessApp(ctx.user, slug)) {
+          ctx.root.innerHTML = ctx.empty("This app is not in your catalog", "It is missing from the apps table, or it is not assigned to this account.", "/portal/apps.html");
+          return;
+        }
+        var rows = (ctx.data.appDaily || []).filter(function (r) { return r.app_slug === slug; });
+        var prev = (ctx.data.appDailyPrev || []).filter(function (r) { return r.app_slug === slug; });
+        var t = ctx.M.totals(rows);
+        var group = ctx.M.byApp(rows, [app])[0];
+        var tab = new URLSearchParams(window.location.search).get("tab") || "summary";
+        var store = app.appStoreUrl ? '<a class="p-btn p-btn-amber p-btn-sm" href="' + ctx.esc(app.appStoreUrl) + '" target="_blank" rel="noopener">Open App Store</a>' : "";
+        var head = '<div class="app-hero"><img src="' + ctx.esc(app.icon) + '" alt="" onerror="this.src=\'/assets/logo.svg\'"><div><p class="eyebrow">Apps · ' + ctx.esc(app.name) + '</p><h1>' + ctx.esc(app.name) + "</h1><p>" +
+          ctx.statusPill(app.status) + " " +
+          (group.rating.state === "ok" ? ("Rating " + Number(group.rating.rating).toFixed(1)) : "Rating not connected") + " · " +
+          (group.crash.state === "ok" ? ("Crash-free " + ctx.P.fmtPct(group.crash.value)) : "Crash-free awaiting data") +
+          (app.releaseCheckedAt ? (" · Status checked " + ctx.fmtWhen(app.releaseCheckedAt)) : "") +
+          (app.ascState && app.ascState !== "REJECTED" ? (" · Apple " + ctx.esc(app.ascState)) : "") +
+          "</p></div>" + store + "</div>";
+        var tabs = ["summary", "revenue", "ads", "retention", "web", "reports"];
+        var labels = { summary: "Summary", revenue: "Revenue", ads: "Ads", retention: "Retention & quality", web: "Web & store", reports: "Reports" };
+        var q = new URLSearchParams(window.location.search);
+        var tabBar = '<div class="lens-tabs" id="appTabs">' + tabs.map(function (id) {
+          q.set("tab", id);
+          return '<a class="lens-tab' + (tab === id ? " active" : "") + '" href="?' + ctx.esc(q.toString()) + '">' + labels[id] + "</a>";
+        }).join("") + "</div>";
+        var body = renderTab(ctx, tab, app, rows, prev, t, group);
+        ctx.root.innerHTML = head + tabBar + body;
+        if (tab === "summary" || tab === "revenue" || tab === "ads") paint(ctx, tab, rows, t);
+      }
+    });
+  }
+
+  function renderTab(ctx, tab, app, rows, prev, t, group) {
+    var P = ctx.P, M = ctx.M;
+    var dates = (ctx.data.window && ctx.data.window.dates) || [];
+    if (tab === "retention") {
+      if (!t.hasRows || t.appleAwaiting) {
+        return ctx.awaiting("apple");
+      }
+      return ctx.card("Retention and ARPDAU", "Averages skip zero rows. A column that is all zeros is treated as not delivered.",
+        '<div class="kpi-grid">' +
+        ctx.kpi({ label: "DAU", value: group.dau == null ? "—" : P.fmtInt(group.dau), sub: "Average of days Apple reported a non-zero DAU" }) +
+        ctx.kpi({ label: "D1 retention", value: group.d1 == null ? "—" : P.fmtPct(group.d1), sub: "Install-day cohort" }) +
+        ctx.kpi({ label: "D7 retention", value: group.d7 == null ? "—" : P.fmtPct(group.d7), sub: "Install-day cohort" }) +
+        ctx.kpi({ label: "ARPDAU", value: group.arpdau == null ? "—" : ("$" + group.arpdau.toFixed(3)), sub: "Net revenue divided by reported DAU" }) +
+        "</div>");
+    }
+    if (tab === "web") {
+      var site = M.siteTotals(ctx.data.siteDaily, app.slug);
+      if (!site.sessions && !site.pageviews) return ctx.empty("No website sessions", "No pageviews for this app in the selected range. Sessions are distinct browser tabs per day, not raw pageviews.", null);
+      return ctx.card("Web funnel", "Sessions are distinct session ids. Click-through uses sessions, not pageviews.",
+        '<div class="kpi-grid">' +
+        ctx.kpi({ label: "Sessions", value: P.fmtInt(site.sessions), sub: P.fmtInt(site.pageviews) + " pageviews" }) +
+        ctx.kpi({ label: "Store clicks", value: P.fmtInt(site.clicks), sub: "apps.apple.com clicks" }) +
+        ctx.kpi({ label: "Session CTR", value: site.ctr == null ? "—" : P.fmtPct(site.ctr), sub: "Clicks divided by sessions" }) +
+        "</div>");
+    }
+    if (tab === "reports") {
+      return '<div id="appReports">' + ctx.empty("Open reports", "Team reports for this app are on the Reports page.", "/portal/reports.html?app=" + encodeURIComponent(app.slug)) + "</div>";
+    }
+    if (tab === "ads") {
+      if (!t.ad.imps && !t.ad.req) return ctx.awaiting("connect");
+      return ctx.card("Ads", "Match and show rate need ad requests. Empty request days stay blank.",
+        '<div class="kpi-grid">' +
+        ctx.kpi({ label: "Earnings", value: P.fmtMoney(t.ad.earn), sub: "AdMob" }) +
+        ctx.kpi({ label: "eCPM", value: t.rates.ecpm == null ? "—" : ("$" + t.rates.ecpm.toFixed(2)), awaiting: t.ad.imps ? null : "Awaiting data", sub: "Per 1,000 impressions" }) +
+        ctx.kpi({ label: "Match rate", value: t.rates.match == null ? "—" : P.fmtPct(t.rates.match), awaiting: t.ad.req ? null : "Awaiting data", sub: t.ad.req ? (P.fmtInt(t.ad.req) + " requests") : "" }) +
+        ctx.kpi({ label: "Show rate", value: t.rates.show == null ? "—" : P.fmtPct(t.rates.show), awaiting: t.ad.matched ? null : "Awaiting data", sub: "Filled ads that were shown" }) +
+        "</div>" + ctx.chartBox("chApp"));
+    }
+    if (!t.hasRows && tab !== "summary") return ctx.awaiting("connect");
+    var revenueMix = t.ad.earn + t.iapNet;
+    var summary = '<div class="kpi-grid">' +
+      ctx.kpi({ label: "Net revenue", value: t.hasRows ? P.fmtMoney(t.net) : "—", awaiting: t.hasRows ? null : "Awaiting data", sub: "IAP + ads", deltaHtml: t.hasRows ? ctx.deltaHtml(M.delta(t.net, ctx.M.totals(prev).net)) : "" }) +
+      ctx.kpi({ label: "Downloads", value: t.hasRows ? P.fmtInt(t.downloads) : "—", awaiting: t.hasRows ? null : "Awaiting data", sub: "App Store sales reports" }) +
+      ctx.kpi({ label: "ARPDAU", awaiting: group.arpdau == null ? "Awaiting Apple data" : null, value: group.arpdau == null ? "" : ("$" + group.arpdau.toFixed(3)), sub: "Needs delivered DAU" }) +
+      ctx.kpi({ label: "D1 retention", awaiting: group.d1 == null ? "Awaiting Apple data" : null, value: group.d1 == null ? "" : P.fmtPct(group.d1), sub: "Zeros are excluded" }) +
+      ctx.kpi({ label: "Rating", awaiting: group.rating.state === "ok" ? null : "Not connected", value: group.rating.state === "ok" ? Number(group.rating.rating).toFixed(1) : "", sub: group.rating.state === "ok" ? (P.fmtInt(group.rating.reviews || 0) + " reviews") : "avg_rating and review_count are empty" }) +
+      "</div>";
+    if (tab === "revenue") {
+      summary += ctx.card("Daily net", "Missing days are gaps.", ctx.chartBox("chApp"));
+      summary += '<div class="panel-grid"><div class="p-card col-6"><div class="p-card-head"><div><h2>Revenue mix</h2></div></div>' +
+        (revenueMix ? ('<p>Ads ' + P.fmtMoney(t.ad.earn) + " · IAP net " + P.fmtMoney(t.iapNet) + "</p>") : ctx.empty("No revenue", "No ad earnings or IAP proceeds in this range.", null)) +
+        "</div><div class=\"p-card col-6\">" + (Object.keys(group.sku).length ? "<h2>IAP units</h2><p>" + Object.keys(group.sku).map(function (k) { return ctx.esc(k) + ": " + P.fmtInt(group.sku[k]); }).join("<br>") + "</p>" : ctx.empty("No SKU units", "No in-app purchases were stored for this app.", null)) + "</div></div>";
+      return summary;
+    }
+    summary += ctx.card("Daily chart", "Pick a measured series. Apple metrics stay off this chart until they are non-zero.", '<div class="seg-control" id="appMetric"><button type="button" data-m="net" class="active">Net revenue</button><button type="button" data-m="dl">Downloads</button><button type="button" data-m="imps">Ad impressions</button></div>' + ctx.chartBox("chApp"));
+    summary += '<div class="panel-grid"><div class="p-card col-6"><div class="p-card-head"><div><h2>Release status</h2><p class="p-card-sub">From the apps table.</p></div></div><p>' + ctx.statusPill(app.status) + (app.appStoreId ? (" · App Store ID " + ctx.esc(app.appStoreId)) : "") + "</p>" +
+      '<p class="p-card-sub">Days in review need a submitted-at column, which this table does not expose to the portal yet.</p></div>' +
+      '<div class="p-card col-6">' + (group.rating.state === "ok" ? "<h2>Reviews</h2><p>Latest stored rating.</p>" : ctx.empty("Reviews are not connected", "No sync writes App Store reviews into avg_rating or review_count yet.", "/portal/settings.html#sync")) + "</div></div>";
+    summary += ctx.card("Launch checklist", "", ctx.empty("Not connected", "A checklist table linked to release status does not exist yet, so this card stays empty instead of inventing tasks.", null));
+    return summary;
+  }
+
+  function paint(ctx, tab, rows, t) {
+    var dates = (ctx.data.window && ctx.data.window.dates) || [];
+    var labels = dates.map(function (d) { return d.slice(5); });
+    var M = ctx.M;
+    if (tab === "ads") {
+      ctx.lineOrBar("chApp", labels, [{
+        label: "eCPM",
+        data: M.align(dates, rows, function (day) {
+          var ad = { req: 0, matched: 0, imps: 0, clicks: 0, earn: 0 };
+          day.forEach(function (r) { M.addAd(ad, M.adFromRow(r)); });
+          return ad.imps ? (ad.earn / ad.imps) * 1000 : null;
+        }),
+        borderColor: "#158f77", fill: false
+      }]);
+      return;
+    }
+    var metric = "net";
+    function draw() {
+      var data = metric === "dl"
+        ? M.align(dates, rows, function (day) { return M.sum(day, "downloads"); })
+        : metric === "imps"
+          ? M.align(dates, rows, function (day) { return M.sum(day, "ad_impressions"); })
+          : M.align(dates, rows, function (day) { return M.sum(day, "iap_net_revenue") + M.sum(day, "ad_revenue"); });
+      ctx.lineOrBar("chApp", labels, [{ label: metric, data: data, borderColor: "#14233a", backgroundColor: "rgba(20,35,58,.12)", fill: true }], {
+        tick: function (v) { return metric === "net" ? "$" + v : v; }
+      });
+    }
+    draw();
+    var box = document.getElementById("appMetric");
+    if (box) box.addEventListener("click", function (e) {
+      var b = e.target.closest("button[data-m]");
+      if (!b) return;
+      metric = b.getAttribute("data-m");
+      box.querySelectorAll("button").forEach(function (x) { x.classList.toggle("active", x === b); });
+      draw();
+    });
+  }
+})();

@@ -67,13 +67,12 @@
     });
   }
 
-  function detectAppSlug(cfg) {
-    var path = (window.location.pathname || '/').replace(/\/+$/, '') + '/';
-    for (var i = 0; i < (cfg.APPS || []).length; i++) {
-      var slug = cfg.APPS[i].slug;
-      if (path.indexOf('/' + slug + '/') === 0) return slug;
-    }
-    return null;
+  function detectAppSlug() {
+    var portal = window.GuidnicPortal;
+    if (portal && portal.resolveSlugFromPath) return portal.resolveSlugFromPath(window.location.pathname);
+    var seg = String(window.location.pathname || '').replace(/^\/+|\/+$/g, '').split('/')[0].toLowerCase();
+    var aliases = { pearlwave: 'block-tide', tiktaktwist: 'tik-tak-twist', saltwick: 'sortside' };
+    return aliases[seg] || null;
   }
 
   function addFooterLoginLink(isLoggedIn) {
@@ -83,7 +82,7 @@
     var target = spans.length > 1 ? spans[spans.length - 1] : footer;
     var a = document.createElement('a');
     a.className = 'footer-login-link';
-    a.href = isLoggedIn ? '/portal/analytics.html' : '/portal/login.html';
+    a.href = isLoggedIn ? '/portal/home.html' : '/portal/login.html';
     a.textContent = isLoggedIn ? 'Exec Portal' : 'Team Login';
     target.appendChild(a);
   }
@@ -98,21 +97,11 @@
     sep.setAttribute('aria-hidden', 'true');
     nav.appendChild(sep);
 
-    var tabs = [
-      { label: 'Analytics', href: '/portal/analytics.html' },
-      { label: 'Reports', href: '/portal/reports.html' }
-    ];
-    if (portal.canManageAccounts(user)) {
-      tabs.push({ label: 'Team', href: '/portal/team.html' });
-    }
-
-    tabs.forEach(function (t) {
-      var a = document.createElement('a');
-      a.className = 'nav-portal' + (path.indexOf(t.href) === 0 ? ' active' : '');
-      a.href = t.href;
-      a.textContent = t.label;
-      nav.appendChild(a);
-    });
+    var portalLink = document.createElement('a');
+    portalLink.className = 'nav-portal' + (path.indexOf('/portal/') === 0 ? ' active' : '');
+    portalLink.href = '/portal/home.html';
+    portalLink.textContent = 'Portal';
+    nav.appendChild(portalLink);
 
     var pill = document.createElement('span');
     pill.className = 'nav-user-pill';
@@ -130,19 +119,6 @@
       });
     });
     nav.appendChild(pill);
-
-    // Archives tab: CEO always; others only if the CEO granted them archive access.
-    if (portal.hasArchiveAccess) {
-      portal.hasArchiveAccess(user).then(function (ok) {
-        if (!ok || nav.querySelector('.nav-portal-archives')) return;
-        var a = document.createElement('a');
-        var href = '/portal/archives.html';
-        a.className = 'nav-portal nav-portal-archives' + (path.indexOf(href) === 0 ? ' active' : '');
-        a.href = href;
-        a.textContent = 'Archives';
-        nav.insertBefore(a, pill);
-      }).catch(function () {});
-    }
   }
 
   function injectAppQuickBar(user, portal, slug) {
@@ -163,11 +139,11 @@
             '<div class="exec-qm"><span>Net Revenue</span><strong>' + portal.fmtMoney(sum.totalNet30d) + '</strong></div>' +
             '<div class="exec-qm"><span>Ad Impressions</span><strong>' + portal.fmtInt(sum.impressions30d) + '</strong></div>' +
             '<div class="exec-qm"><span>Downloads</span><strong>' + portal.fmtInt(sum.downloads30d) + '</strong></div>' +
-            '<div class="exec-qm"><span>Avg DAU</span><strong>' + portal.fmtInt(sum.avgDau) + '</strong></div>' +
-            '<div class="exec-qm"><span>D1 Retention</span><strong>' + portal.fmtPct(sum.avgD1) + '</strong></div>' +
+            '<div class="exec-qm"><span>Avg DAU</span><strong>' + (sum.avgDau == null ? 'Awaiting data' : portal.fmtInt(sum.avgDau)) + '</strong></div>' +
+            '<div class="exec-qm"><span>D1 Retention</span><strong>' + (sum.avgD1 == null ? 'Awaiting data' : portal.fmtPct(sum.avgD1)) + '</strong></div>' +
           '</div>' +
           '<div class="exec-quickbar-actions">' +
-            '<a href="/portal/analytics.html?app=' + encodeURIComponent(slug) + '">Full Analytics</a>' +
+            '<a href="/portal/app.html?app=' + encodeURIComponent(slug) + '">App page</a>' +
             '<a class="secondary" href="/portal/reports.html?app=' + encodeURIComponent(slug) + '">Reports</a>' +
           '</div>' +
         '</div>';
@@ -223,7 +199,7 @@
 
     decorateAppStoreLinks(portal.config || {});
 
-    var slug = detectAppSlug(portal.config || {});
+    var slug = detectAppSlug();
     portal.logSiteEvent('pageview', slug);
 
     // Track outbound App Store clicks for guidnic.com -> App Store conversion funnel
@@ -248,7 +224,7 @@
     });
   }
 
-  loadCSS('/assets/portal.css');
+  loadCSS('/assets/portal.css?v=20261210b');
   var boot = window.GuidnicPortal
     ? Promise.resolve()
     : loadScript('/assets/portal-config.js').then(function () {

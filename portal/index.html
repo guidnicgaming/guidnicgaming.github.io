@@ -6,17 +6,16 @@
 <meta name="robots" content="noindex, nofollow">
 <title>Guidnic Portal</title>
 <link rel="icon" href="/assets/logo.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/assets/style.css?v=20261206">
-</head>
-<body>
-<script src="/assets/portal-config.js?v=14"></script>
-<script src="/assets/portal-auth.js?v=14"></script>
+<script src="/assets/portal-config.js?v=20261210b"></script>
+<script src="/assets/vendor/supabase.min.js?v=20261210b"></script>
+<script src="/assets/portal-auth.js?v=20261210b"></script>
 <script>
   window.GuidnicPortal.getCurrentUser().then(function (u) {
-    window.location.replace(u ? '/portal/analytics.html' : '/portal/login.html');
+    window.location.replace(u ? "/portal/home.html" : "/portal/login.html");
   }).catch(function () {
-    window.location.replace('/portal/login.html');
+    window.location.replace("/portal/login.html");
   });
 </script>
-</body>
+</head>
+<body></body>
 </html>
