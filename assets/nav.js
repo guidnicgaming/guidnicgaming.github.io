@@ -92,19 +92,22 @@
       a.textContent = pair[0];
       span.appendChild(a);
     });
-    footer.appendChild(span);
+    var loginWrap = footer.querySelector('.footer-login');
+    if (loginWrap) footer.insertBefore(span, loginWrap);
+    else footer.appendChild(span);
   }
 
   function addFooterLoginLink(isLoggedIn) {
     var footer = document.querySelector('.site-footer .wrap');
     if (!footer || footer.querySelector('.footer-login-link')) return;
-    var spans = footer.querySelectorAll('span:not(.footer-social)');
-    var target = spans.length > 1 ? spans[spans.length - 1] : footer;
+    var span = document.createElement('span');
+    span.className = 'footer-login';
     var a = document.createElement('a');
     a.className = 'footer-login-link';
     a.href = isLoggedIn ? '/portal/home.html' : '/portal/login.html';
-    a.textContent = isLoggedIn ? 'Exec Portal' : 'Team Login';
-    target.appendChild(a);
+    a.textContent = isLoggedIn ? 'Exec Portal' : 'Exec Login';
+    span.appendChild(a);
+    footer.appendChild(span);
   }
 
   function renderPortalNav(user, portal) {
@@ -120,7 +123,7 @@
     var portalLink = document.createElement('a');
     portalLink.className = 'nav-portal' + (path.indexOf('/portal/') === 0 ? ' active' : '');
     portalLink.href = '/portal/home.html';
-    portalLink.textContent = 'Portal';
+    portalLink.textContent = 'Admin Portal';
     nav.appendChild(portalLink);
 
     var pill = document.createElement('span');
