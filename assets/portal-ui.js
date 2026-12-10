@@ -152,7 +152,7 @@
     if (f.range === "custom" && f.to) q.set("to", f.to);
     if (f.app && f.app !== "all") q.set("app", f.app);
     if (f.compare === "off") q.set("compare", "off");
-    var next = window.location.pathname + "?" + q.toString();
+    var next = window.location.pathname + "?" + q.toString() + (window.location.hash || "");
     window.history.replaceState(null, "", next);
   }
 

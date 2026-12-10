@@ -198,9 +198,9 @@
     var followers = latestNumber(daily, followerKey);
     var views = M.hasSignal(daily, viewKey) ? M.sum(daily, viewKey) : null;
     var top = (posts || []).slice().sort(function (a, b) { return (b.views || 0) - (a.views || 0); })[0];
-    var href = "/portal/social.html#" + slug.replace("-guidnic", "");
+    var href = "/portal/social.html" + (window.location.search || "") + "#" + slug.replace("-guidnic", "");
     if (!channelHasMeasuredData(daily, posts)) {
-      return '<a class="p-card channel-link" href="' + href + '"><h2>' + ctx.esc(label) + "</h2>" + ctx.empty(label + " is not connected", "No follower, view, or post rows in this range.", "/portal/settings.html#sync") + '<span class="channel-open">Open ' + ctx.esc(label) + " ›</span></a>";
+      return '<article class="p-card"><h2>' + ctx.esc(label) + "</h2>" + ctx.empty(label + " is not connected", "No follower, view, or post rows in this range.", "/portal/settings.html#sync") + '<a class="channel-open" href="' + href + '">Open ' + ctx.esc(label) + " ›</a></article>";
     }
     var note = "";
     if (slug === "youtube-guidnic" && (M.allEmpty(daily, function (r) { return r.watch_minutes; }) || M.allEmpty(daily, function (r) { return r.subscribers_gained; }))) {
