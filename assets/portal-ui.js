@@ -145,6 +145,18 @@
     };
   }
 
+  function safeSearch() {
+    var src = new URLSearchParams(window.location.search);
+    var q = new URLSearchParams();
+    ["range", "from", "to", "app", "compare"].forEach(function (key) {
+      var value = src.get(key);
+      if (value == null || value === "") return;
+      q.set(key, String(value).slice(0, 40));
+    });
+    var text = q.toString();
+    return text ? "?" + text : "";
+  }
+
   function writeFilters(f) {
     var q = new URLSearchParams();
     q.set("range", f.range);
@@ -477,6 +489,7 @@
 
   window.GuidnicPortalUI = {
     boot: boot,
+    safeSearch: safeSearch,
     esc: esc,
     empty: empty,
     awaiting: awaiting,

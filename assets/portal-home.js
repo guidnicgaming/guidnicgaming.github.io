@@ -230,7 +230,7 @@
       var v = list[0];
       var title = v ? (v.title || v.caption || "Open channel") : "Open channel";
       var meta = v ? (ctx.P.fmtInt(v.views || 0) + " views") : "View the channel";
-      blocks.push('<a class="market-mini" href="/portal/social.html' + (window.location.search || "") + '#' + hash + '"><span>' + ctx.esc(label) + "</span><strong>" + ctx.esc(title) + "</strong><em>" + ctx.esc(meta) + " ›</em></a>");
+      blocks.push('<a class="market-mini" href="/portal/social.html' + ctx.esc(window.GuidnicPortalUI.safeSearch()) + '#' + hash + '"><span>' + ctx.esc(label) + "</span><strong>" + ctx.esc(title) + "</strong><em>" + ctx.esc(meta) + " ›</em></a>");
     }
     if (ctx.P.canAccessFacebook(ctx.user)) top(data.fbPosts, "Facebook", "facebook");
     if (ctx.P.canAccessTikTok(ctx.user)) top(data.tiktokVideos, "TikTok", "tiktok");

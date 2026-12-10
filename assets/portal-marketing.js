@@ -2,7 +2,7 @@
   var rawHash = (window.location.hash || "").replace("#", "").toLowerCase();
   var hashTarget = { facebook: "facebook", "facebook-guidnic": "facebook", tiktok: "tiktok", "tiktok-guidnic": "tiktok", youtube: "youtube", "youtube-guidnic": "youtube" }[rawHash];
   if (hashTarget) {
-    window.location.replace("/portal/social.html" + window.location.search + "#" + hashTarget);
+    window.location.replace("/portal/social.html" + window.GuidnicPortalUI.safeSearch() + "#" + hashTarget);
     return;
   }
   window.GuidnicPortalUI.boot({
@@ -198,7 +198,7 @@
     var followers = latestNumber(daily, followerKey);
     var views = M.hasSignal(daily, viewKey) ? M.sum(daily, viewKey) : null;
     var top = (posts || []).slice().sort(function (a, b) { return (b.views || 0) - (a.views || 0); })[0];
-    var href = "/portal/social.html" + (window.location.search || "") + "#" + slug.replace("-guidnic", "");
+    var href = "/portal/social.html" + ctx.esc(window.GuidnicPortalUI.safeSearch()) + "#" + slug.replace("-guidnic", "");
     if (!channelHasMeasuredData(daily, posts)) {
       return '<article class="p-card"><h2>' + ctx.esc(label) + "</h2>" + ctx.empty(label + " is not connected", "No follower, view, or post rows in this range.", "/portal/settings.html#sync") + '<a class="channel-open" href="' + href + '">Open ' + ctx.esc(label) + " ›</a></article>";
     }
