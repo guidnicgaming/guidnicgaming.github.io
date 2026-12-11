@@ -15,6 +15,105 @@
     { id: "three_plus", label: "3 years +" }
   ];
   var ytDateBucket = "this_year";
+  var lastSyncNotice = null;
+
+  var SOURCE_LABELS = {
+    facebook: "Facebook",
+    facebook_meta: "Facebook",
+    tiktok: "TikTok",
+    youtube: "YouTube",
+    x: "X",
+    instagram: "Instagram",
+    reddit: "Reddit"
+  };
+
+  function syncWindowDays(ctx) {
+    var r = Number(ctx.filters && ctx.filters.range);
+    return isFinite(r) && r > 0 ? Math.min(Math.max(Math.round(r), 1), 31) : 14;
+  }
+
+  function formatSyncSummary(res, label, isMulti, fmtInt) {
+    var results = (res && Array.isArray(res.results)) ? res.results : [];
+    if (!results.length) return { kind: "ok", text: label + " synced. Metrics updated." };
+    var okParts = [];
+    var issues = [];
+    results.forEach(function (r) {
+      if (!r || typeof r !== "object") return;
+      var name = SOURCE_LABELS[r.source] || r.source || label;
+      if (r.error) {
+        issues.push(name + ": " + r.error);
+        return;
+      }
+      if (r.skipped) {
+        issues.push(name + " skipped: " + r.skipped);
+        return;
+      }
+      if (r.note) {
+        okParts.push(isMulti ? (name + ": " + r.note) : r.note);
+        return;
+      }
+      var stats = [];
+      if (r.followers != null) stats.push(fmtInt(r.followers) + " followers");
+      if (r.subscribers != null) stats.push(fmtInt(r.subscribers) + " subscribers");
+      if (r.daily_rows != null) stats.push(fmtInt(r.daily_rows) + " days");
+      if (r.analytics_days != null && r.analytics_days > 0) stats.push(fmtInt(r.analytics_days) + " analytics days");
+      if (r.post_rows != null) stats.push(fmtInt(r.post_rows) + " posts");
+      if (r.videos_synced != null) stats.push(fmtInt(r.videos_synced) + " videos");
+      if (r.posts != null) stats.push(fmtInt(r.posts) + " posts");
+      okParts.push(name + (stats.length ? " (" + stats.join(", ") + ")" : " synced"));
+    });
+    if (!okParts.length && issues.length) return { kind: "err", text: issues.join(" · ") };
+    if (issues.length) return { kind: "ok", text: "Updated " + okParts.join(", ") + ". Issues: " + issues.join(" · ") };
+    return { kind: "ok", text: (isMulti ? "Synced " : "Updated ") + okParts.join(" · ") + "." };
+  }
+
+  function renderSyncMessage(ctx, tab) {
+    var notice = lastSyncNotice && lastSyncNotice.tab === tab ? lastSyncNotice : null;
+    return '<div id="socialSyncMsg" class="form-msg' + (notice ? " " + notice.kind : "") + '" role="status" aria-live="polite" style="' +
+      (notice ? "margin:0 0 16px" : "margin:0 0 16px;display:none") + '">' +
+      (notice ? ctx.esc(notice.text) : "") + "</div>";
+  }
+
+  function wireSyncButton(btnId, msgId, ctx, tab, sources, label) {
+    var btn = document.getElementById(btnId);
+    if (!btn) return;
+    btn.addEventListener("click", function () {
+      var msg = document.getElementById(msgId);
+      var orig = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = "Syncing…";
+      if (msg) {
+        msg.style.display = "none";
+        msg.className = "form-msg";
+        msg.textContent = "";
+      }
+      ctx.P.triggerSocialSync(ctx.user, sources, syncWindowDays(ctx)).then(function (res) {
+        var summary = formatSyncSummary(res, label, Array.isArray(sources) && sources.length > 1, ctx.P.fmtInt);
+        lastSyncNotice = { tab: tab, kind: summary.kind, text: summary.text };
+        if (typeof ctx.reload === "function") {
+          ctx.reload();
+          return;
+        }
+        if (msg) {
+          msg.style.display = "block";
+          msg.className = "form-msg " + summary.kind;
+          msg.textContent = summary.text;
+        }
+        btn.disabled = false;
+        btn.textContent = orig;
+      }).catch(function (err) {
+        var text = (err && err.message) ? err.message : ("Could not sync " + label + ".");
+        lastSyncNotice = { tab: tab, kind: "err", text: text };
+        if (msg) {
+          msg.style.display = "block";
+          msg.className = "form-msg err";
+          msg.textContent = text;
+        }
+        btn.disabled = false;
+        btn.textContent = orig;
+      });
+    });
+  }
 
   function matchesYtBucket(post, bucket) {
     var raw = String((post && post.published_at) || "");
@@ -128,9 +227,16 @@
         '<p class="channel-stat">' + (postCount == null ? "—" : ctx.P.fmtInt(postCount)) + postSuffix + "</p>" +
         '<span class="channel-open">Open ' + ctx.esc(account.label) + " ›</span></article>";
     }).join("");
+    var syncableIds = accounts(ctx).filter(function (a) { return !!a.metrics; }).map(function (a) { return a.id; });
+    var canSyncAll = ctx.P.isCEO(ctx.user) && syncableIds.length > 0;
     ctx.root.innerHTML = tabBar(ctx, "overview") +
-      '<p class="p-card-sub">Each account is its own column. X, Instagram, and Reddit stay on “Metrics not connected yet” until their daily tables have rows.</p>' +
+      '<div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:space-between;margin-bottom:14px">' +
+        '<p class="p-card-sub" style="margin:0">Each account is its own column. X, Instagram, and Reddit stay on “Metrics not connected yet” until their daily tables have rows.</p>' +
+        (canSyncAll ? '<button type="button" class="p-btn p-btn-amber p-btn-sm" id="syncAllSocialBtn">Sync All Social Now</button>' : "") +
+      "</div>" +
+      renderSyncMessage(ctx, "overview") +
       '<div class="social-columns">' + (cards || ctx.empty("No social accounts assigned", "Ask the CEO to assign a channel in Settings.", "/portal/settings.html#team")) + "</div>";
+    if (canSyncAll) wireSyncButton("syncAllSocialBtn", "socialSyncMsg", ctx, "overview", syncableIds, "All social channels");
     ctx.root.querySelectorAll(".social-col[data-href]").forEach(function (card) {
       card.addEventListener("click", function (e) {
         if (e.target.closest("a")) return;
@@ -186,9 +292,13 @@
           null
         ));
     var has = daily.length > 0 || posts.length > 0;
+    var canSync = ctx.P.isCEO(ctx.user);
     ctx.root.innerHTML = tabBar(ctx, tab) +
       '<div class="app-hero"><div><p class="eyebrow">Social</p><h1>' + ctx.esc(account.label) + "</h1><p>" + ctx.esc(account.handle || "") +
-      (account.url ? ' · <a href="' + ctx.esc(account.url) + '" target="_blank" rel="noopener">Open profile</a>' : "") + "</p></div></div>" +
+      (account.url ? ' · <a href="' + ctx.esc(account.url) + '" target="_blank" rel="noopener">Open profile</a>' : "") + "</p></div>" +
+      (canSync ? '<div style="margin-left:auto"><button type="button" class="p-btn p-btn-amber p-btn-sm" id="syncChannelBtn">Sync ' + ctx.esc(account.label) + " Now</button></div>" : "") +
+      "</div>" +
+      renderSyncMessage(ctx, tab) +
       (has
         ? '<div class="kpi-grid">' +
             ctx.kpi({ label: spec.followerLabel, value: followers == null ? "—" : ctx.P.fmtInt(followers), sub: "Latest stored total" }) +
@@ -199,6 +309,7 @@
           ctx.card("Posts and videos", tab === "youtube" ? "Grouped by date posted so older uploads stay archived without interfering with this year's active tracking." : "Per-post metrics stored for this channel.", table) +
           (notes.length ? '<p class="p-card-sub">' + notes.map(function (n) { return ctx.esc(n); }).join(" ") + "</p>" : "")
         : ctx.empty(account.label + " is not connected", "No follower, view, or post rows in this range.", "/portal/settings.html#sync"));
+    if (canSync) wireSyncButton("syncChannelBtn", "socialSyncMsg", ctx, tab, tab, account.label);
     var bucketWrap = document.getElementById("ytDateBuckets");
     if (bucketWrap) {
       bucketWrap.addEventListener("click", function (e) {

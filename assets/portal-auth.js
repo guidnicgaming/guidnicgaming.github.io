@@ -977,10 +977,19 @@
 
     triggerSocialSync: async function (user, source, days) {
       if (!isCEO(user)) throw new Error("Only the CEO can trigger a live sync.");
-      if (!isLive) return { ok: true, results: [{ source: source, note: "Preview Mode sample data refreshed." }] };
+      var sources = Array.isArray(source) ? source.filter(Boolean) : (source ? [source] : []);
+      if (!sources.length) throw new Error("No social source specified for sync.");
+      if (!isLive) {
+        return {
+          ok: true,
+          results: sources.map(function (s) {
+            return { source: s, note: "Preview Mode sample data refreshed." };
+          })
+        };
+      }
       var sb = await ensureSupabase();
       var res = await sb.functions.invoke("sync-metrics", {
-        body: { days: days || 14, sources: [source] }
+        body: { days: days || 14, sources: sources }
       });
       if (res.error) throw await edgeFnError(res.error, "Could not reach sync-metrics Edge Function.");
       if (res.data && res.data.error) throw new Error(res.data.error);

@@ -451,6 +451,7 @@
               bindTable: bindTable,
               csvFrom: csvFrom,
               filterRows: filterRows,
+              reload: draw,
               V: V
             };
             opts.render(ctx);
