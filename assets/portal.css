@@ -594,6 +594,12 @@
 .chip-note { color: var(--muted); }
 .error-banner { background: var(--err-bg); color: var(--err-ink); border-radius: 12px; padding: 10px 14px; margin-top: 12px; }
 .error-banner p { margin: 0 0 4px; }
+.review-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.review-list li { border-top: 1px solid var(--line); padding-top: 10px; }
+.review-list p { margin: 4px 0 0; font-size: 14px; color: var(--ink); }
+.review-top { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; }
+.review-top strong { color: var(--navy); }
+.review-stars { color: var(--amber); font-weight: 700; white-space: nowrap; }
 .empty-state { background: #f8f4ec; border: 1px dashed #d7cfc2; border-radius: 14px; padding: 16px; }
 .empty-state strong { display: block; color: var(--navy); margin-bottom: 4px; }
 .empty-state p { margin: 0 0 8px; color: var(--muted); font-size: 14px; }

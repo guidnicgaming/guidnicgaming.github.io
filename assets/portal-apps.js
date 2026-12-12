@@ -18,7 +18,7 @@
               "<td>" + ctx.statusPill(g.app.status) + "</td>",
               '<td class="num" data-sort="' + (g.hasRows ? g.downloads : "") + '">' + (g.hasRows ? ctx.P.fmtInt(g.downloads) : "—") + "</td>",
               '<td class="num" data-sort="' + (g.hasRows ? g.net : "") + '">' + (g.hasRows ? ctx.P.fmtMoney(g.net) : "—") + "</td>",
-              "<td>" + (g.rating.state === "ok" ? (Number(g.rating.rating).toFixed(1) + " · " + ctx.P.fmtInt(g.rating.reviews || 0) + " reviews") : "Not connected") + "</td>",
+              "<td>" + ctx.esc(ratingText(g.rating)) + "</td>",
               "<td>" + (g.crash.state === "ok" ? ctx.P.fmtPct(g.crash.value) : "Awaiting data") + "</td>"
             ]
           };
@@ -75,7 +75,7 @@
         var store = app.appStoreUrl ? '<a class="p-btn p-btn-amber p-btn-sm" href="' + ctx.esc(app.appStoreUrl) + '" target="_blank" rel="noopener">Open App Store</a>' : "";
         var head = '<div class="app-hero"><img src="' + ctx.esc(app.icon) + '" alt="" onerror="this.src=\'/assets/logo.svg\'"><div><p class="eyebrow">Apps · ' + ctx.esc(app.name) + '</p><h1>' + ctx.esc(app.name) + "</h1><p>" +
           ctx.statusPill(app.status) + " " +
-          (group.rating.state === "ok" ? ("Rating " + Number(group.rating.rating).toFixed(1)) : "Rating not connected") + " · " +
+          (group.rating.state === "ok" ? ("Rating " + Number(group.rating.rating).toFixed(1)) : (group.rating.state === "empty" ? "No ratings yet" : "Rating not connected")) + " · " +
           (group.crash.state === "ok" ? ("Crash-free " + ctx.P.fmtPct(group.crash.value)) : "Crash-free awaiting data") +
           (app.releaseCheckedAt ? (" · Status checked " + ctx.fmtWhen(app.releaseCheckedAt)) : "") +
           (app.ascState && app.ascState !== "REJECTED" ? (" · Apple " + ctx.esc(app.ascState)) : "") +
@@ -162,6 +162,37 @@
     }]);
   }
 
+  function ratingText(rating) {
+    if (!rating || rating.state === "none") return "Not connected";
+    if (rating.state !== "ok") return "No ratings yet";
+    var n = Number(rating.rating);
+    var count = rating.reviews || 0;
+    if (!isFinite(n) || n <= 0) return "No ratings yet";
+    return n.toFixed(1) + " · " + count + (count === 1 ? " rating" : " ratings");
+  }
+
+  function reviewsCard(ctx, group) {
+    var rating = group.rating || { state: "none", items: [] };
+    if (rating.state === "none") {
+      return ctx.empty("Reviews are not connected", "No sync writes App Store reviews into avg_rating or review_count yet.", "/portal/settings.html#sync");
+    }
+    if (rating.state === "empty") {
+      return '<div class="p-card-head"><div><h2>Reviews</h2><p class="p-card-sub">Apple has no ratings for this app yet.</p></div></div><p>No ratings yet.</p>';
+    }
+    var items = rating.items || [];
+    var count = rating.reviews || 0;
+    var summary = Number(rating.rating).toFixed(1) + " from " + ctx.P.fmtInt(count) + (count === 1 ? " rating" : " ratings") + ".";
+    var head = '<div class="p-card-head"><div><h2>Reviews</h2><p class="p-card-sub">' + ctx.esc(summary) + "</p></div></div>";
+    if (!items.length) return head + '<p class="p-card-sub">No written reviews are stored yet.</p>';
+    var list = '<ul class="review-list">' + items.map(function (rev) {
+      var when = rev.updated ? String(rev.updated).slice(0, 10) : "";
+      return "<li><div class=\"review-top\"><strong>" + ctx.esc(rev.title || "Review") + "</strong><span class=\"review-stars\">" +
+        ctx.esc(rev.rating) + " ★</span></div><p>" + ctx.esc(rev.content || "") + "</p><p class=\"p-card-sub\">" +
+        ctx.esc(rev.author || "App Store") + (when ? " · " + ctx.esc(when) : "") + "</p></li>";
+    }).join("") + "</ul>";
+    return head + list;
+  }
+
   function renderTab(ctx, tab, app, rows, prev, t, group) {
     var P = ctx.P, M = ctx.M;
     var dates = (ctx.data.window && ctx.data.window.dates) || [];
@@ -207,7 +238,7 @@
       ctx.kpi({ label: "Downloads", value: t.hasRows ? P.fmtInt(t.downloads) : "—", awaiting: t.hasRows ? null : "Awaiting data", sub: "App Store sales reports" }) +
       ctx.kpi({ label: "ARPDAU", awaiting: group.arpdau == null ? "Awaiting Apple data" : null, value: group.arpdau == null ? "" : ("$" + group.arpdau.toFixed(3)), sub: "Needs delivered DAU" }) +
       ctx.kpi({ label: "D1 retention", awaiting: group.d1 == null ? "Awaiting Apple data" : null, value: group.d1 == null ? "" : P.fmtPct(group.d1), sub: "Zeros are excluded" }) +
-      ctx.kpi({ label: "Rating", awaiting: group.rating.state === "ok" ? null : "Not connected", value: group.rating.state === "ok" ? Number(group.rating.rating).toFixed(1) : "", sub: group.rating.state === "ok" ? (P.fmtInt(group.rating.reviews || 0) + " reviews") : "avg_rating and review_count are empty" }) +
+      ctx.kpi({ label: "Rating", awaiting: group.rating.state === "ok" ? null : (group.rating.state === "empty" ? "No ratings yet" : "Not connected"), value: group.rating.state === "ok" ? Number(group.rating.rating).toFixed(1) : "", sub: group.rating.state === "ok" ? (P.fmtInt(group.rating.reviews || 0) + ((group.rating.reviews || 0) === 1 ? " rating" : " ratings")) : (group.rating.state === "empty" ? "Apple has no ratings for this app yet." : "avg_rating and review_count are empty") }) +
       "</div>";
     if (tab === "revenue") {
       summary += ctx.card("Daily net", "Missing days are gaps.", ctx.chartBox("chApp"));
@@ -219,7 +250,7 @@
     summary += ctx.card("Daily chart", "Pick a measured series. Apple metrics stay off this chart until they are non-zero.", '<div class="seg-control" id="appMetric"><button type="button" data-m="net" class="active">Net revenue</button><button type="button" data-m="dl">Downloads</button><button type="button" data-m="imps">Ad impressions</button></div>' + ctx.chartBox("chApp"));
     summary += '<div class="panel-grid"><div class="p-card col-6"><div class="p-card-head"><div><h2>Release status</h2><p class="p-card-sub">From the apps table.</p></div></div><p>' + ctx.statusPill(app.status) + (app.appStoreId ? (" · App Store ID " + ctx.esc(app.appStoreId)) : "") + "</p>" +
       '<p class="p-card-sub">Days in review need a submitted-at column, which this table does not expose to the portal yet.</p></div>' +
-      '<div class="p-card col-6">' + (group.rating.state === "ok" ? "<h2>Reviews</h2><p>Latest stored rating.</p>" : ctx.empty("Reviews are not connected", "No sync writes App Store reviews into avg_rating or review_count yet.", "/portal/settings.html#sync")) + "</div></div>";
+      '<div class="p-card col-6">' + reviewsCard(ctx, group) + "</div></div>";
     summary += ctx.card("Launch checklist", "", ctx.empty("Not connected", "A checklist table linked to release status does not exist yet, so this card stays empty instead of inventing tasks.", null));
     return summary;
   }

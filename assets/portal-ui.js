@@ -420,6 +420,7 @@
           var wantAnalytics = opts.analytics !== false && opts.page !== "settings" && opts.page !== "reports";
           jobs.push(wantAnalytics ? P.fetchAnalytics(user, analyticsOpts(filters)) : Promise.resolve(null));
           jobs.push(opts.page === "reports" ? Promise.resolve(null) : P.fetchSyncHealth(user).catch(function () { return null; }));
+          jobs.push(M && M.loadAppleRatings ? M.loadAppleRatings() : Promise.resolve(null));
           Promise.all(jobs).then(function (pair) {
             var data = pair[0];
             var health = pair[1];

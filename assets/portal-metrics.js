@@ -52,7 +52,49 @@
     return { state: "none", sentinel: vals.length > 0 };
   }
 
-  function ratingState(rows, app) {
+  var appleRatings = null;
+
+  function loadAppleRatings() {
+    if (loadAppleRatings._p) return loadAppleRatings._p;
+    loadAppleRatings._p = fetch("/data/apple-ratings.json", { credentials: "same-origin", cache: "no-cache" })
+      .then(function (res) { return res.ok ? res.json() : null; })
+      .then(function (data) {
+        appleRatings = data && data.apps ? data : null;
+        return appleRatings;
+      })
+      .catch(function () {
+        appleRatings = null;
+        return null;
+      });
+    return loadAppleRatings._p;
+  }
+
+  function normName(value) {
+    return String(value || "").toLowerCase().replace(/[^a-z0-9]+/g, "");
+  }
+
+  function appleEntry(app) {
+    var apps = appleRatings && appleRatings.apps;
+    if (!apps || !app) return null;
+    var id = app.appStoreId ? String(app.appStoreId) : "";
+    if (id && apps[id]) return apps[id];
+    var slug = String(app.slug || "");
+    var path = String(app.url || "").replace(/^\/+|\/+$/g, "").split("/")[0].toLowerCase();
+    var aliases = { tiktaktwist: "tik-tak-twist", pearlwave: "block-tide" };
+    var pathSlug = aliases[path] || path;
+    var name = normName(app.name);
+    var keys = Object.keys(apps);
+    for (var i = 0; i < keys.length; i++) {
+      var entry = apps[keys[i]];
+      if (!entry) continue;
+      if (slug && entry.slug === slug) return entry;
+      if (pathSlug && entry.slug === pathSlug) return entry;
+      if (name && normName(entry.name) === name) return entry;
+    }
+    return null;
+  }
+
+  function measuredRating(rows, app) {
     var sorted = (rows || []).slice().sort(function (a, b) {
       return String(a.metric_date) < String(b.metric_date) ? 1 : -1;
     });
@@ -71,9 +113,32 @@
     if (!saw && app) {
       rating = num(app.rating);
       reviews = num(app.reviews);
+      if (rating != null || reviews != null) saw = true;
     }
-    if (reviews == null || reviews === 0) return { state: "none" };
-    return { state: "ok", rating: rating, reviews: reviews };
+    return { saw: saw, rating: rating, reviews: reviews };
+  }
+
+  function ratingState(rows, app) {
+    var measured = measuredRating(rows, app);
+    var apple = appleEntry(app);
+    var items = apple && Array.isArray(apple.reviews) ? apple.reviews : [];
+    var storeUrl = apple && apple.store_url ? apple.store_url : "";
+    if (measured.reviews != null && measured.reviews > 0) {
+      return { state: "ok", rating: measured.rating, reviews: measured.reviews, items: items, storeUrl: storeUrl };
+    }
+    if (apple) {
+      var count = num(apple.rating_count);
+      if (count == null) count = num(apple.review_count);
+      var avg = num(apple.avg_rating);
+      if (count != null && count > 0 && avg != null && avg > 0) {
+        return { state: "ok", rating: avg, reviews: count, items: items, storeUrl: storeUrl };
+      }
+      return { state: "empty", rating: null, reviews: 0, items: items, storeUrl: storeUrl };
+    }
+    if (measured.saw && measured.reviews === 0) {
+      return { state: "empty", rating: null, reviews: 0, items: [], storeUrl: "" };
+    }
+    return { state: "none", items: [] };
   }
 
   function engagementAwaiting(rows) {
@@ -255,6 +320,7 @@
     avgSignal: avgSignal,
     crashState: crashState,
     ratingState: ratingState,
+    loadAppleRatings: loadAppleRatings,
     engagementAwaiting: engagementAwaiting,
     align: align,
     delta: delta,
