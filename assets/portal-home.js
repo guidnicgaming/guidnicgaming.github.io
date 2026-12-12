@@ -184,6 +184,15 @@
     }).slice(0, 6);
   }
 
+  function ratingText(rating) {
+    if (!rating || rating.state === "none") return "Not connected";
+    if (rating.state !== "ok") return "No ratings yet";
+    var n = Number(rating.rating);
+    var count = rating.reviews || 0;
+    if (!isFinite(n) || n <= 0) return "No ratings yet";
+    return n.toFixed(1) + " · " + count + (count === 1 ? " rating" : " ratings");
+  }
+
   function appTable(ctx, apps, data) {
     var P = ctx.P, M = ctx.M;
     var site = {};
@@ -205,13 +214,13 @@
           numCell(g.hasRows ? P.fmtInt(g.downloads) : "—", g.hasRows ? g.downloads : ""),
           numCell(g.hasRows ? P.fmtMoney(g.net) : "—", g.hasRows ? g.net : ""),
           numCell(g.ecpm == null ? "—" : ("$" + g.ecpm.toFixed(2)), g.ecpm == null ? "" : g.ecpm),
-          numCell(g.rating.state === "ok" ? (Number(g.rating.rating).toFixed(1) + " · " + P.fmtInt(g.rating.reviews || 0)) : "Not connected", g.rating.state === "ok" ? g.rating.rating : ""),
+          numCell(ratingText(g.rating), g.rating && g.rating.state === "ok" ? g.rating.rating : ""),
           numCell(g.crash.state === "ok" ? P.fmtPct(g.crash.value) : "Awaiting data", g.crash.state === "ok" ? g.crash.value : ""),
           numCell(ctr == null ? "—" : P.fmtPct(ctr), ctr == null ? "" : ctr)
         ]
       };
     });
-    return ctx.card("Apps", "Status comes from the apps table. Rating and crash-free stay blank until the database has a real value. Click a row for the app page.",
+    return ctx.card("Apps", "Status comes from the apps table. Ratings use the App Store snapshot when the database has no value. Click a row for the app page.",
       ctx.sortableTable([
         { label: "App" }, { label: "Status" }, { label: "Downloads", num: true }, { label: "Net rev", num: true },
         { label: "eCPM", num: true }, { label: "Rating", num: true }, { label: "Crash-free", num: true }, { label: "Store CTR", num: true }

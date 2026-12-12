@@ -198,8 +198,12 @@
     return src || 'site';
   }
 
+  var storeLinkConfig = null;
   function decorateAppStoreLinks(config) {
-    var pt = (config && config.APPLE_PROVIDER_TOKEN) || '129916758';
+    if (config) storeLinkConfig = config;
+    else config = storeLinkConfig;
+    if (!config) return;
+    var pt = config.APPLE_PROVIDER_TOKEN || '129916758';
     if (!pt) return;
     var src = resolveAttributionSource();
     var ct = ('guidnic_' + src).slice(0, 40);
@@ -215,6 +219,10 @@
       } catch (e) {}
     }
   }
+
+  window.guidnicDecorateStoreLinks = function () {
+    decorateAppStoreLinks(null);
+  };
 
   function initPortalIntegration() {
     var portal = window.GuidnicPortal;

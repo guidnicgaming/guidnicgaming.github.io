@@ -132,3 +132,28 @@ a.game-card:hover { transform: translateY(-2px); box-shadow: 0 2px 6px rgba(20,3
 /* An iPad shot sits beside the phones: wider, with a slimmer bezel and squarer corners. */
 .shots figure.ipad { width: 330px; }
 .shots figure.ipad img { aspect-ratio: 825 / 1100; border-radius: 22px; border-width: 10px; }
+
+/* App Store ratings, filled in by assets/apple-ratings.js */
+.store-card { flex-direction: column; gap: 12px; }
+.store-card:hover { transform: translateY(-2px); box-shadow: 0 2px 6px rgba(20,35,58,.1), 0 14px 32px rgba(20,35,58,.1); }
+a.game-card-main { display: flex; gap: 18px; align-items: flex-start; text-decoration: none; color: inherit; min-width: 0; }
+.game-card p.card-rating { margin: 2px 0 0 106px; font-size: 13px; font-weight: 600; line-height: 1.35; color: var(--navy); }
+.stars { letter-spacing: .08em; font-size: 13px; line-height: 1; white-space: nowrap; }
+.star-on { color: var(--amber); }
+.star-off { color: var(--amber); opacity: .35; }
+.store-ratings { margin-top: 16px; max-width: 480px; }
+.game-hero .store-ratings p { margin: 0; font-size: 14px; line-height: 1.45; max-width: none; opacity: 1; }
+.store-rating-line { display: flex; align-items: center; gap: 8px; font-weight: 700; }
+.store-rating-line .stars { font-size: 15px; }
+.store-rating-empty { font-weight: 600; }
+.game-hero .store-rating-empty a { color: #fff; font-weight: 700; text-decoration: underline; text-underline-offset: 2px; }
+.store-reviews { list-style: none; margin: 12px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.store-review { background: rgba(255,255,255,.18); border-radius: 12px; padding: 10px 12px; }
+.store-review-top { display: flex; align-items: baseline; gap: 8px; font-weight: 700; }
+.store-review-body { margin-top: 4px !important; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+.store-review-by { margin-top: 4px !important; font-size: 12px !important; opacity: .85 !important; }
+.game-hero .star-on, .game-hero .star-off { color: #fff; }
+.game-hero .star-off { opacity: .45; }
+@media (max-width: 760px) {
+  .game-card p.card-rating { margin-left: 0; }
+}
