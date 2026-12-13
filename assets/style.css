@@ -62,7 +62,7 @@ a.game-card:hover { transform: translateY(-2px); box-shadow: 0 2px 6px rgba(20,3
 .tag.soon { background: #eef1f7; color: #4a5a78; }
 .tag.live { background: #fdeee6; color: var(--coral); }
 .tag.app { background: #e1f1ff; color: #1b6dc4; }
-.tag.released { background: rgba(52,168,98,.14); color: #23804a; }
+.tag.released { background: rgba(52,168,98,.14); color: #23804a; text-align: center; }
 .tag.released::before { content: ""; display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: #34a862; margin-right: 6px; vertical-align: 1px; }
 
 /* Apps category (non-game utility & collector apps) */
