@@ -4,19 +4,19 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Infinite Tic Tac Toe Online — Play Free, No Draws | Tik Tak Twist</title>
-<meta name="description" content="Play infinite tic tac toe free in your browser: keep 3 marks, the oldest vanishes, so there's never a draw. Plus Ultimate (Super) tic tac toe, Stack, 4×4 and 5×5. Play the AI or a friend. No download, no sign-up.">
+<meta name="description" content="Play infinite tic tac toe free in your browser: keep 3 marks, the oldest vanishes, so there's never a draw. Plus Ultimate (Super) tic tac toe and classic. Play the AI or a friend. No download, no sign-up.">
 <link rel="canonical" href="https://guidnic.com/tiktaktwist/play/">
 <meta name="apple-itunes-app" content="app-id=6844680604">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Infinite Tic Tac Toe: play free online, no draws">
-<meta property="og:description" content="Keep 3 marks, the oldest vanishes. Plus Ultimate, Stack, 4×4 and 5×5. Play vs AI or a friend in your browser.">
+<meta property="og:description" content="Keep 3 marks, the oldest vanishes. Plus Ultimate (Super) tic tac toe. Play vs AI or a friend in your browser.">
 <meta property="og:url" content="https://guidnic.com/tiktaktwist/play/">
 <meta property="og:image" content="https://guidnic.com/assets/tiktaktwist-shot-1.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/assets/tiktaktwist-icon.png" type="image/png">
 <link rel="apple-touch-icon" href="/assets/tiktaktwist-icon.png">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"VideoGame","name":"Tik Tak Twist: Infinite Tic Tac Toe","url":"https://guidnic.com/tiktaktwist/play/","description":"Free online infinite tic tac toe with no draws, plus Ultimate, Stack, 4x4 and 5x5 modes. Play the AI or a friend.","genre":["Puzzle","Board game","Strategy"],"gamePlatform":["Web browser","iPhone","iPad"],"applicationCategory":"Game","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"publisher":{"@type":"Organization","name":"Guidnic Gaming","url":"https://guidnic.com/"},"sameAs":["https://apps.apple.com/us/app/tik-tak-twist-tic-tac-toe/id6844680604"]}
+{"@context":"https://schema.org","@type":"VideoGame","name":"Tik Tak Twist: Infinite Tic Tac Toe","url":"https://guidnic.com/tiktaktwist/play/","description":"Free online infinite tic tac toe with no draws, plus Ultimate and classic modes. Play the AI or a friend.","genre":["Puzzle","Board game","Strategy"],"gamePlatform":["Web browser","iPhone","iPad"],"applicationCategory":"Game","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"publisher":{"@type":"Organization","name":"Guidnic Gaming","url":"https://guidnic.com/"},"sameAs":["https://apps.apple.com/us/app/tik-tak-twist-tic-tac-toe/id6844680604"]}
 </script>
 <style>
   :root {
@@ -427,6 +427,18 @@
   .seo ol { padding-left:20px; }
   .seo .foot { margin-top:32px; font-size:13px; }
   .brand-title .brand-name { white-space:nowrap; }
+  .mode-pill.locked, .seg-btn.locked, .theme-card.locked { opacity:.55; }
+  .lock { font-size:10px; margin-left:3px; }
+  .app-sheet { position:fixed; inset:0; z-index:50; display:none; align-items:flex-end; justify-content:center; background:rgba(5,9,16,.6); padding:16px; }
+  .app-sheet.open { display:flex; }
+  .app-sheet-card { width:100%; max-width:420px; background:var(--tray, #17243a); background:linear-gradient(180deg,#1b2a44,#101a2c); border:1px solid rgba(255,255,255,.14); border-radius:22px; padding:22px 20px 16px; text-align:center; color:#f3efe6; box-shadow:0 20px 60px rgba(0,0,0,.5); animation:sheetUp .28s ease; }
+  @keyframes sheetUp { from { transform:translateY(30px); opacity:0; } to { transform:none; opacity:1; } }
+  .app-sheet-card img { border-radius:18px; }
+  .app-sheet-card h2 { margin:10px 0 6px; font-size:20px; }
+  .app-sheet-card p { margin:0 0 14px; font-size:14px; line-height:1.5; color:#b9c3d3; }
+  .app-sheet-card ul { list-style:none; padding:0; margin:0 0 16px; font-size:13px; color:#dfe6f0; display:grid; grid-template-columns:1fr 1fr; gap:6px; text-align:left; }
+  .app-sheet-get { display:block; padding:13px; border-radius:999px; font-weight:800; font-size:16px; color:#14100d; text-decoration:none; background:linear-gradient(135deg,#f7b93e,#e35d3f); }
+  .app-sheet-close { margin-top:8px; background:none; border:none; color:#9fb0c6; font-size:14px; padding:8px; cursor:pointer; }
   @media (max-width: 420px) { .brand-badge { display:none; } .brand-title .brand-name { font-size:20px; } }
 </style>
 </head>
@@ -452,10 +464,10 @@
   <div class="mode-strip" id="modeStrip">
     <button class="mode-pill active" data-mode="infinite">✨ Infinite</button>
     <button class="mode-pill" data-mode="classic3">Classic 3×3</button>
-    <button class="mode-pill" data-mode="stack">👑 Stack</button>
     <button class="mode-pill" data-mode="ultimate">❖ Ultimate 9</button>
-    <button class="mode-pill" data-mode="grid4">4×4 Align-4</button>
-    <button class="mode-pill" data-mode="grid5">5×5 Align-4</button>
+    <button class="mode-pill locked" data-mode="stack" data-locked="1">👑 Stack<span class="lock">🔒</span></button>
+    <button class="mode-pill locked" data-mode="grid4" data-locked="1">4×4<span class="lock">🔒</span></button>
+    <button class="mode-pill locked" data-mode="grid5" data-locked="1">5×5<span class="lock">🔒</span></button>
   </div>
 
   <!-- Opponent & AI Difficulty -->
@@ -466,9 +478,9 @@
     </div>
     <div class="seg-group" id="diffGroup">
       <button class="seg-btn" data-diff="breezy">Breezy</button>
-      <button class="seg-btn" data-diff="clever">Clever</button>
-      <button class="seg-btn active" data-diff="sharp">Sharp</button>
-      <button class="seg-btn" data-diff="grandmaster">GM</button>
+      <button class="seg-btn active" data-diff="clever">Clever</button>
+      <button class="seg-btn locked" data-diff="sharp" data-locked="1">Sharp<span class="lock">🔒</span></button>
+      <button class="seg-btn locked" data-diff="grandmaster" data-locked="1">GM<span class="lock">🔒</span></button>
     </div>
   </div>
 
@@ -518,9 +530,24 @@
   </a>
 </div>
 
+<div class="app-sheet" id="appSheet" role="dialog" aria-modal="true" aria-labelledby="appSheetTitle">
+  <div class="app-sheet-card">
+    <img src="/assets/tiktaktwist-icon.png" alt="" width="72" height="72">
+    <h2 id="appSheetTitle">In the free app</h2>
+    <p id="appSheetMsg"></p>
+    <ul>
+      <li>🧩 160 puzzles</li><li>📅 Daily Triad</li>
+      <li>👑 Stack, 4×4, 5×5</li><li>🧠 Sharp &amp; Grandmaster AI</li>
+      <li>🎨 21 board themes</li><li>✈️ Plays offline</li>
+    </ul>
+    <a class="app-sheet-get" id="appSheetGet" href="https://apps.apple.com/us/app/tik-tak-twist-tic-tac-toe/id6844680604?pt=129916758&mt=8&ct=web_lock" target="_blank" rel="noopener">Get it free on the App Store</a>
+    <button class="app-sheet-close" id="appSheetClose">Keep playing here</button>
+  </div>
+</div>
+
 <main class="seo">
   <h1>Play infinite tic tac toe online, free</h1>
-  <p class="lead">This is the tic tac toe from the viral videos: each player keeps only <strong>three marks</strong>. Place a fourth and your <strong>oldest one vanishes</strong>, so the board never fills up and the game never ends in a draw. Play the computer at four levels, or pass the device to a friend. No download and no sign-up.</p>
+  <p class="lead">This is the tic tac toe from the viral videos: each player keeps only <strong>three marks</strong>. Place a fourth and your <strong>oldest one vanishes</strong>, so the board never fills up and the game never ends in a draw. Play the computer, or pass the device to a friend. No download and no sign-up.</p>
 
   <h2>How to play infinite tic tac toe</h2>
   <ol>
@@ -533,14 +560,14 @@
   <h2>Ultimate (super) tic tac toe rules</h2>
   <p>Ultimate tic tac toe is nine small boards inside one big board. The square you play in sends your opponent to the matching small board. Win a small board to claim that square on the big board, and win three small boards in a row to win the game. If you're sent to a board that's already finished, you can play anywhere.</p>
 
-  <h2>Stack, 4×4 and 5×5</h2>
-  <p><strong>Stack:</strong> each player has small, medium and large pieces. A bigger piece can cover a smaller one, including your opponent's, and you can lift your own top piece to move it. <strong>4×4 and 5×5:</strong> bigger boards where you need four in a row.</p>
+  <h2>Stack, 4×4 and 5×5 (in the app)</h2>
+  <p><strong>Stack:</strong> each player has small, medium and large pieces. A bigger piece can cover a smaller one, including your opponent's, and you can lift your own top piece to move it. <strong>4×4 and 5×5:</strong> bigger boards where you need four in a row. These modes, plus the Sharp and Grandmaster AI, are in the free <a href="/tiktaktwist/">Tik Tak Twist app</a>.</p>
 
   <h2>FAQ</h2>
   <h3>Can infinite tic tac toe end in a draw?</h3>
   <p>No. Every player only ever has three marks on the board, so there's always a free square and the game continues until someone gets three in a row.</p>
   <h3>Is there a winning strategy?</h3>
-  <p>With perfect play the first player has the edge, but it's much harder to see than in classic tic tac toe. Try beating the Grandmaster AI above.</p>
+  <p>With perfect play the first player has the edge, but it's much harder to see than in classic tic tac toe. Try beating the Clever AI above, then take on Grandmaster in the app.</p>
   <h3>Is there an app?</h3>
   <p>Yes. <a href="https://apps.apple.com/us/app/tik-tak-twist-tic-tac-toe/id6844680604?pt=129916758&ct=web_play&mt=8" target="_blank" rel="noopener">Tik Tak Twist on the App Store</a> is free on iPhone and iPad, with 160 solver-checked puzzles, a free Daily Triad, Game Center leaderboards, 21 board themes and no subscriptions. <a href="/tiktaktwist/">More about the app</a>.</p>
   <p class="foot">Made by <a href="/">Guidnic Gaming</a> · <a href="/tiktaktwist/privacy.html">Privacy</a> · <a href="/tiktaktwist/support.html">Support</a></p>
@@ -967,7 +994,15 @@ function chooseAIMove(s, diff) {
 let state = createState('infinite');
 let history = [];
 let opponentMode = 'ai'; // 'ai' | '2p'
-let aiDifficulty = 'sharp';
+let aiDifficulty = 'clever';
+let gamesFinished = 0;
+function showAppSheet(msg, ct, title) {
+  document.getElementById('appSheetTitle').textContent = title || 'In the free app';
+  document.getElementById('appSheetMsg').textContent = msg;
+  document.getElementById('appSheetGet').href = 'https://apps.apple.com/us/app/tik-tak-twist-tic-tac-toe/id6844680604?pt=129916758&mt=8&ct=' + ct;
+  document.getElementById('appSheet').classList.add('open');
+}
+function hideAppSheet() { document.getElementById('appSheet').classList.remove('open'); }
 let tabletop2P = false;
 let scores = { X: 0, O: 0 };
 let aiBusy = false;
@@ -1052,6 +1087,11 @@ function commitMove(move) {
 
   if (state.outcome) {
     winAnimT0 = performance.now();
+    gamesFinished++;
+    if (gamesFinished === 3) {
+      let seen = false; try { seen = localStorage.getItem('ttt_web_nudge') === '1'; localStorage.setItem('ttt_web_nudge', '1'); } catch (e) {}
+      if (!seen) setTimeout(() => showAppSheet("You've played 3 games. Take Tik Tak Twist with you: it's free, with 160 puzzles and a new Daily Triad every day.", 'web_nudge', 'Enjoying it?'), 1600);
+    }
     if (state.outcome.draw) {
       sfxDraw();
     } else {
@@ -1616,13 +1656,14 @@ function renderThemeDrawer() {
   strip.innerHTML = '';
   THEMES.forEach(t => {
     const btn = document.createElement('button');
-    btn.className = 'theme-card' + (t.id === activeTheme.id ? ' active' : '');
+    const locked = t.id !== THEMES[0].id;
+    btn.className = 'theme-card' + (t.id === activeTheme.id ? ' active' : '') + (locked ? ' locked' : '');
     btn.innerHTML = `<div class="swatches">
       <span class="swatch" style="background:${t.tray}"></span>
       <span class="swatch" style="background:${t.x1}"></span>
       <span class="swatch" style="background:${t.o1}"></span>
-    </div><span>${t.name}</span>`;
-    btn.onclick = () => applyThemeCSS(t);
+    </div><span>${t.name}${locked ? ' 🔒' : ''}</span>`;
+    btn.onclick = locked ? () => showAppSheet(t.name + ' and 20 more board themes are in the free app.', 'web_lock') : () => applyThemeCSS(t);
     strip.appendChild(btn);
   });
 }
@@ -1709,6 +1750,7 @@ function resetMatch(keepScore = true) {
 // Button listeners
 document.querySelectorAll('.mode-pill').forEach(btn => {
   btn.onclick = () => {
+    if (btn.dataset.locked) { showAppSheet(({ stack: 'Stack mode', grid4: 'The 4×4 board', grid5: 'The 5×5 board' }[btn.dataset.mode]) + ' is in the free Tik Tak Twist app for iPhone and iPad.', 'web_lock'); return; }
     document.querySelectorAll('.mode-pill').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
     state = createState(btn.dataset.mode);
@@ -1732,6 +1774,7 @@ document.querySelectorAll('#oppGroup .seg-btn').forEach(btn => {
 
 document.querySelectorAll('#diffGroup .seg-btn').forEach(btn => {
   btn.onclick = () => {
+    if (btn.dataset.locked) { showAppSheet('The ' + (btn.dataset.diff === 'grandmaster' ? 'Grandmaster' : 'Sharp') + ' AI is in the free Tik Tak Twist app for iPhone and iPad.', 'web_lock'); return; }
     document.querySelectorAll('#diffGroup .seg-btn').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
     aiDifficulty = btn.dataset.diff;
@@ -1785,6 +1828,9 @@ document.getElementById('btnHint').onclick = () => {
   }
 };
 
+document.getElementById('appSheetClose').onclick = hideAppSheet;
+document.getElementById('appSheet').addEventListener('click', e => { if (e.target.id === 'appSheet') hideAppSheet(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') hideAppSheet(); });
 document.getElementById('btnReset').onclick = () => resetMatch(true);
 document.getElementById('btnPlayAgain').onclick = () => resetMatch(true);
 
@@ -1794,7 +1840,9 @@ document.getElementById('btnPlayAgain').onclick = () => resetMatch(true);
   const alias = { super: 'ultimate', classic: 'classic3', '4x4': 'grid4', '5x5': 'grid5' };
   const mode = alias[m] || m;
   const pill = mode && document.querySelector('.mode-pill[data-mode="' + mode + '"]');
-  if (pill) {
+  if (pill && pill.dataset.locked) {
+    setTimeout(() => pill.onclick(), 400);
+  } else if (pill) {
     document.querySelectorAll('.mode-pill').forEach(b => b.classList.toggle('active', b === pill));
     state = createState(mode);
     setTimeout(() => pill.scrollIntoView({ inline: 'center', block: 'nearest' }), 0);
