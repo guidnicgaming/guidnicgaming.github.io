@@ -11,8 +11,12 @@
 <meta property="og:title" content="Infinite Tic Tac Toe: play free online, no draws">
 <meta property="og:description" content="Keep 3 marks, the oldest vanishes. Plus Ultimate (Super) tic tac toe. Play vs AI or a friend in your browser.">
 <meta property="og:url" content="https://guidnic.com/tiktaktwist/play/">
-<meta property="og:image" content="https://guidnic.com/assets/tiktaktwist-shot-1.jpg">
+<meta property="og:image" content="https://guidnic.com/assets/og/tiktaktwist-play.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:site_name" content="Guidnic Gaming">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://guidnic.com/assets/og/tiktaktwist-play.jpg">
 <link rel="icon" href="/assets/tiktaktwist-icon.png" type="image/png">
 <link rel="apple-touch-icon" href="/assets/tiktaktwist-icon.png">
 <script type="application/ld+json">
@@ -1851,6 +1855,23 @@ document.getElementById('btnPlayAgain').onclick = () => resetMatch(true);
 applyThemeCSS(THEMES[0]);
 updateUI();
 requestAnimationFrame(render);
+</script>
+<script>
+// Report visits and App Store clicks to the Guidnic portal, like the rest of guidnic.com.
+// Loaded after the page so it never slows the game down.
+window.addEventListener('load', function () {
+  function load(src) { return new Promise(function (ok, fail) { var e = document.createElement('script'); e.src = src; e.onload = ok; e.onerror = fail; document.head.appendChild(e); }); }
+  var boot = window.GuidnicPortal ? Promise.resolve() : load('/assets/portal-config.js').then(function () { return load('/assets/portal-auth.js'); });
+  boot.then(function () {
+    var portal = window.GuidnicPortal;
+    if (!portal) return;
+    portal.logSiteEvent('pageview', 'tik-tak-twist');
+    document.addEventListener('click', function (e) {
+      var a = e.target && e.target.closest ? e.target.closest('a[href*="apps.apple.com"]') : null;
+      if (a) portal.logSiteEvent('appstore_click', 'tik-tak-twist');
+    });
+  }).catch(function () {});
+});
 </script>
 </body>
 </html>
