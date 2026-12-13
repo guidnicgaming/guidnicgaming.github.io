@@ -1,0 +1,1808 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Infinite Tic Tac Toe Online — Play Free, No Draws | Tik Tak Twist</title>
+<meta name="description" content="Play infinite tic tac toe free in your browser: keep 3 marks, the oldest vanishes, so there's never a draw. Plus Ultimate (Super) tic tac toe, Stack, 4×4 and 5×5. Play the AI or a friend. No download, no sign-up.">
+<link rel="canonical" href="https://guidnic.com/tiktaktwist/play/">
+<meta name="apple-itunes-app" content="app-id=6844680604">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Infinite Tic Tac Toe: play free online, no draws">
+<meta property="og:description" content="Keep 3 marks, the oldest vanishes. Plus Ultimate, Stack, 4×4 and 5×5. Play vs AI or a friend in your browser.">
+<meta property="og:url" content="https://guidnic.com/tiktaktwist/play/">
+<meta property="og:image" content="https://guidnic.com/assets/tiktaktwist-shot-1.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/assets/tiktaktwist-icon.png" type="image/png">
+<link rel="apple-touch-icon" href="/assets/tiktaktwist-icon.png">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"VideoGame","name":"Tik Tak Twist: Infinite Tic Tac Toe","url":"https://guidnic.com/tiktaktwist/play/","description":"Free online infinite tic tac toe with no draws, plus Ultimate, Stack, 4x4 and 5x5 modes. Play the AI or a friend.","genre":["Puzzle","Board game","Strategy"],"gamePlatform":["Web browser","iPhone","iPad"],"applicationCategory":"Game","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"publisher":{"@type":"Organization","name":"Guidnic Gaming","url":"https://guidnic.com/"},"sameAs":["https://apps.apple.com/us/app/tik-tak-twist-tic-tac-toe/id6844680604"]}
+</script>
+<style>
+  :root {
+    --bg-top: #14233a;
+    --bg-bot: #0b1220;
+    --tray: #17243a;
+    --pocket: #0e1829;
+    --divider: #c8a25a;
+    --accent: #f2a51f;
+    --x1: #f5ad28;
+    --x2: #e35d3f;
+    --xglow: #f28430;
+    --o1: #62e7f7;
+    --o2: #269fb0;
+    --oglow: #4cd4e8;
+    --ink: #f8f4ec;
+    --muted: #8ea0ba;
+    --card-bg: rgba(255, 255, 255, 0.06);
+    --card-border: rgba(255, 255, 255, 0.11);
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Rounded", "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+    color: var(--ink);
+    background: radial-gradient(circle at 50% 18%, var(--bg-top) 0%, var(--bg-bot) 85%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    padding: 16px 16px 0;
+    transition: background 0.45s ease, color 0.35s ease;
+  }
+
+  .app-shell {
+    width: 100%;
+    max-width: 440px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+  }
+
+  /* Brand Header */
+  .brand-row {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 2px;
+  }
+
+  .brand-title {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+  }
+
+  .brand-title .brand-name {
+    color: inherit;
+    text-decoration: none;
+    margin: 0;
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: -0.4px;
+  }
+
+  .brand-badge {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.7px;
+    text-transform: uppercase;
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: rgba(242, 165, 31, 0.16);
+    color: var(--accent);
+    border: 1px solid rgba(242, 165, 31, 0.3);
+  }
+
+  .icon-btn {
+    height: 36px;
+    min-width: 36px;
+    padding: 0 11px;
+    border-radius: 999px;
+    border: 1px solid var(--card-border);
+    background: var(--card-bg);
+    color: var(--ink);
+    font-size: 13px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    cursor: pointer;
+    backdrop-filter: blur(10px);
+    transition: transform 0.12s ease, background 0.2s ease, border-color 0.2s ease;
+  }
+  .icon-btn:hover { background: rgba(255,255,255,0.12); }
+  .icon-btn:active { transform: scale(0.95); }
+  .icon-btn.active {
+    border-color: var(--accent);
+    background: rgba(242, 165, 31, 0.18);
+    color: var(--accent);
+  }
+
+  /* Mode Strip */
+  .mode-strip {
+    width: 100%;
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding: 2px;
+    scrollbar-width: none;
+  }
+  .mode-strip::-webkit-scrollbar { display: none; }
+
+  .mode-pill {
+    flex: 0 0 auto;
+    padding: 7px 13px;
+    border-radius: 999px;
+    border: 1px solid var(--card-border);
+    background: var(--card-bg);
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .mode-pill.active {
+    color: var(--ink);
+    border-color: var(--accent);
+    background: rgba(242, 165, 31, 0.18);
+    box-shadow: 0 0 16px rgba(242, 165, 31, 0.18);
+  }
+
+  /* Opponent & Difficulty Bar */
+  .controls-row {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .seg-group {
+    display: inline-flex;
+    padding: 3px;
+    border-radius: 999px;
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+  }
+  .seg-btn {
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 700;
+    padding: 5px 11px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all 0.18s ease;
+  }
+  .seg-btn.active {
+    background: var(--accent);
+    color: #111827;
+  }
+
+  /* Score & Turn HUD */
+  .hud-bar {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 14px;
+    border-radius: 18px;
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    backdrop-filter: blur(12px);
+    transition: transform 0.35s ease;
+  }
+  .hud-bar.flipped { transform: rotate(180deg); }
+
+  .score-chip {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 11px;
+    border-radius: 12px;
+    border: 1.5px solid transparent;
+    transition: all 0.22s ease;
+  }
+  .score-chip.active-x {
+    border-color: var(--x1);
+    background: rgba(245, 173, 40, 0.14);
+    box-shadow: 0 0 14px rgba(242, 132, 48, 0.25);
+  }
+  .score-chip.active-o {
+    border-color: var(--o1);
+    background: rgba(98, 231, 247, 0.14);
+    box-shadow: 0 0 14px rgba(76, 212, 232, 0.25);
+  }
+
+  .mark-dot-x {
+    font-weight: 900;
+    font-size: 16px;
+    background: linear-gradient(135deg, var(--x1), var(--x2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .mark-dot-o {
+    font-weight: 900;
+    font-size: 16px;
+    background: linear-gradient(135deg, var(--o1), var(--o2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .score-num { font-size: 18px; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .turn-status { font-size: 12.5px; font-weight: 700; color: var(--muted); text-align: center; flex: 1; padding: 0 6px; }
+
+  /* Stack Reserve Tray */
+  .stack-tray {
+    width: 100%;
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 12px;
+    border-radius: 16px;
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    gap: 8px;
+  }
+  .stack-tray.visible { display: flex; }
+
+  .reserve-group { display: flex; align-items: center; gap: 6px; }
+  .reserve-btn {
+    border: 1.5px solid var(--card-border);
+    background: rgba(0, 0, 0, 0.2);
+    color: var(--ink);
+    border-radius: 12px;
+    padding: 6px 10px;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    transition: all 0.15s ease;
+  }
+  .reserve-btn:disabled { opacity: 0.28; cursor: not-allowed; }
+  .reserve-btn.selected {
+    border-color: var(--accent);
+    background: rgba(242, 165, 31, 0.22);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 14px rgba(242, 165, 31, 0.25);
+  }
+  .stack-hint-text { font-size: 11.5px; color: var(--muted); font-weight: 600; text-align: right; }
+
+  /* Board Canvas Container */
+  .board-wrap {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    max-width: 400px;
+    border-radius: 28px;
+    padding: 0;
+    filter: drop-shadow(0 22px 44px rgba(0, 0, 0, 0.45));
+  }
+
+  canvas#board {
+    width: 100%;
+    height: 100%;
+    display: block;
+    border-radius: 28px;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+
+  /* Action Dock */
+  .action-dock {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .dock-btn {
+    flex: 1;
+    height: 44px;
+    border-radius: 15px;
+    border: 1px solid var(--card-border);
+    background: var(--card-bg);
+    color: var(--ink);
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: all 0.15s ease;
+  }
+  .dock-btn:hover { background: rgba(255,255,255,0.12); }
+  .dock-btn:active { transform: scale(0.96); }
+  .dock-btn.primary {
+    background: linear-gradient(135deg, var(--x1), var(--x2));
+    color: #14100d;
+    border-color: transparent;
+    font-weight: 800;
+  }
+
+  /* Theme Drawer */
+  .theme-strip {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 7px;
+    padding: 10px;
+    border-radius: 18px;
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    display: none;
+  }
+  .theme-strip.open { display: grid; }
+
+  .theme-card {
+    padding: 8px 8px;
+    border-radius: 12px;
+    border: 1.5px solid var(--card-border);
+    background: rgba(0,0,0,0.18);
+    color: var(--ink);
+    font-size: 11.5px;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 5px;
+    transition: all 0.15s ease;
+  }
+  .theme-card.active { border-color: var(--accent); box-shadow: 0 0 12px rgba(242,165,31,0.22); }
+  .swatches { display: flex; gap: 4px; }
+  .swatch { width: 13px; height: 13px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.25); }
+
+  .rule-caption {
+    font-size: 12px;
+    color: var(--muted);
+    text-align: center;
+    line-height: 1.4;
+    padding: 0 8px;
+  }
+
+  .win-banner {
+    position: absolute;
+    left: 50%;
+    bottom: 14px;
+    transform: translateX(-50%) translateY(16px);
+    opacity: 0;
+    pointer-events: none;
+    background: rgba(12, 19, 34, 0.92);
+    border: 1.5px solid var(--accent);
+    color: #fff;
+    padding: 10px 18px;
+    border-radius: 999px;
+    font-size: 14px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+    transition: all 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    white-space: nowrap;
+  }
+  .win-banner.show {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translateX(-50%) translateY(0);
+  }
+  .win-banner button {
+    border: none;
+    border-radius: 999px;
+    padding: 6px 13px;
+    background: linear-gradient(135deg, var(--x1), var(--x2));
+    color: #14100d;
+    font-weight: 800;
+    font-size: 12.5px;
+    cursor: pointer;
+  }
+
+  .app-cta { width:100%; display:flex; align-items:center; gap:12px; padding:10px 12px; border-radius:16px; background:var(--card-bg); border:1px solid var(--card-border); color:var(--ink); text-decoration:none; transition:transform .2s ease, border-color .2s ease, box-shadow .2s ease; }
+  .app-cta img { border-radius:11px; flex:none; }
+  .app-cta-text { display:flex; flex-direction:column; gap:2px; font-size:12px; color:var(--muted); flex:1; min-width:0; }
+  .app-cta-text strong { font-size:14px; color:var(--ink); }
+  .app-cta-btn { flex:none; padding:8px 13px; border-radius:999px; font-weight:800; font-size:13px; color:#14100d; background:linear-gradient(135deg, var(--x1), var(--x2)); }
+  .app-cta.pulse { border-color:var(--accent); box-shadow:0 0 18px rgba(242,165,31,.35); transform:scale(1.02); }
+  .seo { width:100%; max-width:640px; margin:40px auto 0; padding:24px 4px 48px; border-top:1px solid var(--card-border); font-size:15px; line-height:1.6; color:var(--ink); user-select:text; }
+  .seo * { user-select:text; }
+  .seo h1 { font-size:24px; line-height:1.25; margin:0 0 10px; letter-spacing:-.3px; }
+  .seo h2 { font-size:18px; margin:28px 0 8px; }
+  .seo h3 { font-size:15px; margin:18px 0 4px; }
+  .seo p, .seo li { color:var(--muted); }
+  .seo strong { color:var(--ink); }
+  .seo .lead { font-size:16px; }
+  .seo a { color:var(--accent); }
+  .seo ol { padding-left:20px; }
+  .seo .foot { margin-top:32px; font-size:13px; }
+  .brand-title .brand-name { white-space:nowrap; }
+  @media (max-width: 420px) { .brand-badge { display:none; } .brand-title .brand-name { font-size:20px; } }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <!-- Header -->
+  <div class="brand-row">
+    <div class="brand-title">
+      <a class="brand-name" href="/tiktaktwist/">Tik Tak Twist</a>
+      <span class="brand-badge">Free · Online</span>
+    </div>
+    <div style="display:flex;gap:6px;">
+      <button id="btnSound" class="icon-btn active" title="Toggle procedural audio">🔊</button>
+      <button id="btnTabletop" class="icon-btn" title="180° Face-to-Face Tabletop HUD (2P)">⇅ 2P</button>
+      <button id="btnThemes" class="icon-btn" title="Switch Procedural Theme">🎨</button>
+    </div>
+  </div>
+
+  <!-- Theme Picker Drawer -->
+  <div id="themeStrip" class="theme-strip"></div>
+
+  <!-- Mode Selector -->
+  <div class="mode-strip" id="modeStrip">
+    <button class="mode-pill active" data-mode="infinite">✨ Infinite</button>
+    <button class="mode-pill" data-mode="classic3">Classic 3×3</button>
+    <button class="mode-pill" data-mode="stack">👑 Stack</button>
+    <button class="mode-pill" data-mode="ultimate">❖ Ultimate 9</button>
+    <button class="mode-pill" data-mode="grid4">4×4 Align-4</button>
+    <button class="mode-pill" data-mode="grid5">5×5 Align-4</button>
+  </div>
+
+  <!-- Opponent & AI Difficulty -->
+  <div class="controls-row">
+    <div class="seg-group" id="oppGroup">
+      <button class="seg-btn active" data-opp="ai">vs AI</button>
+      <button class="seg-btn" data-opp="2p">2 Players</button>
+    </div>
+    <div class="seg-group" id="diffGroup">
+      <button class="seg-btn" data-diff="breezy">Breezy</button>
+      <button class="seg-btn" data-diff="clever">Clever</button>
+      <button class="seg-btn active" data-diff="sharp">Sharp</button>
+      <button class="seg-btn" data-diff="grandmaster">GM</button>
+    </div>
+  </div>
+
+  <!-- Face-to-Face Mirror Top HUD (only visible in 2P Tabletop mode) -->
+  <div id="topMirrorHud" class="hud-bar flipped" style="display:none;">
+    <div class="score-chip" id="topChipO"><span class="mark-dot-o">O</span><span class="score-num" id="topScoreO">0</span></div>
+    <div class="turn-status" id="topStatus">Player O</div>
+    <div class="score-chip" id="topChipX"><span class="mark-dot-x">X</span><span class="score-num" id="topScoreX">0</span></div>
+  </div>
+
+  <!-- Main HUD -->
+  <div class="hud-bar" id="mainHud">
+    <div class="score-chip active-x" id="chipX"><span class="mark-dot-x">X</span><span class="score-num" id="scoreX">0</span></div>
+    <div class="turn-status" id="turnStatus">Your turn (X)</div>
+    <div class="score-chip" id="chipO"><span class="mark-dot-o">O</span><span class="score-num" id="scoreO">0</span></div>
+  </div>
+
+  <!-- Stack Piece Reserve Bar -->
+  <div class="stack-tray" id="stackTray">
+    <div class="reserve-group" id="reserveButtons"></div>
+    <div class="stack-hint-text" id="stackHintText">Pick size or tap own piece to lift</div>
+  </div>
+
+  <!-- Luminous Tactile Board -->
+  <div class="board-wrap">
+    <canvas id="board" width="800" height="800"></canvas>
+    <div class="win-banner" id="winBanner">
+      <span id="winBannerText">X Wins!</span>
+      <button id="btnPlayAgain">Play Again</button>
+    </div>
+  </div>
+
+  <!-- Action Dock -->
+  <div class="action-dock">
+    <button class="dock-btn" id="btnUndo">↩ Undo</button>
+    <button class="dock-btn" id="btnHint">💡 Hint</button>
+    <button class="dock-btn primary" id="btnReset">↻ New Match</button>
+  </div>
+
+  <div class="rule-caption" id="ruleCaption">
+    <strong>Infinite Mode:</strong> Hold at most 3 marks. Placing a 4th dissolves your glowing oldest mark — draws are impossible!
+  </div>
+  <a class="app-cta" id="appCta" href="https://apps.apple.com/us/app/tik-tak-twist-tic-tac-toe/id6844680604?pt=129916758&ct=web_play&mt=8" target="_blank" rel="noopener">
+    <img src="/assets/tiktaktwist-icon.png" alt="" width="44" height="44">
+    <span class="app-cta-text"><strong>Get the free iPhone &amp; iPad app</strong><span>160 puzzles · Daily Triad · 21 board themes · offline</span></span>
+    <span class="app-cta-btn">App Store</span>
+  </a>
+</div>
+
+<main class="seo">
+  <h1>Play infinite tic tac toe online, free</h1>
+  <p class="lead">This is the tic tac toe from the viral videos: each player keeps only <strong>three marks</strong>. Place a fourth and your <strong>oldest one vanishes</strong>, so the board never fills up and the game never ends in a draw. Play the computer at four levels, or pass the device to a friend. No download and no sign-up.</p>
+
+  <h2>How to play infinite tic tac toe</h2>
+  <ol>
+    <li>X goes first. Take turns placing one mark on any empty square.</li>
+    <li>You can hold at most three marks. When you place your fourth, your oldest mark disappears. The mark about to go is shown faded.</li>
+    <li>Get three in a row (across, down or diagonal) to win. Because marks keep vanishing, there are no draws.</li>
+  </ol>
+  <p><strong>Tip:</strong> watch which of your opponent's marks is about to fade. The best traps threaten two lines at once, timed so their blocking mark is the one that vanishes.</p>
+
+  <h2>Ultimate (super) tic tac toe rules</h2>
+  <p>Ultimate tic tac toe is nine small boards inside one big board. The square you play in sends your opponent to the matching small board. Win a small board to claim that square on the big board, and win three small boards in a row to win the game. If you're sent to a board that's already finished, you can play anywhere.</p>
+
+  <h2>Stack, 4×4 and 5×5</h2>
+  <p><strong>Stack:</strong> each player has small, medium and large pieces. A bigger piece can cover a smaller one, including your opponent's, and you can lift your own top piece to move it. <strong>4×4 and 5×5:</strong> bigger boards where you need four in a row.</p>
+
+  <h2>FAQ</h2>
+  <h3>Can infinite tic tac toe end in a draw?</h3>
+  <p>No. Every player only ever has three marks on the board, so there's always a free square and the game continues until someone gets three in a row.</p>
+  <h3>Is there a winning strategy?</h3>
+  <p>With perfect play the first player has the edge, but it's much harder to see than in classic tic tac toe. Try beating the Grandmaster AI above.</p>
+  <h3>Is there an app?</h3>
+  <p>Yes. <a href="https://apps.apple.com/us/app/tik-tak-twist-tic-tac-toe/id6844680604?pt=129916758&ct=web_play&mt=8" target="_blank" rel="noopener">Tik Tak Twist on the App Store</a> is free on iPhone and iPad, with 160 solver-checked puzzles, a free Daily Triad, Game Center leaderboards, 21 board themes and no subscriptions. <a href="/tiktaktwist/">More about the app</a>.</p>
+  <p class="foot">Made by <a href="/">Guidnic Gaming</a> · <a href="/tiktaktwist/privacy.html">Privacy</a> · <a href="/tiktaktwist/support.html">Support</a></p>
+</main>
+
+
+<script>
+// ============================================================================
+// 1. PROCEDURAL THEMES (Previewing 6 of our 21 Guidnic Procedural Themes)
+// ============================================================================
+const THEMES = [
+  {
+    id: 'midnight-atelier', name: 'Midnight Atelier', isLight: false,
+    bgTop: '#14233a', bgBot: '#0b1220', tray: '#17243a', trayEdge: '#273a59',
+    pocket: '#0e1829', pocketInner: '#09101d', divider: '#c8a25a', accent: '#f2a51f',
+    x1: '#f7b93e', x2: '#e35d3f', xglow: 'rgba(242,132,48,0.52)',
+    o1: '#75f0ff', o2: '#239fb0', oglow: 'rgba(76,212,232,0.52)',
+    ink: '#f8f4ec', muted: '#8ea0ba'
+  },
+  {
+    id: 'neon-prism', name: 'Neon Prism', isLight: false,
+    bgTop: '#140c29', bgBot: '#06040e', tray: '#16102b', trayEdge: '#2f2059',
+    pocket: '#0b0718', pocketInner: '#060410', divider: '#7a5cff', accent: '#ff3e9d',
+    x1: '#ff69b4', x2: '#ff2463', xglow: 'rgba(255,62,157,0.65)',
+    o1: '#59f8ff', o2: '#0099ff', oglow: 'rgba(46,230,255,0.65)',
+    ink: '#f7f5ff', muted: '#9b90c2'
+  },
+  {
+    id: 'walnut-brass', name: 'Walnut & Brass', isLight: false,
+    bgTop: '#2e2017', bgBot: '#160f0a', tray: '#3d2a1e', trayEdge: '#5c4130',
+    pocket: '#241811', pocketInner: '#18100b', divider: '#d4af6a', accent: '#e2ba6c',
+    x1: '#f5d284', x2: '#ba893a', xglow: 'rgba(223,177,94,0.45)',
+    o1: '#fbf5ea', o2: '#c9bba4', oglow: 'rgba(232,220,200,0.42)',
+    ink: '#fbf6ee', muted: '#b8a38f'
+  },
+  {
+    id: 'porcelain-kintsugi', name: 'Kintsugi', isLight: true,
+    bgTop: '#f7f4ee', bgBot: '#e7e1d6', tray: '#ffffff', trayEdge: '#dfd8ca',
+    pocket: '#f0ece4', pocketInner: '#e2dcd0', divider: '#d4a847', accent: '#c99a36',
+    x1: '#de5252', x2: '#a12525', xglow: 'rgba(196,59,59,0.34)',
+    o1: '#3a6db5', o2: '#1b3b6b', oglow: 'rgba(42,84,142,0.34)',
+    ink: '#1f2229', muted: '#6b707d'
+  },
+  {
+    id: 'kyoto-hinoki', name: 'Kyoto Hinoki', isLight: true,
+    bgTop: '#f5ecdc', bgBot: '#e3d3b6', tray: '#eadcc2', trayEdge: '#cfb993',
+    pocket: '#dccba9', pocketInner: '#cdb892', divider: '#a68b63', accent: '#d14334',
+    x1: '#e65a49', x2: '#b32d20', xglow: 'rgba(217,72,56,0.35)',
+    o1: '#3b5c8f', o2: '#1e3357', oglow: 'rgba(59,94,148,0.35)',
+    ink: '#262018', muted: '#746652'
+  },
+  {
+    id: 'harbor-sea-glass', name: 'Sea Glass', isLight: false,
+    bgTop: '#1a313b', bgBot: '#0e1b22', tray: '#213a46', trayEdge: '#325666',
+    pocket: '#14262f', pocketInner: '#0d1b22', divider: '#7fb4b8', accent: '#f2b159',
+    x1: '#fac773', x2: '#d98038', xglow: 'rgba(237,162,80,0.48)',
+    o1: '#86ede1', o2: '#2a929b', oglow: 'rgba(92,207,195,0.48)',
+    ink: '#f0f7f6', muted: '#90b1b5'
+  }
+];
+
+let activeTheme = THEMES[0];
+
+// ============================================================================
+// 2. PROCEDURAL WEB AUDIO ENGINE (Warm Tactile Marimba / Ceramic SFX)
+// ============================================================================
+let soundEnabled = true;
+let audioCtx = null;
+
+function ensureAudio() {
+  if (!soundEnabled) return null;
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+  return audioCtx;
+}
+
+function playTone(freq, duration = 0.14, type = 'sine', gain = 0.12, delay = 0) {
+  const ctx = ensureAudio();
+  if (!ctx) return;
+  const t = ctx.currentTime + delay;
+  const osc = ctx.createOscillator();
+  const g = ctx.createGain();
+  osc.type = type;
+  osc.frequency.setValueAtTime(freq, t);
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(gain, t + 0.012);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + duration);
+  osc.connect(g);
+  g.connect(ctx.destination);
+  osc.start(t);
+  osc.stop(t + duration + 0.02);
+}
+
+function sfxPlace(mark, isStack = false) {
+  const base = mark === 'X' ? 392 : 493.88; // G4 / B4
+  playTone(base, 0.12, 'triangle', 0.14, 0);
+  playTone(base * (isStack ? 1.5 : 2.0), 0.09, 'sine', 0.06, 0.015);
+}
+
+function sfxVanish() {
+  playTone(660, 0.18, 'sine', 0.05, 0);
+  playTone(520, 0.22, 'sine', 0.04, 0.04);
+}
+
+function sfxWin() {
+  [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+    playTone(f, 0.36, 'triangle', 0.12, i * 0.075);
+  });
+}
+
+function sfxDraw() {
+  playTone(349.23, 0.18, 'sine', 0.09, 0);
+  playTone(311.13, 0.26, 'sine', 0.09, 0.11);
+}
+
+// ============================================================================
+// 3. UNIFIED ENGINE (Matches Engine.swift Across All 6 Modes!)
+// ============================================================================
+const LINES3 = [
+  [0,1,2],[3,4,5],[6,7,8],
+  [0,3,6],[1,4,7],[2,5,8],
+  [0,4,8],[2,4,6]
+];
+const LINES4 = [
+  [0,1,2,3],[4,5,6,7],[8,9,10,11],[12,13,14,15],
+  [0,4,8,12],[1,5,9,13],[2,6,10,14],[3,7,11,15],
+  [0,5,10,15],[3,6,9,12]
+];
+const LINES5 = (() => {
+  const res = [];
+  for (let r=0; r<5; r++) for (let c=0; c<=1; c++) res.push([r*5+c, r*5+c+1, r*5+c+2, r*5+c+3]);
+  for (let c=0; c<5; c++) for (let r=0; r<=1; r++) res.push([r*5+c, (r+1)*5+c, (r+2)*5+c, (r+3)*5+c]);
+  for (let r=0; r<=1; r++) for (let c=0; c<=1; c++) res.push([r*5+c, (r+1)*5+c+1, (r+2)*5+c+2, (r+3)*5+c+3]);
+  for (let r=0; r<=1; r++) for (let c=3; c<5; c++) res.push([r*5+c, (r+1)*5+c-1, (r+2)*5+c-2, (r+3)*5+c-3]);
+  return res;
+})();
+
+const MODE_CAPTIONS = {
+  infinite: '<strong>Infinite Mode:</strong> Hold at most 3 marks. Placing a 4th dissolves your glowing oldest mark — draws are impossible!',
+  classic3: '<strong>Classic 3×3:</strong> Timeless three-in-a-row with randomized, human-feeling AI.',
+  grid4: '<strong>Extended 4×4:</strong> Connect four in a row across rows, columns, or main diagonals.',
+  grid5: '<strong>Extended 5×5:</strong> Connect four anywhere across a wide 5×5 arena.',
+  stack: '<strong>Stack Mode:</strong> Place Small, Medium, or Large crowns over smaller pieces — or lift your own top crown to move it!',
+  ultimate: '<strong>Ultimate 9-Board:</strong> Your cell pick sends your opponent to that matching sub-board. Win 3 macro boards in a row!'
+};
+
+function opp(m) { return m === 'X' ? 'O' : 'X'; }
+
+function findWin(grid, lines, mark) {
+  for (const line of lines) {
+    if (line.every(i => grid[i] === mark)) return { winner: mark, cells: line };
+  }
+  return null;
+}
+
+function createState(mode) {
+  return {
+    mode,
+    turn: 'X',
+    outcome: null, // null | { winner:'X'|'O', cells:[...] } | { draw:true }
+    moveCount: 0,
+    cells: mode === 'grid4' ? Array(16).fill(null) : (mode === 'grid5' ? Array(25).fill(null) : Array(9).fill(null)),
+    xQueue: [],
+    oQueue: [],
+    lastVanished: null,
+    stacks: Array.from({length: 9}, () => []),
+    reserve: { X: [2, 2, 2], O: [2, 2, 2] },
+    subBoards: Array.from({length: 9}, () => Array(9).fill(null)),
+    subWinners: Array(9).fill(null),
+    subDrawn: Array(9).fill(false),
+    activeSub: null,
+    lastMove: null
+  };
+}
+
+function cloneState(s) {
+  return {
+    mode: s.mode,
+    turn: s.turn,
+    outcome: s.outcome ? { ...s.outcome, cells: s.outcome.cells ? [...s.outcome.cells] : undefined } : null,
+    moveCount: s.moveCount,
+    cells: [...s.cells],
+    xQueue: [...s.xQueue],
+    oQueue: [...s.oQueue],
+    lastVanished: s.lastVanished,
+    stacks: s.stacks.map(st => st.map(p => ({ ...p }))),
+    reserve: { X: [...s.reserve.X], O: [...s.reserve.O] },
+    subBoards: s.subBoards.map(b => [...b]),
+    subWinners: [...s.subWinners],
+    subDrawn: [...s.subDrawn],
+    activeSub: s.activeSub,
+    lastMove: s.lastMove ? { ...s.lastMove } : null
+  };
+}
+
+function nextVanishCell(s, mark) {
+  if (s.mode !== 'infinite') return null;
+  const q = mark === 'X' ? s.xQueue : s.oQueue;
+  return q.length >= 3 ? q[0] : null;
+}
+
+function legalMoves(s) {
+  if (s.outcome) return [];
+  if (['classic3', 'grid4', 'grid5', 'infinite'].includes(s.mode)) {
+    const out = [];
+    for (let i = 0; i < s.cells.length; i++) if (s.cells[i] === null) out.push({ type: 'place', cell: i });
+    return out;
+  }
+  if (s.mode === 'stack') {
+    const out = [];
+    const res = s.reserve[s.turn];
+    for (let sz = 0; sz < 3; sz++) {
+      if (res[sz] <= 0) continue;
+      for (let c = 0; c < 9; c++) {
+        const top = s.stacks[c][s.stacks[c].length - 1];
+        if (!top || sz > top.size) out.push({ type: 'stackPlace', size: sz, to: c });
+      }
+    }
+    for (let from = 0; from < 9; from++) {
+      const top = s.stacks[from][s.stacks[from].length - 1];
+      if (!top || top.owner !== s.turn) continue;
+      for (let to = 0; to < 9; to++) {
+        if (to === from) continue;
+        const dst = s.stacks[to][s.stacks[to].length - 1];
+        if (!dst || top.size > dst.size) out.push({ type: 'stackMove', from, to });
+      }
+    }
+    return out;
+  }
+  if (s.mode === 'ultimate') {
+    const out = [];
+    const isOpen = b => s.subWinners[b] === null && !s.subDrawn[b];
+    if (s.activeSub !== null && isOpen(s.activeSub)) {
+      for (let c = 0; c < 9; c++) if (s.subBoards[s.activeSub][c] === null) out.push({ type: 'ultimate', board: s.activeSub, cell: c });
+    } else {
+      for (let b = 0; b < 9; b++) if (isOpen(b)) {
+        for (let c = 0; c < 9; c++) if (s.subBoards[b][c] === null) out.push({ type: 'ultimate', board: b, cell: c });
+      }
+    }
+    return out;
+  }
+  return [];
+}
+
+function applyMove(orig, move) {
+  const s = cloneState(orig);
+  s.lastVanished = null;
+  s.lastMove = move;
+  s.moveCount++;
+
+  if (move.type === 'place') {
+    if (s.mode === 'infinite') {
+      const q = s.turn === 'X' ? s.xQueue : s.oQueue;
+      if (q.length >= 3) {
+        const old = q.shift();
+        s.cells[old] = null;
+        s.lastVanished = old;
+      }
+      s.cells[move.cell] = s.turn;
+      q.push(move.cell);
+      const win = findWin(s.cells, LINES3, s.turn);
+      if (win) s.outcome = win;
+      else s.turn = opp(s.turn);
+    } else {
+      const lines = s.mode === 'grid4' ? LINES4 : (s.mode === 'grid5' ? LINES5 : LINES3);
+      s.cells[move.cell] = s.turn;
+      const win = findWin(s.cells, lines, s.turn);
+      if (win) s.outcome = win;
+      else if (!s.cells.includes(null)) s.outcome = { draw: true };
+      else s.turn = opp(s.turn);
+    }
+    return s;
+  }
+
+  if (move.type === 'stackPlace') {
+    s.reserve[s.turn][move.size]--;
+    s.stacks[move.to].push({ owner: s.turn, size: move.size });
+    const tops = s.stacks.map(st => st.length ? st[st.length - 1].owner : null);
+    const w = findWin(tops, LINES3, s.turn) || findWin(tops, LINES3, opp(s.turn));
+    if (w) s.outcome = w;
+    else s.turn = opp(s.turn);
+    return s;
+  }
+
+  if (move.type === 'stackMove') {
+    const piece = s.stacks[move.from].pop();
+    const midTops = s.stacks.map(st => st.length ? st[st.length - 1].owner : null);
+    const exposedOpp = findWin(midTops, LINES3, opp(s.turn));
+    s.stacks[move.to].push(piece);
+    const tops = s.stacks.map(st => st.length ? st[st.length - 1].owner : null);
+    if (exposedOpp && findWin(tops, LINES3, opp(s.turn))) {
+      s.outcome = findWin(tops, LINES3, opp(s.turn));
+    } else {
+      const w = findWin(tops, LINES3, s.turn) || findWin(tops, LINES3, opp(s.turn));
+      if (w) s.outcome = w;
+      else s.turn = opp(s.turn);
+    }
+    return s;
+  }
+
+  if (move.type === 'ultimate') {
+    s.subBoards[move.board][move.cell] = s.turn;
+    const sw = findWin(s.subBoards[move.board], LINES3, s.turn);
+    if (sw) s.subWinners[move.board] = s.turn;
+    else if (!s.subBoards[move.board].includes(null)) s.subDrawn[move.board] = true;
+
+    const mw = findWin(s.subWinners, LINES3, s.turn);
+    const isOpen = b => s.subWinners[b] === null && !s.subDrawn[b];
+    if (mw) { s.outcome = mw; s.activeSub = null; }
+    else if (![0,1,2,3,4,5,6,7,8].some(isOpen)) { s.outcome = { draw: true }; s.activeSub = null; }
+    else {
+      s.activeSub = isOpen(move.cell) ? move.cell : null;
+      s.turn = opp(s.turn);
+    }
+    return s;
+  }
+  return s;
+}
+
+// ============================================================================
+// 4. ADAPTIVE AI (Alpha-Beta Negamax + Randomized Top-K)
+// ============================================================================
+function evalGrid(grid, lines, me, centerIdx) {
+  const o = opp(me);
+  let sc = 0;
+  if (centerIdx !== null && grid[centerIdx]) sc += grid[centerIdx] === me ? 12 : -12;
+  for (const line of lines) {
+    let mc = 0, oc = 0;
+    for (const i of line) { if (grid[i] === me) mc++; else if (grid[i] === o) oc++; }
+    if (mc > 0 && oc === 0) sc += (line.length === 4 ? (mc === 3 ? 85 : mc === 2 ? 18 : 3) : (mc === 2 ? 32 : 7));
+    else if (oc > 0 && mc === 0) sc -= (line.length === 4 ? (oc === 3 ? 95 : oc === 2 ? 20 : 3) : (oc === 2 ? 36 : 7));
+  }
+  return sc;
+}
+
+function evalHeuristic(s, me) {
+  if (s.mode === 'classic3' || s.mode === 'infinite') return evalGrid(s.cells, LINES3, me, 4);
+  if (s.mode === 'grid4') return evalGrid(s.cells, LINES4, me, null);
+  if (s.mode === 'grid5') return evalGrid(s.cells, LINES5, me, 12);
+  if (s.mode === 'stack') {
+    const tops = s.stacks.map(st => st.length ? st[st.length - 1].owner : null);
+    let sc = evalGrid(tops, LINES3, me, 4);
+    for (let i = 0; i < 9; i++) {
+      const top = s.stacks[i][s.stacks[i].length - 1];
+      if (top) sc += (top.owner === me ? 1 : -1) * (top.size + 1) * (i === 4 ? 8 : 4);
+    }
+    sc += (s.reserve[me][2] - s.reserve[opp(me)][2]) * 10;
+    return sc;
+  }
+  if (s.mode === 'ultimate') {
+    let sc = evalGrid(s.subWinners, LINES3, me, 4) * 14;
+    for (let b = 0; b < 9; b++) {
+      if (s.subWinners[b]) sc += (s.subWinners[b] === me ? 1 : -1) * (b === 4 ? 120 : ([0,2,6,8].includes(b) ? 80 : 55));
+      else if (!s.subDrawn[b]) sc += evalGrid(s.subBoards[b], LINES3, me, 4);
+    }
+    if (s.activeSub === null) sc += 18;
+    return sc;
+  }
+  return 0;
+}
+
+function negamax(s, perspective, depth, alpha, beta, ply) {
+  if (s.outcome) {
+    if (s.outcome.draw) return 0;
+    return s.outcome.winner === perspective ? (10000 - ply) : (-10000 + ply);
+  }
+  if (depth <= 0) return evalHeuristic(s, perspective);
+  const moves = legalMoves(s);
+  if (!moves.length) return 0;
+  let best = -100000;
+  for (const m of moves) {
+    const next = applyMove(s, m);
+    const val = -negamax(next, opp(perspective), depth - 1, -beta, -alpha, ply + 1);
+    if (val > best) best = val;
+    if (best > alpha) alpha = best;
+    if (alpha >= beta) break;
+  }
+  return best;
+}
+
+function chooseAIMove(s, diff) {
+  const moves = legalMoves(s);
+  if (!moves.length) return null;
+  if (moves.length === 1) return moves[0];
+
+  // Immediate win check
+  const wins = moves.filter(m => { const n = applyMove(s, m); return n.outcome && n.outcome.winner === s.turn; });
+  if (wins.length && (diff !== 'breezy' || Math.random() < 0.6)) {
+    return wins[Math.floor(Math.random() * wins.length)];
+  }
+  if (diff === 'breezy') return moves[Math.floor(Math.random() * moves.length)];
+
+  const depthMap = {
+    clever:      { classic3: 3, infinite: 3, grid4: 2, grid5: 2, stack: 2, ultimate: 2 },
+    sharp:       { classic3: 6, infinite: 5, grid4: 3, grid5: 2, stack: 2, ultimate: 2 },
+    grandmaster: { classic3: 9, infinite: 6, grid4: 4, grid5: 2, stack: 3, ultimate: 3 }
+  };
+  let depth = depthMap[diff][s.mode] || 3;
+  if (s.mode === 'ultimate' && moves.length > 18) depth = Math.min(depth, 2);
+  if (s.mode === 'stack' && moves.length > 26) depth = Math.min(depth, 2);
+
+  const scored = moves.map(m => {
+    const next = applyMove(s, m);
+    return { move: m, score: -negamax(next, opp(s.turn), depth - 1, -100000, 100000, 1) };
+  }).sort((a, b) => b.score - a.score);
+
+  const bestScore = scored[0].score;
+  if (diff === 'grandmaster') {
+    const tol = Math.abs(bestScore) > 5000 ? 0 : 2;
+    const pool = scored.filter(x => x.score >= bestScore - tol);
+    return pool[Math.floor(Math.random() * pool.length)].move;
+  }
+  if (diff === 'sharp') {
+    const pool = scored.filter(x => x.score >= bestScore - (bestScore > 5000 ? 0 : 14)).slice(0, 2);
+    return pool[Math.floor(Math.random() * pool.length)].move;
+  }
+  const pool = scored.slice(0, Math.min(3, scored.length));
+  return pool[Math.floor(Math.random() * pool.length)].move;
+}
+
+// ============================================================================
+// 5. APP CONTROLLER & CANVAS RENDERER ("LUMINOUS TACTILE CRAFT")
+// ============================================================================
+let state = createState('infinite');
+let history = [];
+let opponentMode = 'ai'; // 'ai' | '2p'
+let aiDifficulty = 'sharp';
+let tabletop2P = false;
+let scores = { X: 0, O: 0 };
+let aiBusy = false;
+
+// Stack selection state
+let stackSelection = null; // { type:'reserve', size:0|1|2 } | { type:'board', from:cell }
+let hintMove = null;
+let hintTimer = 0;
+
+// Kinetic VFX state
+let dropAnims = []; // { key, t0 }
+let particles = []; // { x, y, vx, vy, r, life, maxLife, color }
+let winAnimT0 = 0;
+
+const canvas = document.getElementById('board');
+const ctx = canvas.getContext('2d');
+
+function spawnParticles(x, y, color, count = 16, speed = 2.6) {
+  for (let i = 0; i < count; i++) {
+    const ang = Math.random() * Math.PI * 2;
+    const sp = (0.4 + Math.random() * 0.9) * speed;
+    particles.push({
+      x, y,
+      vx: Math.cos(ang) * sp,
+      vy: Math.sin(ang) * sp - 0.5,
+      r: 2 + Math.random() * 3.5,
+      life: 0,
+      maxLife: 28 + Math.random() * 24,
+      color
+    });
+  }
+}
+
+function cellCenter(mode, idx, subIdx = 0) {
+  const W = canvas.width, pad = 28;
+  if (mode === 'ultimate') {
+    const boardSpan = W - pad * 2;
+    const macroStep = boardSpan / 3;
+    const br = Math.floor(idx / 3), bc = idx % 3;
+    const bx = pad + bc * macroStep + 10;
+    const by = pad + br * macroStep + 10;
+    const subSpan = macroStep - 20;
+    const cellStep = subSpan / 3;
+    const cr = Math.floor(subIdx / 3), cc = subIdx % 3;
+    return { x: bx + (cc + 0.5) * cellStep, y: by + (cr + 0.5) * cellStep, size: cellStep };
+  }
+  const n = mode === 'grid4' ? 4 : (mode === 'grid5' ? 5 : 3);
+  const span = W - pad * 2;
+  const step = span / n;
+  const r = Math.floor(idx / n), c = idx % n;
+  return { x: pad + (c + 0.5) * step, y: pad + (r + 0.5) * step, size: step };
+}
+
+function commitMove(move) {
+  history.push(cloneState(state));
+  hintMove = null;
+  const mover = state.turn;
+  state = applyMove(state, move);
+  stackSelection = null;
+
+  // Trigger audio + particles + pop animation
+  sfxPlace(mover, state.mode === 'stack');
+  if (move.type === 'place') {
+    const pt = cellCenter(state.mode, move.cell);
+    dropAnims.push({ key: `c_${move.cell}`, t0: performance.now() });
+    spawnParticles(pt.x, pt.y, mover === 'X' ? activeTheme.x1 : activeTheme.o1, 10, 2.2);
+  } else if (move.type === 'stackPlace' || move.type === 'stackMove') {
+    const pt = cellCenter('stack', move.to);
+    dropAnims.push({ key: `c_${move.to}`, t0: performance.now() });
+    spawnParticles(pt.x, pt.y, mover === 'X' ? activeTheme.x1 : activeTheme.o1, 12, 2.4);
+  } else if (move.type === 'ultimate') {
+    const pt = cellCenter('ultimate', move.board, move.cell);
+    dropAnims.push({ key: `u_${move.board}_${move.cell}`, t0: performance.now() });
+    spawnParticles(pt.x, pt.y, mover === 'X' ? activeTheme.x1 : activeTheme.o1, 8, 1.8);
+  }
+
+  if (state.lastVanished !== null) {
+    sfxVanish();
+    const vp = cellCenter('infinite', state.lastVanished);
+    spawnParticles(vp.x, vp.y, mover === 'X' ? activeTheme.x1 : activeTheme.o1, 18, 3.0);
+  }
+
+  if (state.outcome) {
+    winAnimT0 = performance.now();
+    if (state.outcome.draw) {
+      sfxDraw();
+    } else {
+      scores[state.outcome.winner]++;
+      sfxWin();
+      const col = state.outcome.winner === 'X' ? activeTheme.x1 : activeTheme.o1;
+      for (const idx of state.outcome.cells) {
+        const p = state.mode === 'ultimate' ? cellCenter('classic3', idx) : cellCenter(state.mode, idx);
+        spawnParticles(p.x, p.y, col, 22, 4.2);
+      }
+    }
+  }
+
+  updateUI();
+
+  // Trigger AI response if needed
+  if (!state.outcome && opponentMode === 'ai' && state.turn === 'O') {
+    aiBusy = true;
+    updateUI();
+    setTimeout(() => {
+      const aiMove = chooseAIMove(state, aiDifficulty);
+      aiBusy = false;
+      if (aiMove && !state.outcome && state.turn === 'O') commitMove(aiMove);
+    }, 340);
+  }
+}
+
+// ============================================================================
+// 6. HIGH-CRAFT PROCEDURAL CANVAS DRAWING
+// ============================================================================
+function roundRectPath(c, x, y, w, h, r) {
+  c.beginPath();
+  c.moveTo(x + r, y);
+  c.arcTo(x + w, y, x + w, y + h, r);
+  c.arcTo(x + w, y + h, x, y + h, r);
+  c.arcTo(x, y + h, x, y, r);
+  c.arcTo(x, y, x + w, y, r);
+  c.closePath();
+}
+
+function getDropScale(key, now) {
+  const anim = dropAnims.find(a => a.key === key);
+  if (!anim) return 1;
+  const dt = (now - anim.t0) / 220;
+  if (dt >= 1) return 1;
+  // Overshoot spring curve
+  return 0.55 + 0.45 * (1 + Math.sin(dt * Math.PI) * 0.16 * (1 - dt) + (dt - 1) * (dt - 1) * -0.45);
+}
+
+function drawSculptedX(cx, cy, radius, alpha, now, isFading, scale = 1) {
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.scale(scale, scale);
+  ctx.globalAlpha = alpha;
+
+  const arm = radius * 0.78;
+  const thick = Math.max(8, radius * 0.34);
+
+  // Volumetric pocket underglow
+  ctx.save();
+  ctx.shadowColor = activeTheme.xglow;
+  ctx.shadowBlur = isFading ? 14 : 26;
+  ctx.lineCap = 'round';
+  ctx.lineWidth = thick;
+
+  const grad = ctx.createLinearGradient(-arm, -arm, arm, arm);
+  grad.addColorStop(0, activeTheme.x1);
+  grad.addColorStop(1, activeTheme.x2);
+  ctx.strokeStyle = grad;
+
+  ctx.beginPath();
+  ctx.moveTo(-arm, -arm); ctx.lineTo(arm, arm);
+  ctx.moveTo(arm, -arm); ctx.lineTo(-arm, arm);
+  ctx.stroke();
+  ctx.restore();
+
+  // Top-left specular ceramic highlight
+  ctx.save();
+  ctx.lineCap = 'round';
+  ctx.lineWidth = thick * 0.32;
+  ctx.strokeStyle = 'rgba(255,255,255,0.34)';
+  ctx.beginPath();
+  ctx.moveTo(-arm * 0.86, -arm * 0.92); ctx.lineTo(arm * 0.65, arm * 0.58);
+  ctx.moveTo(arm * 0.86, -arm * 0.92); ctx.lineTo(-arm * 0.65, arm * 0.58);
+  ctx.stroke();
+  ctx.restore();
+
+  ctx.restore();
+}
+
+function drawSculptedO(cx, cy, radius, alpha, now, isFading, scale = 1) {
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.scale(scale, scale);
+  ctx.globalAlpha = alpha;
+
+  const r = radius * 0.72;
+  const thick = Math.max(8, radius * 0.32);
+
+  // Sea-glass glowing body
+  ctx.save();
+  ctx.shadowColor = activeTheme.oglow;
+  ctx.shadowBlur = isFading ? 14 : 26;
+  ctx.lineWidth = thick;
+  const grad = ctx.createLinearGradient(-r, -r, r, r);
+  grad.addColorStop(0, activeTheme.o1);
+  grad.addColorStop(1, activeTheme.o2);
+  ctx.strokeStyle = grad;
+  ctx.beginPath();
+  ctx.arc(0, 0, r, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.restore();
+
+  // Inner caustic specular arc
+  ctx.save();
+  ctx.lineCap = 'round';
+  ctx.lineWidth = thick * 0.28;
+  ctx.strokeStyle = 'rgba(255,255,255,0.42)';
+  ctx.beginPath();
+  ctx.arc(0, 0, r - thick * 0.1, -Math.PI * 0.85, -Math.PI * 0.15);
+  ctx.stroke();
+  ctx.restore();
+
+  ctx.restore();
+}
+
+function drawVanishHalo(cx, cy, radius, color, now) {
+  ctx.save();
+  ctx.translate(cx, cy);
+  const pulse = 0.55 + 0.45 * Math.sin(now / 260);
+  ctx.rotate(now / 2200);
+  ctx.strokeStyle = color;
+  ctx.globalAlpha = 0.45 + 0.4 * pulse;
+  ctx.lineWidth = 3;
+  ctx.setLineDash([4, 8]);
+  ctx.beginPath();
+  ctx.arc(0, 0, radius * 1.12, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.restore();
+
+  // Ambient rising golden ember motes
+  if (Math.random() < 0.16) {
+    particles.push({
+      x: cx + (Math.random() - 0.5) * radius * 1.2,
+      y: cy - radius * 0.4,
+      vx: (Math.random() - 0.5) * 0.4,
+      vy: -0.9 - Math.random() * 1.1,
+      r: 1.8 + Math.random() * 2.2,
+      life: 0,
+      maxLife: 34,
+      color
+    });
+  }
+}
+
+function drawStackCrown(cx, cy, cellSize, piece, isSelected, scale = 1) {
+  const radii = [cellSize * 0.17, cellSize * 0.28, cellSize * 0.39];
+  const r = radii[piece.size];
+  const isX = piece.owner === 'X';
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.scale(scale, scale);
+
+  // Elevation shadow
+  ctx.save();
+  ctx.shadowColor = isSelected ? activeTheme.accent : 'rgba(0,0,0,0.55)';
+  ctx.shadowBlur = isSelected ? 26 : 16;
+  ctx.shadowOffsetY = isSelected ? -2 : 6;
+  const g = ctx.createRadialGradient(-r * 0.3, -r * 0.3, r * 0.1, 0, 0, r);
+  g.addColorStop(0, isX ? activeTheme.x1 : activeTheme.o1);
+  g.addColorStop(1, isX ? activeTheme.x2 : activeTheme.o2);
+  ctx.fillStyle = g;
+  ctx.beginPath();
+  ctx.arc(0, 0, r, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+
+  // Outer metallic rim
+  ctx.strokeStyle = isSelected ? '#ffffff' : 'rgba(255,255,255,0.38)';
+  ctx.lineWidth = isSelected ? 4 : 2.5;
+  ctx.beginPath();
+  ctx.arc(0, 0, r - 1.5, 0, Math.PI * 2);
+  ctx.stroke();
+
+  // Etched emblem inside crown (X or O) + size pip
+  ctx.strokeStyle = 'rgba(255,255,255,0.92)';
+  ctx.lineCap = 'round';
+  ctx.lineWidth = Math.max(3, r * 0.14);
+  if (isX) {
+    const a = r * 0.38;
+    ctx.beginPath();
+    ctx.moveTo(-a, -a); ctx.lineTo(a, a);
+    ctx.moveTo(a, -a); ctx.lineTo(-a, a);
+    ctx.stroke();
+  } else {
+    ctx.beginPath();
+    ctx.arc(0, 0, r * 0.38, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function drawPocket(x, y, w, h, r, glowColor = null, highlightStroke = null) {
+  ctx.save();
+  // Pocket fill with subtle top-left recessed depth gradient
+  const pg = ctx.createLinearGradient(x, y, x + w, y + h);
+  pg.addColorStop(0, activeTheme.pocketInner);
+  pg.addColorStop(1, activeTheme.pocket);
+  roundRectPath(ctx, x, y, w, h, r);
+  ctx.fillStyle = pg;
+  ctx.fill();
+
+  // Warm ambient bounce when a piece occupies pocket
+  if (glowColor) {
+    const rg = ctx.createRadialGradient(x + w/2, y + h/2, 4, x + w/2, y + h/2, w * 0.65);
+    rg.addColorStop(0, glowColor);
+    rg.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = rg;
+    ctx.globalAlpha = 0.32;
+    ctx.fill();
+    ctx.globalAlpha = 1;
+  }
+
+  // Soft recessed inner rim
+  ctx.strokeStyle = highlightStroke || (activeTheme.isLight ? 'rgba(0,0,0,0.09)' : 'rgba(255,255,255,0.065)');
+  ctx.lineWidth = highlightStroke ? 3.5 : 2;
+  ctx.stroke();
+  ctx.restore();
+}
+
+function render(now) {
+  const W = canvas.width, H = canvas.height;
+  ctx.clearRect(0, 0, W, H);
+
+  // 1. Precision-milled outer board tray
+  const trayGrad = ctx.createLinearGradient(0, 0, W, H);
+  trayGrad.addColorStop(0, activeTheme.trayEdge);
+  trayGrad.addColorStop(0.5, activeTheme.tray);
+  trayGrad.addColorStop(1, activeTheme.pocketInner);
+  roundRectPath(ctx, 4, 4, W - 8, H - 8, 52);
+  ctx.fillStyle = trayGrad;
+  ctx.fill();
+
+  // Outer brushed brass hairline border
+  ctx.strokeStyle = activeTheme.divider;
+  ctx.globalAlpha = 0.55;
+  ctx.lineWidth = 3;
+  roundRectPath(ctx, 14, 14, W - 28, H - 28, 42);
+  ctx.stroke();
+  ctx.globalAlpha = 1;
+
+  // Prune old drop anims
+  dropAnims = dropAnims.filter(a => now - a.t0 < 260);
+
+  if (state.mode === 'ultimate') {
+    renderUltimate(now);
+  } else {
+    renderStandardGrid(now);
+  }
+
+  // Winning molten light ribbon!
+  if (state.outcome && !state.outcome.draw) {
+    const prog = Math.min(1, (now - winAnimT0) / 300);
+    const eased = 1 - Math.pow(1 - prog, 3);
+    const cells = state.outcome.cells;
+    const pStart = state.mode === 'ultimate' ? cellCenter('classic3', cells[0]) : cellCenter(state.mode, cells[0]);
+    const pEnd   = state.mode === 'ultimate' ? cellCenter('classic3', cells[cells.length - 1]) : cellCenter(state.mode, cells[cells.length - 1]);
+    const ex = pStart.x + (pEnd.x - pStart.x) * eased;
+    const ey = pStart.y + (pEnd.y - pStart.y) * eased;
+
+    ctx.save();
+    ctx.lineCap = 'round';
+    ctx.strokeStyle = state.outcome.winner === 'X' ? activeTheme.x1 : activeTheme.o1;
+    ctx.shadowColor = state.outcome.winner === 'X' ? activeTheme.xglow : activeTheme.oglow;
+    ctx.shadowBlur = 32;
+    ctx.lineWidth = 16;
+    ctx.beginPath();
+    ctx.moveTo(pStart.x, pStart.y);
+    ctx.lineTo(ex, ey);
+    ctx.stroke();
+
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 5;
+    ctx.globalAlpha = 0.85;
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // Particle sparks & ember motes
+  for (let i = particles.length - 1; i >= 0; i--) {
+    const p = particles[i];
+    p.x += p.vx; p.y += p.vy;
+    p.vx *= 0.96; p.vy *= 0.96;
+    p.life++;
+    if (p.life >= p.maxLife) { particles.splice(i, 1); continue; }
+    const a = 1 - p.life / p.maxLife;
+    ctx.save();
+    ctx.globalAlpha = a;
+    ctx.fillStyle = p.color;
+    ctx.shadowColor = p.color;
+    ctx.shadowBlur = 10;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.r * a, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  requestAnimationFrame(render);
+}
+
+function renderStandardGrid(now) {
+  const W = canvas.width, pad = 34;
+  const n = state.mode === 'grid4' ? 4 : (state.mode === 'grid5' ? 5 : 3);
+  const span = W - pad * 2;
+  const step = span / n;
+  const gap = n === 3 ? 18 : (n === 4 ? 14 : 10);
+
+  // Hairline brass dividers between pockets
+  ctx.save();
+  ctx.strokeStyle = activeTheme.divider;
+  ctx.globalAlpha = 0.45;
+  ctx.lineWidth = 2.5;
+  for (let i = 1; i < n; i++) {
+    const pos = pad + i * step;
+    ctx.beginPath(); ctx.moveTo(pos, pad + 6); ctx.lineTo(pos, W - pad - 6); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(pad + 6, pos); ctx.lineTo(W - pad - 6, pos); ctx.stroke();
+  }
+  ctx.restore();
+
+  const vanishX = nextVanishCell(state, 'X');
+  const vanishO = nextVanishCell(state, 'O');
+
+  for (let i = 0; i < n * n; i++) {
+    const r = Math.floor(i / n), c = i % n;
+    const x = pad + c * step + gap / 2;
+    const y = pad + r * step + gap / 2;
+    const w = step - gap, h = step - gap;
+    const cx = x + w / 2, cy = y + h / 2;
+
+    let glow = null;
+    if (state.mode === 'stack') {
+      const top = state.stacks[i][state.stacks[i].length - 1];
+      if (top) glow = top.owner === 'X' ? activeTheme.xglow : activeTheme.oglow;
+    } else if (state.cells[i]) {
+      glow = state.cells[i] === 'X' ? activeTheme.xglow : activeTheme.oglow;
+    }
+
+    // Highlight valid destination if Stack piece is selected or Smart Hint active
+    let stroke = null;
+    if (hintMove && ((hintMove.type === 'place' && hintMove.cell === i) || (hintMove.type === 'stackPlace' && hintMove.to === i) || (hintMove.type === 'stackMove' && (hintMove.to === i || hintMove.from === i)))) {
+      stroke = activeTheme.accent;
+    } else if (state.mode === 'stack' && stackSelection) {
+      const top = state.stacks[i][state.stacks[i].length - 1];
+      const selSize = stackSelection.type === 'reserve'
+        ? stackSelection.size
+        : state.stacks[stackSelection.from][state.stacks[stackSelection.from].length - 1].size;
+      if ((stackSelection.type !== 'board' || stackSelection.from !== i) && (!top || selSize > top.size)) {
+        stroke = 'rgba(242, 165, 31, 0.55)';
+      }
+    }
+
+    drawPocket(x, y, w, h, n === 3 ? 28 : 18, glow, stroke);
+
+    const sc = getDropScale(`c_${i}`, now);
+    if (state.mode === 'stack') {
+      const st = state.stacks[i];
+      if (st.length > 0) {
+        // Show faint buried ring indicator if stacked
+        if (st.length > 1) {
+          ctx.save();
+          ctx.fillStyle = activeTheme.divider;
+          ctx.globalAlpha = 0.55;
+          ctx.font = '700 16px -apple-system, sans-serif';
+          ctx.textAlign = 'right';
+          ctx.fillText(`×${st.length}`, x + w - 12, y + 24);
+          ctx.restore();
+        }
+        const top = st[st.length - 1];
+        const isSel = stackSelection && stackSelection.type === 'board' && stackSelection.from === i;
+        drawStackCrown(cx, cy, w, top, isSel, sc);
+      }
+    } else if (state.cells[i]) {
+      const mark = state.cells[i];
+      const isFading = (mark === 'X' && vanishX === i && state.turn === 'X') ||
+                       (mark === 'O' && vanishO === i && state.turn === 'O') ||
+                       (mark === 'X' && vanishX === i) ||
+                       (mark === 'O' && vanishO === i);
+      const isActiveVanish = (mark === 'X' && vanishX === i && state.turn === 'X') ||
+                             (mark === 'O' && vanishO === i && state.turn === 'O');
+      const alpha = isActiveVanish ? (0.48 + 0.14 * Math.sin(now / 220)) : (isFading ? 0.72 : 1.0);
+      const rad = w * 0.42;
+      if (isActiveVanish && !state.outcome) {
+        drawVanishHalo(cx, cy, rad, mark === 'X' ? activeTheme.x1 : activeTheme.o1, now);
+      }
+      if (mark === 'X') drawSculptedX(cx, cy, rad, alpha, now, isActiveVanish, sc);
+      else drawSculptedO(cx, cy, rad, alpha, now, isActiveVanish, sc);
+    }
+  }
+}
+
+function renderUltimate(now) {
+  const W = canvas.width, pad = 28;
+  const span = W - pad * 2;
+  const macroStep = span / 3;
+
+  // Macro brass dividers
+  ctx.save();
+  ctx.strokeStyle = activeTheme.divider;
+  ctx.globalAlpha = 0.65;
+  ctx.lineWidth = 3.5;
+  for (let i = 1; i < 3; i++) {
+    const pos = pad + i * macroStep;
+    ctx.beginPath(); ctx.moveTo(pos, pad); ctx.lineTo(pos, W - pad); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(pad, pos); ctx.lineTo(W - pad, pos); ctx.stroke();
+  }
+  ctx.restore();
+
+  const isOpen = b => state.subWinners[b] === null && !state.subDrawn[b];
+
+  for (let b = 0; b < 9; b++) {
+    const br = Math.floor(b / 3), bc = b % 3;
+    const bx = pad + bc * macroStep + 10;
+    const by = pad + br * macroStep + 10;
+    const bw = macroStep - 20;
+    const isTarget = !state.outcome && isOpen(b) && (state.activeSub === null || state.activeSub === b);
+
+    // Sub-board backdrop + Golden Spotlight on active target board!
+    ctx.save();
+    roundRectPath(ctx, bx, by, bw, bw, 20);
+    ctx.fillStyle = activeTheme.pocketInner;
+    ctx.globalAlpha = isTarget ? 0.95 : 0.52;
+    ctx.fill();
+    if (isTarget) {
+      ctx.strokeStyle = activeTheme.accent;
+      ctx.shadowColor = activeTheme.accent;
+      ctx.shadowBlur = 18;
+      ctx.lineWidth = 3.5;
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    // Draw 9 micro cells
+    const cStep = (bw - 12) / 3;
+    ctx.save();
+    ctx.globalAlpha = isTarget ? 1.0 : (state.subWinners[b] ? 0.25 : 0.45);
+    for (let c = 0; c < 9; c++) {
+      const cr = Math.floor(c / 3), cc = c % 3;
+      const cx = bx + 6 + cc * cStep + cStep / 2;
+      const cy = by + 6 + cr * cStep + cStep / 2;
+      const cellW = cStep - 6;
+
+      const isHintCell = hintMove && hintMove.type === 'ultimate' && hintMove.board === b && hintMove.cell === c;
+      drawPocket(bx + 6 + cc * cStep + 3, by + 6 + cr * cStep + 3, cellW, cellW, 9, null, isHintCell ? activeTheme.accent : null);
+
+      const m = state.subBoards[b][c];
+      if (m) {
+        const sc = getDropScale(`u_${b}_${c}`, now);
+        if (m === 'X') drawSculptedX(cx, cy, cellW * 0.42, 1, now, false, sc);
+        else drawSculptedO(cx, cy, cellW * 0.42, 1, now, false, sc);
+      }
+    }
+    ctx.restore();
+
+    // Sealed translucent giant winner seal for won sub-boards
+    if (state.subWinners[b]) {
+      const wcx = bx + bw / 2, wcy = by + bw / 2;
+      if (state.subWinners[b] === 'X') drawSculptedX(wcx, wcy, bw * 0.36, 0.92, now, false, 1);
+      else drawSculptedO(wcx, wcy, bw * 0.36, 0.92, now, false, 1);
+    }
+  }
+}
+
+// ============================================================================
+// 7. INPUT HANDLING & UI SYNC
+// ============================================================================
+canvas.addEventListener('pointerdown', e => {
+  if (state.outcome || aiBusy) return;
+  const rect = canvas.getBoundingClientRect();
+  const px = (e.clientX - rect.left) * (canvas.width / rect.width);
+  const py = (e.clientY - rect.top) * (canvas.height / rect.height);
+
+  if (state.mode === 'ultimate') {
+    const pad = 28, span = canvas.width - pad * 2, macroStep = span / 3;
+    const bc = Math.floor((px - pad) / macroStep);
+    const br = Math.floor((py - pad) / macroStep);
+    if (bc < 0 || bc > 2 || br < 0 || br > 2) return;
+    const b = br * 3 + bc;
+    const bx = pad + bc * macroStep + 10, by = pad + br * macroStep + 10, bw = macroStep - 20;
+    const cStep = (bw - 12) / 3;
+    const cc = Math.floor((px - (bx + 6)) / cStep);
+    const cr = Math.floor((py - (by + 6)) / cStep);
+    if (cc < 0 || cc > 2 || cr < 0 || cr > 2) return;
+    const c = cr * 3 + cc;
+    const move = { type: 'ultimate', board: b, cell: c };
+    if (legalMoves(state).some(m => m.board === b && m.cell === c)) commitMove(move);
+    return;
+  }
+
+  const n = state.mode === 'grid4' ? 4 : (state.mode === 'grid5' ? 5 : 3);
+  const pad = 34, step = (canvas.width - pad * 2) / n;
+  const col = Math.floor((px - pad) / step);
+  const row = Math.floor((py - pad) / step);
+  if (col < 0 || col >= n || row < 0 || row >= n) return;
+  const idx = row * n + col;
+
+  if (state.mode === 'stack') {
+    const top = state.stacks[idx][state.stacks[idx].length - 1];
+    if (stackSelection) {
+      if (stackSelection.type === 'board' && stackSelection.from === idx) {
+        stackSelection = null; updateUI(); return;
+      }
+      const candidate = stackSelection.type === 'reserve'
+        ? { type: 'stackPlace', size: stackSelection.size, to: idx }
+        : { type: 'stackMove', from: stackSelection.from, to: idx };
+      const legal = legalMoves(state).some(m => JSON.stringify(m) === JSON.stringify(candidate));
+      if (legal) { commitMove(candidate); return; }
+    }
+    // Otherwise select own top piece on board to lift, OR auto-place largest fitting reserve?
+    if (top && top.owner === state.turn) {
+      stackSelection = { type: 'board', from: idx };
+      updateUI();
+    } else {
+      // Auto-pick smallest available reserve that fits if none selected
+      const res = state.reserve[state.turn];
+      for (let sz = 0; sz < 3; sz++) {
+        if (res[sz] > 0 && (!top || sz > top.size)) {
+          commitMove({ type: 'stackPlace', size: sz, to: idx });
+          return;
+        }
+      }
+    }
+    return;
+  }
+
+  if (state.cells[idx] === null) {
+    commitMove({ type: 'place', cell: idx });
+  }
+});
+
+function applyThemeCSS(t) {
+  activeTheme = t;
+  const r = document.documentElement.style;
+  r.setProperty('--bg-top', t.bgTop);
+  r.setProperty('--bg-bot', t.bgBot);
+  r.setProperty('--tray', t.tray);
+  r.setProperty('--pocket', t.pocket);
+  r.setProperty('--divider', t.divider);
+  r.setProperty('--accent', t.accent);
+  r.setProperty('--x1', t.x1);
+  r.setProperty('--x2', t.x2);
+  r.setProperty('--o1', t.o1);
+  r.setProperty('--o2', t.o2);
+  r.setProperty('--ink', t.ink);
+  r.setProperty('--muted', t.muted);
+  r.setProperty('--card-bg', t.isLight ? 'rgba(0,0,0,0.055)' : 'rgba(255,255,255,0.06)');
+  r.setProperty('--card-border', t.isLight ? 'rgba(0,0,0,0.12)' : 'rgba(255,255,255,0.12)');
+  renderThemeDrawer();
+}
+
+function renderThemeDrawer() {
+  const strip = document.getElementById('themeStrip');
+  strip.innerHTML = '';
+  THEMES.forEach(t => {
+    const btn = document.createElement('button');
+    btn.className = 'theme-card' + (t.id === activeTheme.id ? ' active' : '');
+    btn.innerHTML = `<div class="swatches">
+      <span class="swatch" style="background:${t.tray}"></span>
+      <span class="swatch" style="background:${t.x1}"></span>
+      <span class="swatch" style="background:${t.o1}"></span>
+    </div><span>${t.name}</span>`;
+    btn.onclick = () => applyThemeCSS(t);
+    strip.appendChild(btn);
+  });
+}
+
+function updateUI() {
+  document.getElementById('scoreX').textContent = scores.X;
+  document.getElementById('scoreO').textContent = scores.O;
+  document.getElementById('topScoreX').textContent = scores.X;
+  document.getElementById('topScoreO').textContent = scores.O;
+
+  const cx = document.getElementById('chipX'), co = document.getElementById('chipO');
+  const tcx = document.getElementById('topChipX'), tco = document.getElementById('topChipO');
+  cx.className = 'score-chip' + (!state.outcome && state.turn === 'X' ? ' active-x' : '');
+  co.className = 'score-chip' + (!state.outcome && state.turn === 'O' ? ' active-o' : '');
+  tcx.className = cx.className;
+  tco.className = co.className;
+
+  let status = '';
+  if (state.outcome) {
+    status = state.outcome.draw ? 'Stalemate Draw' : `${state.outcome.winner} Wins!`;
+  } else if (aiBusy) {
+    status = 'AI thinking…';
+  } else if (opponentMode === 'ai') {
+    status = state.turn === 'X' ? 'Your turn (X)' : 'AI turn (O)';
+  } else {
+    status = `Player ${state.turn}'s turn`;
+  }
+  document.getElementById('turnStatus').textContent = status;
+  document.getElementById('topStatus').textContent = status;
+
+  // Win banner
+  const banner = document.getElementById('winBanner');
+  document.getElementById('appCta').classList.toggle('pulse', !!state.outcome);
+  if (state.outcome) {
+    document.getElementById('winBannerText').textContent = state.outcome.draw ? '🤝 Draw Game' : `✨ ${state.outcome.winner} Wins!`;
+    banner.classList.add('show');
+  } else {
+    banner.classList.remove('show');
+  }
+
+  // Stack reserve tray
+  const tray = document.getElementById('stackTray');
+  if (state.mode === 'stack') {
+    tray.classList.add('visible');
+    const rb = document.getElementById('reserveButtons');
+    rb.innerHTML = '';
+    const labels = ['S', 'M', 'L'];
+    const res = state.reserve[state.turn];
+    for (let sz = 0; sz < 3; sz++) {
+      const b = document.createElement('button');
+      b.className = 'reserve-btn' + (stackSelection && stackSelection.type === 'reserve' && stackSelection.size === sz ? ' selected' : '');
+      b.disabled = res[sz] <= 0 || !!state.outcome || aiBusy;
+      b.innerHTML = `<span>${labels[sz]}</span><span style="opacity:0.7">×${res[sz]}</span>`;
+      b.onclick = () => {
+        stackSelection = (stackSelection && stackSelection.type === 'reserve' && stackSelection.size === sz)
+          ? null : { type: 'reserve', size: sz };
+        updateUI();
+      };
+      rb.appendChild(b);
+    }
+    document.getElementById('stackHintText').textContent = stackSelection
+      ? (stackSelection.type === 'reserve' ? `Tap cell to place ${labels[stackSelection.size]}` : 'Tap destination cell to move crown')
+      : 'Pick size or tap own piece to lift';
+  } else {
+    tray.classList.remove('visible');
+  }
+
+  document.getElementById('topMirrorHud').style.display = (opponentMode === '2p' && tabletop2P) ? 'flex' : 'none';
+  document.getElementById('diffGroup').style.opacity = opponentMode === 'ai' ? '1' : '0.35';
+  document.getElementById('diffGroup').style.pointerEvents = opponentMode === 'ai' ? 'auto' : 'none';
+  document.getElementById('ruleCaption').innerHTML = MODE_CAPTIONS[state.mode];
+}
+
+function resetMatch(keepScore = true) {
+  if (!keepScore) scores = { X: 0, O: 0 };
+  state = createState(state.mode);
+  history = [];
+  stackSelection = null;
+  hintMove = null;
+  aiBusy = false;
+  updateUI();
+}
+
+// Button listeners
+document.querySelectorAll('.mode-pill').forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll('.mode-pill').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    state = createState(btn.dataset.mode);
+    try { window.history.replaceState(null, '', '?mode=' + btn.dataset.mode); } catch (e) {}
+    history = [];
+    stackSelection = null;
+    hintMove = null;
+    aiBusy = false;
+    updateUI();
+  };
+});
+
+document.querySelectorAll('#oppGroup .seg-btn').forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll('#oppGroup .seg-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    opponentMode = btn.dataset.opp;
+    resetMatch(false);
+  };
+});
+
+document.querySelectorAll('#diffGroup .seg-btn').forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll('#diffGroup .seg-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    aiDifficulty = btn.dataset.diff;
+    resetMatch(true);
+  };
+});
+
+document.getElementById('btnSound').onclick = function() {
+  soundEnabled = !soundEnabled;
+  this.classList.toggle('active', soundEnabled);
+  this.textContent = soundEnabled ? '🔊' : '🔇';
+};
+
+document.getElementById('btnTabletop').onclick = function() {
+  tabletop2P = !tabletop2P;
+  this.classList.toggle('active', tabletop2P);
+  if (tabletop2P && opponentMode !== '2p') {
+    opponentMode = '2p';
+    document.querySelectorAll('#oppGroup .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.opp === '2p'));
+    resetMatch(false);
+  } else {
+    updateUI();
+  }
+};
+
+document.getElementById('btnThemes').onclick = () => {
+  document.getElementById('themeStrip').classList.toggle('open');
+};
+
+document.getElementById('btnUndo').onclick = () => {
+  if (!history.length || aiBusy) return;
+  // In AI mode, pop back to human's turn
+  state = history.pop();
+  if (opponentMode === 'ai' && state.turn === 'O' && history.length) {
+    state = history.pop();
+  }
+  stackSelection = null;
+  hintMove = null;
+  updateUI();
+};
+
+document.getElementById('btnHint').onclick = () => {
+  if (state.outcome || aiBusy) return;
+  hintMove = chooseAIMove(state, 'grandmaster');
+  if (hintMove && hintMove.type === 'stackPlace') {
+    stackSelection = { type: 'reserve', size: hintMove.size };
+    updateUI();
+  } else if (hintMove && hintMove.type === 'stackMove') {
+    stackSelection = { type: 'board', from: hintMove.from };
+    updateUI();
+  }
+};
+
+document.getElementById('btnReset').onclick = () => resetMatch(true);
+document.getElementById('btnPlayAgain').onclick = () => resetMatch(true);
+
+// Init (supports ?mode=ultimate etc. so videos and posts can link straight to a mode)
+(function () {
+  const m = new URLSearchParams(location.search).get('mode');
+  const alias = { super: 'ultimate', classic: 'classic3', '4x4': 'grid4', '5x5': 'grid5' };
+  const mode = alias[m] || m;
+  const pill = mode && document.querySelector('.mode-pill[data-mode="' + mode + '"]');
+  if (pill) {
+    document.querySelectorAll('.mode-pill').forEach(b => b.classList.toggle('active', b === pill));
+    state = createState(mode);
+    setTimeout(() => pill.scrollIntoView({ inline: 'center', block: 'nearest' }), 0);
+  }
+})();
+applyThemeCSS(THEMES[0]);
+updateUI();
+requestAnimationFrame(render);
+</script>
+</body>
+</html>
