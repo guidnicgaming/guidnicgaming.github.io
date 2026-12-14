@@ -1092,9 +1092,15 @@ function commitMove(move) {
   if (state.outcome) {
     winAnimT0 = performance.now();
     gamesFinished++;
-    if (gamesFinished === 3) {
-      let seen = false; try { seen = localStorage.getItem('ttt_web_nudge') === '1'; localStorage.setItem('ttt_web_nudge', '1'); } catch (e) {}
-      if (!seen) setTimeout(() => showAppSheet("You've played 3 games. Take Tik Tak Twist with you: it's free, with 160 puzzles and a new Daily Triad every day.", 'web_nudge', 'Enjoying it?'), 1600);
+    // At most one automatic app prompt per day: first win vs the AI, or the 3rd game finished.
+    const beatAI = opponentMode === 'ai' && !state.outcome.draw && state.outcome.winner === 'X' && aiDifficulty !== 'breezy';
+    if (beatAI || gamesFinished === 3) {
+      const today = new Date().toDateString();
+      let shown = true; try { shown = localStorage.getItem('ttt_web_nudge_day') === today; if (!shown) localStorage.setItem('ttt_web_nudge_day', today); } catch (e) {}
+      if (!shown) {
+        if (beatAI) setTimeout(() => showAppSheet("You beat the Clever AI. Sharp and Grandmaster are waiting in the free app, plus 160 puzzles and a Daily Triad.", 'web_win', 'Nice win!'), 1600);
+        else setTimeout(() => showAppSheet("You've played 3 games. Take Tik Tak Twist with you: it's free, with 160 puzzles and a new Daily Triad every day.", 'web_nudge', 'Enjoying it?'), 1600);
+      }
     }
     if (state.outcome.draw) {
       sfxDraw();

@@ -417,7 +417,8 @@
       '<div><b>' + (s.bestWord || "—") + '</b><span>Best word</span></div><div><b>' + fmt(s.bestScore) + '</b><span>Best score</span></div></div>' +
       '<div class="end-orns">' + run.orns.map(function (id, i) { return ornHTML(id, i); }).join("") + '</div>' +
       '<div class="start-btns">' + (won ? '<button class="btn brass big" id="eEndless">Keep going (Endless)</button>' : '') +
-      '<button class="btn primary big" id="eShare">Share result</button><button class="btn big" id="eNew">New Run</button></div></div>';
+      '<button class="btn primary big" id="eShare">Share result</button><button class="btn big" id="eNew">New Run</button></div>' +
+      (window.wsMoreGames ? window.wsMoreGames("ws_web_run") : "") + '</div>';
     $("#eShare").onclick = function () {
       var t = shareText();
       if (navigator.share && /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent)) navigator.share({ text: t }).catch(function () {});

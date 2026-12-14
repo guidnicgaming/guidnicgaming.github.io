@@ -3,24 +3,24 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Daily Proof — a free daily hidden-word puzzle | Wordsworn</title>
-<meta name="description" content="Find today's hidden word in a 6×6 grid of wooden type. Trace real words, read the ink, and solve it in six presses. A new free word puzzle every day, no download, no sign-up.">
+<title>Wordsworn — a free word roguelite + daily word puzzle</title>
+<meta name="description" content="Spell words from your own bag of wooden type, stack brass Ornaments that bend the scoring, and beat 12 pages and their boss Editors. Plus a free hidden-word Daily Proof every day. No download, no sign-up.">
 <link rel="canonical" href="https://guidnic.com/wordsworn/play/">
 <meta name="theme-color" content="#14233a">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Daily Proof: find today's hidden word in six presses">
-<meta property="og:description" content="A free daily word puzzle from Wordsworn. Trace words through wooden type, read the ink, find the secret word.">
+<meta property="og:title" content="Wordsworn: spell, stack, survive">
+<meta property="og:description" content="A free word roguelite: build your letter bag, stack brass Ornaments, out-spell the Editors. Plus a new Daily Proof puzzle every day.">
 <meta property="og:url" content="https://guidnic.com/wordsworn/play/">
-<meta property="og:image" content="https://guidnic.com/assets/og/wordsworn-play.jpg">
+<meta property="og:image" content="https://guidnic.com/assets/og/wordsworn-run.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:site_name" content="Guidnic Gaming">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://guidnic.com/assets/og/wordsworn-play.jpg">
+<meta name="twitter:image" content="https://guidnic.com/assets/og/wordsworn-run.jpg">
 <link rel="icon" href="/assets/wordsworn-icon.png" type="image/png">
 <link rel="apple-touch-icon" href="/assets/wordsworn-icon.png">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"VideoGame","name":"Wordsworn: Daily Proof","url":"https://guidnic.com/wordsworn/play/","description":"A free daily hidden-word puzzle. Trace words through a 6×6 grid of wooden type and find the secret word in six presses.","genre":["Puzzle","Word game"],"gamePlatform":["Web browser"],"applicationCategory":"Game","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"publisher":{"@type":"Organization","name":"Guidnic Gaming","url":"https://guidnic.com/"}}
+{"@context":"https://schema.org","@type":"VideoGame","name":"Wordsworn","url":"https://guidnic.com/wordsworn/play/","description":"A free word roguelite: spell words from your own bag of wooden type, stack brass Ornaments that change the scoring, and beat 12 pages of boss Editors. Includes a free hidden-word Daily Proof puzzle every day.","genre":["Puzzle","Word game","Roguelite"],"gamePlatform":["Web browser"],"applicationCategory":"Game","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"publisher":{"@type":"Organization","name":"Guidnic Gaming","url":"https://guidnic.com/"}}
 </script>
 <style>
   :root {
@@ -397,6 +397,16 @@
   .next-card b { font-size: 20px; }
   .next-card .btn.primary { background: linear-gradient(180deg, var(--brass-1), var(--brass-2)); color: var(--ink); border-color: var(--brass-3); box-shadow: 0 3px 0 var(--brass-3); white-space: nowrap; }
 
+  /* more from Guidnic (end screens) */
+  .more { width: 100%; margin: 16px 0 4px; padding: 12px 12px 10px; border-radius: 14px; background: rgba(255,250,241,.75); border: 1px solid rgba(20,35,58,.14); text-align: left; }
+  .more-h { font-size: 13px; font-weight: 700; color: var(--ink); margin: 0 2px 8px; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+  .more-h span { display: block; font-weight: 500; color: var(--muted); font-size: 12px; margin-top: 2px; }
+  .more a { display: flex; align-items: center; gap: 10px; padding: 7px 4px; border-top: 1px solid rgba(20,35,58,.08); color: var(--ink); text-decoration: none; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+  .more a img { width: 40px; height: 40px; border-radius: 10px; flex: none; }
+  .more a b { display: block; font-size: 14px; }
+  .more a small { display: block; font-size: 12px; color: var(--muted); }
+  .more a i { margin-left: auto; flex: none; font-style: normal; font-size: 12px; font-weight: 700; padding: 6px 11px; border-radius: 999px; background: var(--navy); color: var(--cream); }
+
   /* bottom sheet */
   .overlay.sheet { align-items: flex-end; }
   .overlay.sheet .card { max-width: 460px; border-radius: 18px 18px 0 0; animation: slideup .25s both; padding-bottom: max(20px, env(safe-area-inset-bottom)); }
@@ -490,6 +500,21 @@
   <div class="card" id="statsCard"></div>
 </div>
 
+<script>
+  // Cross-promo card for end screens: Wordsworn has no app yet, so point players at live Guidnic puzzle apps.
+  window.wsMoreGames = function (ct) {
+    var u = function (slug, id) { return "https://apps.apple.com/us/app/" + slug + "/id" + id + "?pt=129916758&mt=8&ct=" + ct; };
+    var apps = [
+      ["Tik Tak Twist", "Infinite tic tac toe + 160 puzzles", "tiktaktwist", u("tik-tak-twist-tic-tac-toe", "6844680604")],
+      ["Gate Slide", "Slide the gates, free the block", "gate-slide", u("gate-slide-block-escape", "6844095977")],
+      ["Cubed: Loose Ends", "Untangle 3D puzzle cubes", "cubed-loose-ends", u("cubed-loose-ends-3d-puzzle", "6842313468")]
+    ];
+    return '<div class="more"><div class="more-h">More free puzzles from Guidnic<span>Wordsworn for iPhone is on the way. Until then:</span></div>' +
+      apps.map(function (a) {
+        return '<a href="' + a[3] + '" target="_blank" rel="noopener"><img src="/assets/' + a[2] + '-icon.png" alt="" loading="lazy"><span><b>' + a[0] + '</b><small>' + a[1] + '</small></span><i>Get</i></a>';
+      }).join("") + "</div>";
+  };
+</script>
 <script src="proof.js"></script>
 <script src="run-engine.js"></script>
 <script>
@@ -833,6 +858,7 @@
     h += '<div class="row-btns" style="margin-top:14px">' +
       (mode === "practice" ? '<button class="btn" id="sDaily">Back to the Daily</button>' : "") +
       '<button class="btn brass" id="sPractice">Practice puzzle</button></div>';
+    if (state.done) h += window.wsMoreGames("ws_web_daily");
     c.innerHTML = h;
     if ($("#sShare")) $("#sShare").onclick = share;
     if ($("#sCard")) $("#sCard").onclick = shareCard;
