@@ -186,7 +186,7 @@
   .promo h3 { margin: 0 0 6px; font-size: 18px; letter-spacing: .04em; }
   .promo p { margin: 0; font-size: 14px; line-height: 1.45; color: #d9d2c4; }
   .promo .tag { display: inline-block; font-size: 10px; letter-spacing: .22em; text-transform: uppercase; color: var(--amber); margin-bottom: 6px; }
-  .promo .orn { position: absolute; right: -14px; bottom: -14px; width: 96px; height: 96px; opacity: .9; }
+  .promo .promo-orn { position: absolute; right: -14px; bottom: -14px; width: 96px; height: 96px; opacity: .9; }
   footer { width: 100%; max-width: 460px; text-align: center; font-size: 12px; color: var(--muted); padding: 8px 0 max(24px, env(safe-area-inset-bottom)); }
   footer a { color: var(--navy); }
 
@@ -237,7 +237,180 @@
   .fact { text-align: center; font-size: 14px; margin: 6px 0 10px; }
   .loading { margin: 80px 0; font-style: italic; color: var(--muted); }
 
-  @media (max-width: 370px) { .brand small { display: none; } }
+  /* ================= RUN MODE ================= */
+  .modes { width: 100%; max-width: 460px; display: flex; gap: 6px; margin: 16px 0 4px; padding: 4px; border-radius: 999px; background: rgba(20,35,58,.08); }
+  .modes button { flex: 1; border: 0; background: transparent; padding: 9px 0; border-radius: 999px; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 13px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+  .modes button[aria-selected="true"] { background: var(--navy); color: var(--cream); box-shadow: 0 3px 8px rgba(20,35,58,.25); }
+  #runView, #dailyView { width: 100%; display: flex; flex-direction: column; align-items: center; }
+  #runView[hidden], #dailyView[hidden] { display: none; }
+  .small { font-size: 13px; color: var(--muted); line-height: 1.45; }
+  .btn.big { padding: 14px 26px; font-size: 15px; }
+  .link-btn { border: 0; background: none; padding: 0; font-size: 12px; font-weight: 700; letter-spacing: .06em; color: inherit; text-decoration: underline; text-underline-offset: 3px; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  .icon-btn.sm { width: 30px; height: 30px; font-size: 14px; border-color: rgba(251,247,240,.4); }
+  .sans-num { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Rounded", "Segoe UI", Roboto, sans-serif; font-variant-numeric: tabular-nums; }
+
+  /* start + end */
+  .start, .end { width: 100%; text-align: center; padding: 18px 4px 10px; }
+  .start h2, .end h2 { font-size: 28px; margin: 14px 0 8px; letter-spacing: .02em; }
+  .start p { font-size: 16px; line-height: 1.5; margin: 0 auto 18px; max-width: 380px; }
+  .start-orns { display: flex; justify-content: center; gap: 14px; margin-top: 10px; }
+  .start-orns .orn { --size: 64px; animation: bob 3s ease-in-out infinite; }
+  .start-orns .orn:nth-child(2) { animation-delay: .4s; } .start-orns .orn:nth-child(3) { animation-delay: .8s; }
+  @keyframes bob { 50% { transform: translateY(-6px) rotate(-4deg); } }
+  .start-btns { display: flex; flex-direction: column; gap: 10px; align-items: center; margin: 8px 0 20px; }
+  .start-btns .btn { min-width: 250px; }
+  .records { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; background: rgba(255,250,241,.7); border: 1px solid rgba(20,35,58,.12); border-radius: 12px; padding: 12px 6px; margin: 6px 0 12px; }
+  .records b { display: block; font-size: 18px; word-break: break-all; }
+  .records span { font-size: 10px; color: var(--muted); letter-spacing: .08em; text-transform: uppercase; }
+  .end-stamp { display: inline-block; margin-top: 18px; padding: 8px 16px; border: 3px solid var(--coral); color: var(--coral); font-weight: 800; letter-spacing: .2em; transform: rotate(-4deg); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; animation: pop .5s both; }
+  .end.won .end-stamp { border-color: var(--brass-3); color: var(--brass-3); background: linear-gradient(180deg, #fff3c9, #f3d17a); }
+  .end-orns { display: flex; justify-content: center; gap: 8px; margin: 6px 0 16px; min-height: 10px; }
+
+  /* HUD */
+  .hud { width: 100%; margin-top: 10px; padding: 12px 14px 10px; border-radius: 14px; color: var(--cream); background: radial-gradient(circle at 90% 0%, #2a4672, var(--navy) 70%); box-shadow: 0 8px 18px rgba(20,35,58,.25); }
+  .hud-top, .shop-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+  .hud-pg { font-size: 11px; letter-spacing: .2em; text-transform: uppercase; color: #c8bfae; }
+  .hud-pg .dr { color: var(--amber); }
+  .hud-ed { margin-top: 4px; font-size: 13px; font-weight: 700; color: #ffb39f; }
+  .hud-right { display: flex; align-items: center; gap: 8px; }
+  .coins { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Rounded", sans-serif; font-weight: 800; font-size: 18px; color: var(--navy); background: var(--cream); border: 2px solid var(--brass-2); border-radius: 999px; padding: 3px 12px; box-shadow: inset 0 -2px 0 rgba(0,0,0,.12); }
+  .coins.big { font-size: 22px; padding: 6px 16px; }
+  /* Quoin: the in-game currency icon, a brass printer's wedge */
+  .qn { display: inline-block; width: .95em; height: .8em; margin-right: .22em; vertical-align: -.06em; position: relative;
+    background: linear-gradient(160deg, #fff1bf 0%, #f0c24e 40%, #b07d22 100%);
+    clip-path: polygon(0 18%, 100% 0, 100% 100%, 0 82%);
+    filter: drop-shadow(0 1px 0 rgba(60,35,5,.6)); }
+  .qn::after { content: ""; position: absolute; left: 30%; top: 22%; width: 2px; height: 56%; background: rgba(90,55,10,.45); border-radius: 1px; }
+  .coins .qn { filter: drop-shadow(0 1px 0 rgba(60,35,5,.9)); }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .hud-score { margin-top: 8px; }
+  .hs-num { display: flex; align-items: baseline; gap: 6px; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Rounded", sans-serif; font-variant-numeric: tabular-nums; }
+  .hs-num b { font-size: 30px; }
+  .hs-num span { font-size: 15px; color: #c8bfae; }
+  .bar-wrap { height: 10px; border-radius: 999px; background: rgba(255,255,255,.14); overflow: hidden; margin-top: 4px; }
+  .bar-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--brass-2), var(--brass-1)); box-shadow: 0 0 10px rgba(243,209,122,.6); transition: width .2s; }
+  .hud-meta { display: flex; justify-content: space-between; align-items: center; margin-top: 9px; font-size: 12px; letter-spacing: .06em; color: #d9d2c4; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+  .pdots { display: inline-flex; gap: 4px; vertical-align: middle; margin-left: 4px; }
+  .pd { width: 10px; height: 10px; border-radius: 50%; background: var(--cream); display: inline-block; }
+
+  /* ornaments + inks */
+  .rails { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 10px; margin: 12px 0 4px; }
+  .orn-rail { display: flex; gap: 6px; }
+  .ink-rail { display: flex; gap: 6px; }
+  .orn { --size: 46px; width: var(--size); height: var(--size); border-radius: 50%; padding: 0; flex: none; position: relative;
+    border: 3px solid var(--rc, #c9973a); display: grid; place-items: center;
+    background: radial-gradient(circle at 35% 30%, #fff3c9, #e6bd5c 45%, #a8741c 100%);
+    box-shadow: 0 3px 6px rgba(0,0,0,.3), inset 0 -3px 0 rgba(0,0,0,.2); }
+  .orn span { font-family: Rockwell, Georgia, serif; font-weight: 700; font-size: calc(var(--size) * .4); color: #3b2508; text-shadow: 0 1px 0 rgba(255,240,200,.7); }
+  .orn.empty { background: transparent; border: 2px dashed rgba(20,35,58,.25); box-shadow: none; }
+  .orn.big { --size: 58px; }
+  .orn.fire { animation: fire .45s; }
+  @keyframes fire { 30% { transform: scale(1.3) rotate(-10deg); box-shadow: 0 0 0 6px rgba(242,165,31,.45), 0 0 22px rgba(242,165,31,.9); } 100% { transform: scale(1); } }
+  .ink { width: 32px; height: 42px; padding: 0; border: 0; background: none; position: relative; }
+  .ink span { position: absolute; inset: 8px 3px 0; border-radius: 6px 6px 10px 10px; background: radial-gradient(circle at 35% 30%, rgba(255,255,255,.55), transparent 40%), var(--ic); box-shadow: inset 0 -4px 0 rgba(0,0,0,.25), 0 3px 5px rgba(0,0,0,.3); }
+  .ink span::before { content: ""; position: absolute; left: 30%; right: 30%; top: -8px; height: 9px; border-radius: 2px; background: #3b2a20; }
+  .ink.empty { border: 2px dashed rgba(20,35,58,.25); border-radius: 8px; }
+  .ink.big { width: 44px; height: 58px; flex: none; }
+
+  /* preview plates */
+  .preview { width: 100%; margin-top: 10px; min-height: 104px; display: flex; flex-direction: column; align-items: center; }
+  .plates { display: flex; align-items: center; gap: 8px; }
+  .plate { min-width: 92px; padding: 6px 12px 7px; border-radius: 10px; text-align: center; color: var(--cream); box-shadow: inset 0 -3px 0 rgba(0,0,0,.25), 0 3px 6px rgba(0,0,0,.2); }
+  .plate small { display: block; font-size: 9px; letter-spacing: .24em; opacity: .85; font-family: -apple-system, sans-serif; font-weight: 800; }
+  .plate b { font-size: 26px; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Rounded", sans-serif; font-variant-numeric: tabular-nums; }
+  .plate.chips { background: linear-gradient(180deg, #2b3e5c, var(--navy)); }
+  .plate.mult { background: linear-gradient(180deg, #ef7a5f, #b8452d); }
+  .plate.bump { animation: bump .18s; }
+  @keyframes bump { 50% { transform: scale(1.12); } }
+  .plates .x { font-size: 24px; font-weight: 800; color: var(--muted); }
+  .pv-total { min-width: 90px; font-size: 26px; font-weight: 800; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Rounded", sans-serif; font-variant-numeric: tabular-nums; }
+  .pv-total.stamp { animation: pop .4s both; color: var(--brass-3); }
+  .pv-word { margin-top: 6px; font-size: 14px; font-weight: 700; letter-spacing: .04em; }
+  .pv-word.ok { color: var(--on); } .pv-word.muted { color: var(--muted); font-weight: 400; font-style: italic; }
+  .pv-forms { display: flex; gap: 5px; flex-wrap: wrap; justify-content: center; margin-top: 5px; min-height: 22px; }
+  .fchip { font-size: 11px; font-weight: 800; letter-spacing: .06em; padding: 3px 8px; border-radius: 999px; background: var(--amber); color: var(--ink); font-family: -apple-system, sans-serif; }
+  .fchip.in { animation: pop .25s both; }
+
+  /* rack + composing stick */
+  .stick-rail { width: 100%; min-height: 70px; margin-top: 8px; padding: 9px 8px; border-radius: 12px; display: flex; gap: 4px; justify-content: center; align-items: center; flex-wrap: wrap;
+    background: repeating-linear-gradient(90deg, rgba(0,0,0,.05) 0 2px, transparent 2px 9px), linear-gradient(180deg, #5b3a1f, #452b16); box-shadow: inset 0 3px 6px rgba(0,0,0,.4); }
+  .stick-rail .hint { color: #d9c3a0; font-style: italic; font-size: 14px; }
+  .stick-rail.shake { animation: shake .4s; }
+  .rack { width: 100%; display: flex; gap: 4px; justify-content: center; flex-wrap: wrap; margin: 14px 0 6px; min-height: 56px; }
+  .rtile { --t: min(calc((100vw - 76px) / 8), 50px); position: relative; width: var(--t); height: calc(var(--t) * 1.08); border-radius: 8px; border: 0; padding: 0; flex: none;
+    background: repeating-linear-gradient(97deg, rgba(120,70,25,0) 0 5px, rgba(120,70,25,.13) 5px 6px, rgba(120,70,25,0) 6px 11px), radial-gradient(ellipse at 30% 20%, rgba(255,240,210,.55), transparent 60%), linear-gradient(160deg, var(--wood-1), var(--wood-2) 60%, var(--wood-3));
+    box-shadow: inset 0 2px 0 rgba(255,245,220,.6), inset 0 -4px 0 rgba(90,50,15,.45), 0 3px 4px rgba(0,0,0,.35);
+    font-family: Rockwell, "Roboto Slab", Georgia, serif; font-weight: 700; font-size: calc(var(--t) * .5); color: var(--ink); text-shadow: 0 1px 0 rgba(255,235,200,.55);
+    display: grid; place-items: center; transition: transform .12s; }
+  .rtile:active { transform: translateY(2px); }
+  .rtile sub { position: absolute; right: 4px; bottom: 3px; font-size: calc(var(--t) * .22); font-family: -apple-system, sans-serif; font-weight: 800; opacity: .75; }
+  .rtile .bd { position: absolute; top: -6px; left: -4px; font-style: normal; font-size: 9px; font-weight: 800; font-family: -apple-system, sans-serif; padding: 1px 4px; border-radius: 999px; background: var(--navy); color: var(--cream); }
+  .rtile.up-gild { background: linear-gradient(160deg, #fff0b8, #f0c24e 55%, #b07d22); box-shadow: 0 0 0 2px #8a6220, 0 3px 4px rgba(0,0,0,.35), inset 0 2px 0 rgba(255,255,255,.6); }
+  .rtile.up-ink { background: linear-gradient(160deg, #3a4b66, #1c2a40 60%, #0e1726); color: var(--cream); text-shadow: none; }
+  .rtile.up-twin { box-shadow: 4px 4px 0 -1px var(--wood-3), 0 3px 4px rgba(0,0,0,.35), inset 0 -4px 0 rgba(90,50,15,.45); }
+  .rtile.up-wild { background: linear-gradient(160deg, #b597e0, #7a4fb5 60%, #4d2c7a); color: #fff; text-shadow: none; }
+  .rtile.back { background: repeating-linear-gradient(45deg, #5b3a1f 0 6px, #4b301a 6px 12px); box-shadow: inset 0 -4px 0 rgba(0,0,0,.4), 0 3px 4px rgba(0,0,0,.35); }
+  .rtile.in-stick { --t: min(10vw, 46px); }
+  .rtile.lit { background: linear-gradient(160deg, #fff0b8, #f0c24e 55%, #b07d22); transform: translateY(-4px); }
+  .rtile.deal { animation: deal .3s both; }
+  @keyframes deal { from { transform: translateY(-24px) rotate(-6deg); opacity: 0; } }
+  .rtile.mini { --t: 34px; font-size: 16px; }
+  .rtile.mini sub { font-size: 8px; }
+  .rtile.used { opacity: .3; filter: grayscale(.8); }
+  .run-controls { margin-top: 8px; }
+  .run-controls .btn { padding: 11px 16px; }
+  .played { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-top: 14px; font-size: 13px; color: var(--muted); }
+  .played span { background: rgba(255,250,241,.75); border: 1px solid rgba(20,35,58,.1); padding: 3px 9px; border-radius: 999px; }
+  .played b { color: var(--navy); letter-spacing: .06em; }
+  .run-foot { margin: 22px 0 4px; color: var(--muted); }
+
+  /* floating pops */
+  .pop { position: absolute; transform: translate(-50%, -100%); z-index: 60; pointer-events: none; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Rounded", sans-serif; font-weight: 900; font-size: 16px; color: var(--navy); text-shadow: 0 1px 0 #fff, 0 0 6px rgba(255,255,255,.9); white-space: nowrap; animation: rise .95s ease-out forwards; }
+  .pop.mult-pop { color: #b8452d; }
+  .pop.orn-pop { color: #8a6220; font-size: 19px; }
+  .pop.bad-pop { color: var(--coral); }
+  @keyframes rise { 0% { opacity: 0; transform: translate(-50%, -60%) scale(.6); } 15% { opacity: 1; transform: translate(-50%, -110%) scale(1.15); } 100% { opacity: 0; transform: translate(-50%, -220%) scale(1); } }
+
+  /* shop */
+  .shop-head { width: 100%; margin-top: 14px; align-items: center; }
+  .shop-head h2 { margin: 2px 0 0; font-size: 19px; }
+  .shop-head .hud-pg { color: var(--muted); }
+  .earned { width: 100%; margin-top: 8px; font-size: 13px; padding: 8px 12px; border-radius: 10px; background: rgba(79,138,91,.14); color: #2f5a39; font-weight: 600; }
+  .sh { width: 100%; margin: 18px 0 8px; font-size: 13px; letter-spacing: .2em; text-transform: uppercase; }
+  .sh small { letter-spacing: .02em; text-transform: none; font-weight: 400; color: var(--muted); }
+  .sitem { width: 100%; display: flex; align-items: center; gap: 12px; padding: 10px 12px; margin-bottom: 8px; border-radius: 12px; background: rgba(255,250,241,.8); border: 1px solid rgba(20,35,58,.12); }
+  .sitem.sold { opacity: .45; }
+  .si-txt { flex: 1; min-width: 0; }
+  .si-txt b { font-size: 15px; }
+  .si-txt small { display: block; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  .si-txt p { margin: 3px 0 0; font-size: 13px; line-height: 1.35; }
+  .btn.buy { padding: 9px 14px; min-width: 64px; }
+  .formbadge { width: 52px; height: 52px; flex: none; border-radius: 12px; display: grid; place-items: center; font-weight: 800; background: var(--amber); color: var(--ink); font-family: -apple-system, sans-serif; box-shadow: inset 0 -3px 0 rgba(0,0,0,.2); }
+  .crate { width: 100%; display: flex; gap: 12px; align-items: center; justify-content: center; padding: 10px; border-radius: 12px; background: rgba(255,250,241,.8); border: 1px solid rgba(20,35,58,.12); }
+  .crate-pick { border: 0; background: none; padding: 4px; border-radius: 10px; }
+  .crate-pick:not([disabled]):hover { background: rgba(242,165,31,.2); }
+  .crate-pick[disabled] { opacity: .4; }
+  .crate-pick .rtile { pointer-events: none; }
+  .shop-foot { display: flex; gap: 10px; margin: 16px 0 10px; }
+  .next-card { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px; margin: 6px 0 4px; border-radius: 14px; background: var(--navy); color: var(--cream); }
+  .next-card small { display: block; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: #c8bfae; }
+  .next-card b { font-size: 20px; }
+  .next-card .btn.primary { background: linear-gradient(180deg, var(--brass-1), var(--brass-2)); color: var(--ink); border-color: var(--brass-3); box-shadow: 0 3px 0 var(--brass-3); white-space: nowrap; }
+
+  /* bottom sheet */
+  .overlay.sheet { align-items: flex-end; }
+  .overlay.sheet .card { max-width: 460px; border-radius: 18px 18px 0 0; animation: slideup .25s both; padding-bottom: max(20px, env(safe-area-inset-bottom)); }
+  @keyframes slideup { from { transform: translateY(40%); opacity: 0; } }
+  .item-head { display: flex; align-items: center; gap: 14px; margin-bottom: 4px; }
+  .item-head h2 { margin: 0; }
+  .kgrid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-top: 12px; }
+  .kbtn { aspect-ratio: 1; border: 0; border-radius: 8px; font: 700 18px Rockwell, Georgia, serif; background: linear-gradient(160deg, var(--wood-1), var(--wood-2)); box-shadow: inset 0 -3px 0 rgba(90,50,15,.4); }
+  .baggrid { display: flex; flex-wrap: wrap; gap: 5px; margin: 10px 0; }
+  .ftable { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .ftable td { padding: 6px 4px; border-bottom: 1px solid rgba(20,35,58,.1); vertical-align: top; }
+  .ftable small { color: var(--muted); }
+
+  @media (max-width: 370px) { .brand small { display: none; } .orn { --size: 40px; } .plate { min-width: 78px; } }
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 </style>
 </head>
@@ -277,8 +450,13 @@
   </div>
 </header>
 
+<nav class="modes" role="tablist" aria-label="Game mode">
+  <button role="tab" data-mode="run" id="tabRun">Run</button>
+  <button role="tab" data-mode="daily" id="tabDaily">Daily Proof</button>
+</nav>
 <main id="main">
-  <div class="loading" id="loading">Setting the type…</div>
+  <section id="runView"><div class="loading">Setting the type…</div></section>
+  <section id="dailyView" hidden><div class="loading" id="loading">Setting the type…</div></section>
 </main>
 
 <footer>
@@ -286,6 +464,8 @@
 </footer>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<div class="overlay sheet" id="sheet" role="dialog" aria-modal="true"><div class="card"></div></div>
 
 <div class="overlay" id="helpModal" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
   <div class="card">
@@ -311,6 +491,7 @@
 </div>
 
 <script src="proof.js"></script>
+<script src="run-engine.js"></script>
 <script>
 (function () {
   "use strict";
@@ -328,9 +509,12 @@
 
   fetch("words.txt").then(function (r) { return r.text(); }).then(function (txt) {
     dict = new P.Dictionary(txt);
+    window.wsDict = dict;
     startDaily();
-    if (!LS.get("ws-seen-help", false)) { openModal("helpModal"); LS.set("ws-seen-help", true); }
-  }).catch(function () { $("#loading").textContent = "Couldn't load the type case. Please refresh."; });
+    setMode(initialMode());
+    document.dispatchEvent(new Event("ws-dict"));
+    if (appMode() === "daily" && !LS.get("ws-seen-help", false)) { openModal("helpModal"); LS.set("ws-seen-help", true); }
+  }).catch(function (err) { console.error(err); $("#loading").textContent = "Couldn't load the type case. Please refresh."; });
 
   // ---------------- setup ----------------
   function startDaily() {
@@ -339,16 +523,16 @@
     var sig = puzzle.grid.join("");
     state = LS.get("ws-day-" + dayN, null);
     if (!state || state.sig !== sig) state = { sig: sig, traces: [], done: false, won: false };
-    $("#edition").textContent = "Daily Proof #" + dayN;
+    window.__dailyLabel = "Daily Proof #" + dayN; if (appMode() === "daily") $("#edition").textContent = window.__dailyLabel;
     render(true);
-    if (state.done) setTimeout(showStats, 500);
+    if (state.done) setTimeout(function () { if (appMode() === "daily") showStats(); }, 500);
   }
   function startPractice() {
     mode = "practice";
     var seed = Math.floor(Math.random() * 1e9);
     puzzle = P.practice(seed, dict);
     state = { traces: [], done: false, won: false };
-    $("#edition").textContent = "Practice Proof";
+    window.__dailyLabel = "Practice Proof"; $("#edition").textContent = window.__dailyLabel;
     closeModals();
     render(true);
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -363,7 +547,7 @@
 
   // ---------------- render ----------------
   function render(full) {
-    var main = $("#main");
+    var main = $("#dailyView");
     if (full) {
       main.innerHTML =
         '<div class="masthead"><div class="label">' + (mode === "practice" ? "Practice theme" : "Today\'s theme") + '</div><div class="theme" id="theme"></div></div>' +
@@ -374,9 +558,9 @@
         '<div class="stick" id="stick" aria-live="polite"></div>' +
         '<div class="controls"><button class="btn" id="btnClear">Clear</button><button class="btn primary" id="btnPress">Press</button></div>' +
         '<div class="log" id="log"></div>' +
-        '<div class="promo"><svg class="orn" aria-hidden="true"><use href="#ornament"/></svg>' +
-        '<span class="tag">Coming to iPhone</span><h3>Wordsworn: the word roguelite</h3>' +
-        '<p>Build your own bag of wooden type, collect brass Ornaments that bend the scoring rules, and out-spell the Editors. The Daily Proof comes with it.</p></div>';
+        '<div class="promo" id="promoRun" role="button" tabindex="0"><svg class="promo-orn" aria-hidden="true"><use href="#ornament"/></svg>' +
+        '<span class="tag">Play a Run →</span><h3>Wordsworn: the word roguelite</h3>' +
+        '<p>Build your own bag of wooden type, collect brass Ornaments that bend the scoring rules, and out-spell the Editors. Tap to start a Run.</p></div>';
       $("#theme").textContent = puzzle.theme;
       var g = $("#grid");
       cellEls = [];
@@ -519,7 +703,7 @@
   }
   document.addEventListener("keydown", function (e) {
     if (document.querySelector(".overlay.open")) { if (e.key === "Escape") closeModals(); return; }
-    if (!puzzle || state.done) return;
+    if (!puzzle || state.done || appMode() !== "daily") return;
     if (e.key === "Backspace") { cur.pop(); render(); }
     else if (e.key === "Escape") { cur = []; render(); }
     else if (e.key === "Enter" && !(e.target.dataset && e.target.dataset.i != null)) submit();
@@ -673,8 +857,31 @@
   document.addEventListener("click", function (e) {
     if (e.target.matches("[data-close]") || e.target.classList.contains("overlay")) closeModals();
   });
-  $("#btnHelp").onclick = function () { openModal("helpModal"); };
-  $("#btnStats").onclick = function () { if (puzzle) showStats(); };
+  $("#btnHelp").onclick = function () { if (appMode() === "run") window.WSRun.help(); else openModal("helpModal"); };
+  $("#btnStats").onclick = function () { if (appMode() === "run") showRunRecords(); else if (puzzle) showStats(); };
+
+  // ---------------- modes ----------------
+  var curMode = "run";
+  function appMode() { return curMode; }
+  function initialMode() { return /daily/.test(location.hash) ? "daily" : /run/.test(location.hash) ? "run" : LS.get("ws-mode", "run"); }
+  function setMode(m) {
+    curMode = m; LS.set("ws-mode", m);
+    $("#runView").hidden = m !== "run"; $("#dailyView").hidden = m !== "daily";
+    $("#tabRun").setAttribute("aria-selected", m === "run"); $("#tabDaily").setAttribute("aria-selected", m === "daily");
+    $("#edition").textContent = m === "run" ? "Word Roguelite" : (window.__dailyLabel || "Daily Proof");
+    if (m === "daily" && puzzle) render();
+    if (m === "run" && window.WSRun) window.WSRun.show();
+    if (m === "daily" && !LS.get("ws-seen-help", false)) { openModal("helpModal"); LS.set("ws-seen-help", true); }
+  }
+  document.querySelector(".modes").onclick = function (e) { var b = e.target.closest("[data-mode]"); if (b && dict) { setMode(b.dataset.mode); window.scrollTo({ top: 0 }); } };
+  document.addEventListener("click", function (e) { if (e.target.closest("#promoRun")) { setMode("run"); window.scrollTo({ top: 0, behavior: "smooth" }); } });
+  function showRunRecords() {
+    var r = window.WSRun.records();
+    $("#statsCard").innerHTML = '<button class="close" data-close aria-label="Close">✕</button><h2>Run records</h2><div class="sub">On this device.</div>' +
+      '<div class="stats"><div><b>' + r.runs + '</b><span>Runs</span></div><div><b>' + r.wins + '</b><span>Wins</span></div><div><b>' + r.bestPages + '</b><span>Best pages</span></div><div><b>' + (r.bestScore || 0).toLocaleString("en-US") + '</b><span>Best word</span></div></div>' +
+      (r.bestWord ? '<p class="fact">Best word ever: <b>' + r.bestWord + '</b></p>' : '');
+    openModal("statsModal");
+  }
   if (/[?&]debug/.test(location.search)) window.wsDebug = { card: drawCard, text: shareText, puzzle: function () { return puzzle; } };
   var cbs = $("#cbSwitch");
   cbs.setAttribute("aria-checked", document.body.classList.contains("cb"));
@@ -684,5 +891,6 @@
   };
 })();
 </script>
+<script src="run.js"></script>
 </body>
 </html>
