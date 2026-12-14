@@ -5,10 +5,10 @@
     analytics: false,
     render: function (ctx) {
       var tab = (location.hash || "#sync").slice(1);
-      if (["team", "sync", "audit", "catalog"].indexOf(tab) === -1) tab = "sync";
+      if (["team", "sync", "audit", "catalog", "webgames"].indexOf(tab) === -1) tab = "sync";
       var tabs = '<div class="lens-tabs">' +
-        ["sync", "catalog", "team", "audit"].map(function (id) {
-          var label = { sync: "Sync health", catalog: "App catalog", team: "Team", audit: "Audit log" }[id];
+        ["sync", "catalog", "webgames", "team", "audit"].map(function (id) {
+          var label = { sync: "Sync health", catalog: "App catalog", webgames: "Web games", team: "Team", audit: "Audit log" }[id];
           return '<a class="lens-tab' + (tab === id ? " active" : "") + '" href="#' + id + '">' + label + "</a>";
         }).join("") + "</div><div id=\"settingsBody\"></div>";
       ctx.root.innerHTML = tabs;
@@ -16,6 +16,7 @@
       if (tab === "catalog") renderCatalog(ctx, body);
       else if (tab === "team") renderTeam(ctx, body);
       else if (tab === "audit") renderAudit(ctx, body);
+      else if (tab === "webgames") renderWebGames(ctx, body);
       else renderSync(ctx, body);
       window.addEventListener("hashchange", function () { location.reload(); }, { once: true });
     }
@@ -55,6 +56,94 @@
         { label: "Name" }, { label: "Slug" }, { label: "Release status" }, { label: "Apple state" }, { label: "App Store ID" }, { label: "Last checked" }
       ], records) : ctx.empty("No apps", "The apps table returned no rows.", null));
     ctx.bindTable(body);
+  }
+
+  /* ---------- Web games: public / admin-only switch + private builds ----------
+   * Rows: public.web_games. Builds: private Storage bucket "web-games/<slug>/game.html".
+   * The public page is a loader; Storage only serves the build when is_public is on, or to the CEO.
+   * See guidnic-portal-backend/supabase_20261214_web_games_migration.sql. */
+  function renderWebGames(ctx, body) {
+    if (!ctx.P.isExec(ctx.user)) {
+      body.innerHTML = ctx.empty("Web games are limited", "Executives can see this list. Only the CEO can change it.", "/portal/home.html");
+      return;
+    }
+    var ceo = ctx.P.isCEO(ctx.user);
+    body.innerHTML = '<p class="p-card-sub">Loading web games…</p>';
+    ctx.P.getClient().then(function (sb) {
+      if (!sb) throw new Error("Web games need the live database (preview mode has none).");
+      return sb.from("web_games").select("*").order("name").then(function (res) {
+        if (res.error) throw new Error(/relation|does not exist|schema cache/i.test(res.error.message)
+          ? "The web_games table is missing. Run guidnic-portal-backend/supabase_20261214_web_games_migration.sql in the Supabase SQL editor."
+          : res.error.message);
+        draw(sb, res.data || []);
+      });
+    }).catch(function (err) {
+      body.innerHTML = ctx.empty("Web games could not load", err.message || "The database refused the request.", null);
+    });
+
+    function draw(sb, rows) {
+      var list = rows.map(function (g) {
+        var state = g.is_public
+          ? '<span class="wg-pill wg-on">Public</span>'
+          : '<span class="wg-pill wg-off">Admins only</span>';
+        var build = g.build_uploaded_at ? "Build uploaded " + ctx.fmtWhen(g.build_uploaded_at) : "No build uploaded yet";
+        return '<tr><td><strong>' + ctx.esc(g.name) + '</strong><div class="p-card-sub">' + ctx.esc(g.slug) + "</div></td>" +
+          '<td><a href="' + ctx.esc(g.path) + '" target="_blank" rel="noopener">' + ctx.esc(g.path) + "</a></td>" +
+          "<td>" + state + "</td>" +
+          '<td class="p-card-sub">' + ctx.esc(build) + "</td>" +
+          "<td>" + (ceo
+            ? '<label class="wg-switch" title="Public when on"><input type="checkbox" class="wg-toggle" data-slug="' + ctx.esc(g.slug) + '"' + (g.is_public ? " checked" : "") + '><span></span></label> ' +
+              '<label class="p-btn p-btn-ghost p-btn-sm">Upload build<input type="file" accept=".html,text/html" class="wg-upload" data-slug="' + ctx.esc(g.slug) + '" hidden></label>'
+            : "") + "</td></tr>";
+      }).join("");
+      body.innerHTML = '<style>' +
+        '.wg-pill{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700}' +
+        '.wg-on{background:#dff3ea;color:#16704f}.wg-off{background:#fde7df;color:#a8432b}' +
+        '.wg-switch{position:relative;display:inline-block;width:44px;height:24px;vertical-align:middle;cursor:pointer}' +
+        '.wg-switch input{opacity:0;width:0;height:0}' +
+        '.wg-switch span{position:absolute;inset:0;border-radius:999px;background:#c9ced8;transition:.2s}' +
+        '.wg-switch span:before{content:"";position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:.2s}' +
+        '.wg-switch input:checked+span{background:#1d9b72}.wg-switch input:checked+span:before{transform:translateX(20px)}' +
+        '</style>' +
+        ctx.card("Web games", "Off = only the CEO account can play it (everyone else sees “Coming soon”). On = anyone can. " +
+          "Game code lives in private storage, not the public site, so “off” really hides it. Build a file with guidnic-portal-backend/build_webgame.py, then upload it here.",
+          rows.length
+            ? '<div class="table-scroll"><table class="p-table"><thead><tr><th>Game</th><th>Page</th><th>Who can play</th><th>Build</th><th>' + (ceo ? "Public" : "") + "</th></tr></thead><tbody>" + list + "</tbody></table></div>"
+            : '<p class="p-card-sub">No web games yet.</p>') +
+        '<div id="wgMsg" class="form-msg"></div>';
+
+      function msg(text, err) { var m = document.getElementById("wgMsg"); m.textContent = text; m.className = "form-msg" + (err ? " err" : ""); }
+
+      body.querySelectorAll(".wg-toggle").forEach(function (box) {
+        box.addEventListener("change", function () {
+          var slug = box.getAttribute("data-slug"), on = box.checked;
+          if (on && !confirm("Make " + slug + " public? Anyone visiting the page will be able to play it and download its code.")) { box.checked = false; return; }
+          box.disabled = true;
+          sb.from("web_games").update({ is_public: on, updated_at: new Date().toISOString(), updated_by: ctx.user.id }).eq("slug", slug).then(function (res) {
+            if (res.error) throw res.error;
+            location.reload();
+          }).catch(function (err) { box.checked = !on; box.disabled = false; msg(err.message || "Could not change the switch.", true); });
+        });
+      });
+
+      body.querySelectorAll(".wg-upload").forEach(function (input) {
+        input.addEventListener("change", function () {
+          var file = input.files && input.files[0], slug = input.getAttribute("data-slug");
+          if (!file) return;
+          file.text().then(function (txt) {
+            if (!/^\s*<!DOCTYPE html>/i.test(txt)) throw new Error("That file is not a full HTML page. Upload the game.html made by build_webgame.py.");
+            msg("Uploading " + file.name + "…");
+            return sb.storage.from("web-games").upload(slug + "/game.html", file, { upsert: true, contentType: "text/html", cacheControl: "60" });
+          }).then(function (res) {
+            if (res && res.error) throw res.error;
+            return sb.from("web_games").update({ build_uploaded_at: new Date().toISOString(), updated_by: ctx.user.id }).eq("slug", slug);
+          }).then(function (res) {
+            if (res && res.error) throw res.error;
+            location.reload();
+          }).catch(function (err) { msg(err.message || "Upload failed.", true); });
+        });
+      });
+    }
   }
 
   function renderAudit(ctx, body) {

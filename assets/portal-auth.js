@@ -434,6 +434,7 @@
     config: CFG,
     isExec: isExec,
     isCEO: isCEO,
+    getClient: ensureSupabase,
     canManageAccounts: canManageAccounts,
     getAuthorizedApps: getAuthorizedApps,
     getCatalog: visibleCatalog,
