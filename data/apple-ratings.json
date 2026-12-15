@@ -1,12 +1,19 @@
 {
-  "fetched_at": "2026-12-14T13:37:37.049Z",
+  "fetched_at": "2026-12-15T07:35:14.246Z",
   "apps": {
     "6842313468": {
       "name": "Cubed Loose Ends",
       "avg_rating": 5,
-      "rating_count": 2,
-      "review_count": 2,
+      "rating_count": 3,
+      "review_count": 3,
       "reviews": [
+        {
+          "author": "Roni3331",
+          "rating": 5,
+          "title": "Fun game",
+          "content": "Good game to play",
+          "updated": "2026-12-13T09:46:25-07:00"
+        },
         {
           "author": "Lele_sag",
           "rating": 5,
@@ -52,9 +59,16 @@
     "6844095977": {
       "name": "Gate Slide",
       "avg_rating": 5,
-      "rating_count": 2,
-      "review_count": 1,
+      "rating_count": 3,
+      "review_count": 2,
       "reviews": [
+        {
+          "author": "Roni3331",
+          "rating": 5,
+          "title": "Fun to play",
+          "content": "Fun",
+          "updated": "2026-12-13T09:47:50-07:00"
+        },
         {
           "author": "Lele_sag",
           "rating": 5,
