@@ -99,15 +99,18 @@
 
   function addFooterLoginLink(isLoggedIn) {
     var footer = document.querySelector('.site-footer .wrap');
-    if (!footer || footer.querySelector('.footer-login-link')) return;
-    var span = document.createElement('span');
-    span.className = 'footer-login';
-    var a = document.createElement('a');
-    a.className = 'footer-login-link';
+    if (!footer) return;
+    var a = footer.querySelector('.footer-login-link');
+    if (!a) {
+      var span = document.createElement('span');
+      span.className = 'footer-login';
+      a = document.createElement('a');
+      a.className = 'footer-login-link';
+      span.appendChild(a);
+      footer.appendChild(span);
+    }
     a.href = isLoggedIn ? '/portal/home.html' : '/portal/login.html';
     a.textContent = isLoggedIn ? 'Exec Portal' : 'Exec Login';
-    span.appendChild(a);
-    footer.appendChild(span);
   }
 
   function renderPortalNav(user, portal) {
@@ -256,6 +259,7 @@
   }
 
   addFooterSocialLinks();
+  addFooterLoginLink(false);
   loadCSS('/assets/portal.css?v=20261210f');
   var boot = window.GuidnicPortal
     ? Promise.resolve()
