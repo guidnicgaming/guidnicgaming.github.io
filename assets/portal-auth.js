@@ -287,6 +287,13 @@
   function getDemoMetrics() { return demoApi().getDemoMetrics(); }
 
   /* ---------- Supabase Loader (only used when SUPABASE_URL is set) ---------- */
+  var authLockChain = Promise.resolve();
+  function inTabAuthLock(_name, _acquireTimeout, fn) {
+    var next = authLockChain.then(fn, fn);
+    authLockChain = next.then(function () {}, function () {});
+    return next;
+  }
+
   function ensureSupabase() {
     if (!isLive) return Promise.resolve(null);
     if (sbClient) return Promise.resolve(sbClient);
@@ -296,7 +303,7 @@
       function initClient() {
         try {
           sbClient = window.supabase.createClient(CFG.SUPABASE_URL, CFG.SUPABASE_ANON_KEY, {
-            auth: { persistSession: true, autoRefreshToken: true }
+            auth: { persistSession: true, autoRefreshToken: true, lock: inTabAuthLock }
           });
           resolve(sbClient);
         } catch (err) {

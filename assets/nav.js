@@ -264,7 +264,7 @@
   var boot = window.GuidnicPortal
     ? Promise.resolve()
     : loadScript('/assets/portal-config.js').then(function () {
-        return loadScript('/assets/portal-auth.js');
+        return loadScript('/assets/portal-auth.js?v=20261216a');
       });
   boot.then(initPortalIntegration).catch(function () {});
 })();

@@ -26,7 +26,11 @@
   loadScript("/assets/vendor/supabase.min.js?v=" + (CFG.ASSET_VERSION || "1"))
     .then(function () {
       var sb = window.supabase.createClient(CFG.SUPABASE_URL, CFG.SUPABASE_ANON_KEY, {
-        auth: { persistSession: true, autoRefreshToken: true }
+        auth: {
+          persistSession: true,
+          autoRefreshToken: false,
+          lock: function (_name, _timeout, fn) { return fn(); }
+        }
       });
       // Make sure a saved portal session is loaded (and refreshed) before asking for the file.
       return sb.auth.getSession().then(function () {

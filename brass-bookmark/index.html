@@ -146,32 +146,32 @@
     <span class="footer-login"><a class="footer-login-link" href="/portal/login.html">Exec Login</a></span>
   </div>
 </footer>
-<script src="/assets/nav.js?v=20261216a" defer></script>
-<script src="/assets/portal-config.js"></script>
+<script src="/assets/nav.js?v=20261216b" defer></script>
 <script>
 (function () {
   var btn = document.getElementById("playOnlineBtn");
-  var CFG = window.GUIDNIC_PORTAL_CONFIG || {};
-  if (!btn || !CFG.SUPABASE_URL) return;
-  var s = document.createElement("script");
-  s.src = "/assets/vendor/supabase.min.js?v=" + (CFG.ASSET_VERSION || "1");
-  s.onload = function () {
-    if (!window.supabase) return;
-    var sb = window.supabase.createClient(CFG.SUPABASE_URL, CFG.SUPABASE_ANON_KEY, {
-      auth: { persistSession: true, autoRefreshToken: false }
-    });
-    sb.auth.getSession().then(function () {
-      return Promise.all([
-        sb.rpc("web_game_is_open", { p_slug: "brass-bookmark" }),
-        sb.rpc("is_ceo")
-      ]);
+  if (!btn) return;
+  function checkPlayOpen(tries) {
+    var portal = window.GuidnicPortal;
+    if (!portal || !portal.getClient) {
+      if (tries > 0) setTimeout(function () { checkPlayOpen(tries - 1); }, 120);
+      return;
+    }
+    portal.getClient().then(function (sb) {
+      if (!sb) return;
+      return sb.auth.getSession().then(function () {
+        return Promise.all([
+          sb.rpc("web_game_is_open", { p_slug: "brass-bookmark" }),
+          sb.rpc("is_ceo")
+        ]);
+      });
     }).then(function (res) {
-      if ((res[0] && res[0].data === true) || (res[1] && res[1].data === true)) {
+      if (res && ((res[0] && res[0].data === true) || (res[1] && res[1].data === true))) {
         btn.style.display = "inline-flex";
       }
     }).catch(function () {});
-  };
-  document.head.appendChild(s);
+  }
+  window.addEventListener("DOMContentLoaded", function () { checkPlayOpen(40); });
 })();
 </script>
 </body>
