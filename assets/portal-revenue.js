@@ -39,14 +39,8 @@
         (Object.keys(sku).length ? barList(ctx, sku) : ctx.empty("No IAP units", "No SKU breakdown in this range. That matches a period with no purchases.", null)) +
         "</div>";
 
-      if ((data.payouts || []).length && P.isExec(ctx.user)) {
-        html += '<div class="p-card col-12"><div class="p-card-head"><div><h2>Payouts</h2><p class="p-card-sub">Rows from the payouts table.</p></div></div>' +
-          '<div class="table-scroll"><table class="p-table"><thead><tr><th>Provider</th><th>Period</th><th class="num">Amount</th><th>Status</th><th>Expected</th></tr></thead><tbody>' +
-          data.payouts.map(function (p) {
-            return "<tr><td>" + ctx.esc(p.provider) + "</td><td>" + ctx.esc(p.period) + '</td><td class="num">' + P.fmtMoney(p.amount) + "</td><td>" + ctx.esc(p.status) + "</td><td>" + ctx.esc(p.expected_date) + "</td></tr>";
-          }).join("") + "</tbody></table></div></div>";
-      } else if (P.isExec(ctx.user)) {
-        html += '<div class="p-card col-12">' + ctx.empty("Payouts are not connected", "The payouts table is empty and the daily sync does not write Apple financial reports yet.", "/portal/settings.html#sync") + "</div>";
+      if (P.isExec(ctx.user)) {
+        html += payoutsBlock(ctx, data.payouts || []);
       }
       html += "</div>";
       html += adsBlock(ctx, rows, dates, labels, t);
@@ -69,9 +63,103 @@
       ctx.lineOrBar("chRev", labels, revSeries, { tick: function (v) { return "$" + v; } });
       paintAds(ctx, rows, dates, labels);
       if (P.isExec(ctx.user) && asTot.hasRows) paintAdSense(ctx, asRows, dates, labels);
+      bindPayoutControls(ctx);
       bindAdSenseSync(ctx);
     }
   });
+
+  function payoutsBlock(ctx, payouts) {
+    var P = ctx.P;
+    var isCeo = P.isCEO(ctx.user);
+    var syncBtn = isCeo
+      ? '<button type="button" class="p-btn p-btn-amber p-btn-sm" id="syncPayoutsBtn">Sync Payouts Now</button>'
+      : "";
+    var head = '<div class="p-card col-12"><div class="p-card-head"><div><h2>Payouts</h2>' +
+      '<p class="p-card-sub">Monthly Apple App Store net proceeds, Google AdMob / AdSense accruals, and official Google Payments API balances.</p></div>' + syncBtn + '</div>' +
+      '<div id="syncPayoutsMsg" class="form-msg" role="status" aria-live="polite" style="margin:0 0 12px;display:none"></div>';
+
+    if (!payouts.length) {
+      return head + ctx.empty(
+        "No payout rows synced yet",
+        "Click Sync Payouts Now (after running the payouts SQL migration) to populate monthly Apple App Store, AdMob, and Google Payments payout rows automatically.",
+        null
+      ) + "</div>";
+    }
+
+    var rowsHtml = payouts.map(function (p) {
+      var st = String(p.status || "Pending");
+      var pillCls = st === "Paid" ? "pill-live" : st === "Processing" ? "pill-review" : "pill-soon";
+      var statusCell = isCeo && p.id
+        ? '<select class="p-input payout-status-sel" data-payout-id="' + ctx.esc(p.id) + '" style="padding:4px 8px;font-size:12px;min-width:108px">' +
+          ["Pending", "Processing", "Paid"].map(function (opt) {
+            return '<option value="' + opt + '"' + (opt === st ? " selected" : "") + ">" + opt + "</option>";
+          }).join("") + "</select>"
+        : '<span class="pill ' + pillCls + '">' + ctx.esc(st) + "</span>";
+      return "<tr><td><strong>" + ctx.esc(p.provider) + "</strong></td><td>" + ctx.esc(p.period) +
+        '</td><td class="num"><strong>' + P.fmtMoney(p.amount) + "</strong></td><td>" + statusCell +
+        "</td><td>" + ctx.esc(p.expected_date || "—") +
+        '</td><td style="font-size:12px;color:var(--muted)">' + ctx.esc(p.note || "") + "</td></tr>";
+    }).join("");
+
+    return head + '<div class="table-scroll"><table class="p-table"><thead><tr>' +
+      '<th>Provider</th><th>Period</th><th class="num">Amount</th><th>Status</th><th>Expected</th><th>Notes</th>' +
+      "</tr></thead><tbody>" + rowsHtml + "</tbody></table></div></div>";
+  }
+
+  function bindPayoutControls(ctx) {
+    var btn = document.getElementById("syncPayoutsBtn");
+    var msg = document.getElementById("syncPayoutsMsg");
+    if (btn) {
+      btn.addEventListener("click", function () {
+        var orig = btn.textContent;
+        btn.disabled = true;
+        btn.textContent = "Syncing…";
+        msg.style.display = "block";
+        msg.className = "form-msg";
+        msg.textContent = "Syncing Apple App Store, AdMob, and Google Payments payouts…";
+        ctx.P.triggerSocialSync(ctx.user, ["payouts"], 30).then(function (res) {
+          var r = ((res && res.results) || [])[0] || {};
+          if (r.error) {
+            msg.className = "form-msg err";
+            msg.textContent = "Payouts sync error: " + r.error;
+          } else {
+            msg.className = "form-msg ok";
+            msg.textContent = "Synced " + ctx.P.fmtInt(r.rows || 0) + " payout rows (Google Payments: " + (r.google_payments || "ok") + "). Refreshing…";
+            setTimeout(function () { window.location.reload(); }, 900);
+          }
+          btn.disabled = false;
+          btn.textContent = orig;
+        }).catch(function (err) {
+          msg.className = "form-msg err";
+          msg.textContent = (err && err.message) || "Could not sync payouts right now.";
+          btn.disabled = false;
+          btn.textContent = orig;
+        });
+      });
+    }
+    document.querySelectorAll(".payout-status-sel").forEach(function (sel) {
+      sel.addEventListener("change", function () {
+        var id = sel.getAttribute("data-payout-id");
+        var status = sel.value;
+        sel.disabled = true;
+        ctx.P.updatePayoutStatus(ctx.user, id, status).then(function () {
+          if (msg) {
+            msg.style.display = "block";
+            msg.className = "form-msg ok";
+            msg.textContent = "Updated payout status to " + status + ".";
+          }
+          sel.disabled = false;
+        }).catch(function (err) {
+          if (msg) {
+            msg.style.display = "block";
+            msg.className = "form-msg err";
+            msg.textContent = (err && err.message) || "Could not update payout status.";
+          }
+          sel.disabled = false;
+        });
+      });
+    });
+  }
 
   function barList(ctx, obj, money) {
     var entries = Object.keys(obj).map(function (k) { return [k, obj[k]]; }).sort(function (a, b) { return b[1] - a[1]; }).slice(0, 8);

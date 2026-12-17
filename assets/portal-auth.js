@@ -1670,6 +1670,16 @@
       };
     },
 
+    updatePayoutStatus: async function (user, payoutId, status) {
+      if (!isCEO(user)) throw new Error("Only the CEO can update payout status.");
+      if (["Pending", "Processing", "Paid"].indexOf(status) === -1) throw new Error("Invalid payout status.");
+      if (!isLive) return true;
+      var sb = await ensureSupabase();
+      var res = await sb.from("payouts").update({ status: status, updated_at: new Date().toISOString() }).eq("id", payoutId);
+      if (res.error) throw new Error(res.error.message || "Could not update payout status.");
+      return true;
+    },
+
     fetchSyncHealth: async function (user) {
       if (!isLive) {
         return {
