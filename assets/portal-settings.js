@@ -29,11 +29,56 @@
       return "<tr><td>" + ctx.esc(s.label) + "</td><td>" + ctx.esc(state) + "</td><td>" + ctx.esc(s.at ? ctx.fmtWhen(s.at) : "—") + "</td><td>" + ctx.esc(s.error || "") + "</td></tr>";
     }).join("");
     var logs = (ctx.health && ctx.health.syncLogs) || [];
+    var syncBtn = ctx.P.isCEO(ctx.user)
+      ? '<button type="button" class="p-btn p-btn-amber p-btn-sm" id="syncAppsBtn">Sync App Store &amp; AdMob Now</button>'
+      : "";
     body.innerHTML = ctx.card("Integrations", "A source turns stale after 36 hours. YouTube watch time still needs Analytics OAuth on the server.",
+      '<div id="syncAppsMsg" class="form-msg" role="status" aria-live="polite" style="margin:0 0 12px;display:none"></div>' +
       '<div class="table-scroll"><table class="p-table"><thead><tr><th>Source</th><th>State</th><th>Last update (Eastern)</th><th>Note</th></tr></thead><tbody>' +
-      (rows || "<tr><td colspan=\"4\">No sync timestamps.</td></tr>") + "</tbody></table></div>") +
+      (rows || "<tr><td colspan=\"4\">No sync timestamps.</td></tr>") + "</tbody></table></div>", syncBtn) +
       ctx.card("Sync log", "System rows from audit_logs_system. Security events stay on the Audit tab.",
         logs.length ? auditTable(ctx, logs) : '<p class="p-card-sub">No system sync rows were returned.</p>');
+
+    var btn = document.getElementById("syncAppsBtn");
+    if (btn) {
+      btn.addEventListener("click", function () {
+        var msg = document.getElementById("syncAppsMsg");
+        var orig = btn.textContent;
+        btn.disabled = true;
+        btn.textContent = "Syncing…";
+        msg.style.display = "block";
+        msg.className = "form-msg";
+        msg.textContent = "Pulling the last 14 days from App Store Connect, Apple Analytics, and AdMob…";
+        ctx.P.triggerSocialSync(ctx.user, ["appstore", "analytics", "admob"], 14).then(function (res) {
+          var parts = [];
+          var issues = [];
+          ((res && res.results) || []).forEach(function (r) {
+            if (!r || typeof r !== "object") return;
+            var label = { app_store_connect: "App Store", app_store_analytics: "Apple Analytics", admob: "AdMob" }[r.source] || r.source || "Sync";
+            if (r.error) { issues.push(label + ": " + r.error); return; }
+            if (r.skipped) { issues.push(label + " skipped: " + r.skipped); return; }
+            var detail = r.rows != null ? (ctx.P.fmtInt(r.rows) + " rows") : "ok";
+            if (r.asc_apps_not_in_portal && r.asc_apps_not_in_portal.length) {
+              issues.push("Not in public.apps: " + r.asc_apps_not_in_portal.join(", "));
+            }
+            if (r.unmatched_apps && r.unmatched_apps.length) {
+              issues.push("Unmatched AdMob apps: " + r.unmatched_apps.join(", "));
+            }
+            parts.push(label + " (" + detail + ")");
+          });
+          msg.className = "form-msg " + (!parts.length && issues.length ? "err" : "ok");
+          msg.textContent = (parts.length ? "Synced " + parts.join(" · ") + "." : "Sync finished.") +
+            (issues.length ? " Notes: " + issues.join(" · ") : "");
+          btn.disabled = false;
+          btn.textContent = orig;
+        }).catch(function (err) {
+          msg.className = "form-msg err";
+          msg.textContent = (err && err.message) || "Could not sync App Store & AdMob.";
+          btn.disabled = false;
+          btn.textContent = orig;
+        });
+      });
+    }
   }
 
   function renderCatalog(ctx, body) {
@@ -83,15 +128,18 @@
 
     function draw(sb, rows) {
       var list = rows.map(function (g) {
-        var state = g.is_public
-          ? '<span class="wg-pill wg-on">Public</span>'
-          : '<span class="wg-pill wg-off">Admins only</span>';
-        var build = g.build_uploaded_at ? "Build uploaded " + ctx.fmtWhen(g.build_uploaded_at) : "No build uploaded yet";
+        var site = g.hosting === "site";
+        var state = site
+          ? '<span class="wg-pill wg-on">Public · released</span>'
+          : g.is_public
+            ? '<span class="wg-pill wg-on">Public</span>'
+            : '<span class="wg-pill wg-off">Admins only</span>';
+        var build = site ? "Code on guidnic.com (released app)" : (g.build_uploaded_at ? "Build uploaded " + ctx.fmtWhen(g.build_uploaded_at) : "No build uploaded yet");
         return '<tr><td><strong>' + ctx.esc(g.name) + '</strong><div class="p-card-sub">' + ctx.esc(g.slug) + "</div></td>" +
           '<td><a href="' + ctx.esc(g.path) + '" target="_blank" rel="noopener">' + ctx.esc(g.path) + "</a></td>" +
           "<td>" + state + "</td>" +
           '<td class="p-card-sub">' + ctx.esc(build) + "</td>" +
-          "<td>" + (ceo
+          "<td>" + (ceo && !site
             ? '<label class="wg-switch" title="Public when on"><input type="checkbox" class="wg-toggle" data-slug="' + ctx.esc(g.slug) + '"' + (g.is_public ? " checked" : "") + '><span></span></label> ' +
               '<label class="p-btn p-btn-ghost p-btn-sm">Upload build<input type="file" accept=".html,text/html" class="wg-upload" data-slug="' + ctx.esc(g.slug) + '" hidden></label>'
             : "") + "</td></tr>";

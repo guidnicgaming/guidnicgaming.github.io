@@ -1,0 +1,2137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Play Free Checkers &amp; Chess Quests Online · Kingsmoor</title>
+<meta name="description" content="Try Kingsmoor free in your browser: quick 6×6 checkers and chess skirmishes with level goals and a Goblin King boss fight. 200 free levels on iPhone &amp; iPad.">
+<link rel="canonical" href="https://guidnic.com/kingsmoor/play/">
+<meta name="apple-itunes-app" content="app-id=6843211545">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Guidnic Gaming">
+<meta property="og:title" content="Play Free Checkers &amp; Chess Quests Online · Kingsmoor">
+<meta property="og:description" content="Quick checkers and chess battles with goals, relics, hazards, and boss fights right in your browser. Download Kingsmoor free on the App Store.">
+<meta property="og:url" content="https://guidnic.com/kingsmoor/play/">
+<meta property="og:image" content="https://guidnic.com/assets/og/kingsmoor.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://guidnic.com/assets/og/kingsmoor.jpg">
+<link rel="icon" href="/assets/icons/kingsmoor-264.jpg" type="image/jpeg">
+<link rel="apple-touch-icon" href="/assets/icons/kingsmoor-264.jpg">
+<meta name="google-adsense-account" content="ca-pub-3165209388120341">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3165209388120341"
+     crossorigin="anonymous"></script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"VideoGame","name":"Kingsmoor: Checkers & Chess","url":"https://guidnic.com/kingsmoor/play/","description":"Quick checkers and chess skirmishes across a moonlit kingdom with goals, hazards, and boss fights.","genre":["Board game","Strategy","Checkers","Chess"],"gamePlatform":["Web browser","iPhone","iPad"],"applicationCategory":"Game","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"publisher":{"@type":"Organization","name":"Guidnic Gaming","url":"https://guidnic.com/"},"sameAs":["https://apps.apple.com/us/app/kingsmoor-checkers-chess/id6843211545?pt=129916758&ct=web_play&mt=8"]}
+</script>
+<style>
+  :root {
+    --navy: #14233a;
+    --bg-1: #1C2742;
+    --bg-2: #0F1526;
+    --accent: #f2c14e;
+    --crimson: #e35d3f;
+    --ink: #fbf7f0;
+    --muted: rgba(251, 247, 240, 0.72);
+    --card-bg: rgba(15, 22, 40, 0.68);
+    --card-border: rgba(242, 193, 78, 0.22);
+    --font-ui: -apple-system, BlinkMacSystemFont, "SF Pro Rounded", "SF Pro Text", system-ui, "Segoe UI", sans-serif;
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: var(--font-ui);
+    color: var(--ink);
+    background:
+      radial-gradient(ellipse 80% 45% at 50% 0%, rgba(242, 193, 78, 0.14), transparent 60%),
+      linear-gradient(180deg, var(--bg-1) 0%, var(--bg-2) 100%);
+    line-height: 1.5;
+    transition: background 0.35s ease;
+  }
+
+  /* Sticky Guidnic Top Bar */
+  .site-bar {
+    width: 100%;
+    background: #14233a;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    color: #fbf7f0;
+    padding: 11px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    position: sticky;
+    top: 0;
+    z-index: 40;
+  }
+  .site-bar a { color: #fbf7f0; text-decoration: none; font-size: 0.86rem; opacity: 0.88; }
+  .site-bar a:hover { opacity: 1; text-decoration: underline; }
+  .site-brand {
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    opacity: 1 !important;
+    font-size: 0.96rem !important;
+  }
+  .site-brand img {
+    width: 28px;
+    height: 28px;
+    border-radius: 7px;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+  }
+  .site-links { display: flex; gap: 15px; align-items: center; flex-wrap: wrap; }
+  .ios-pill {
+    background: linear-gradient(135deg, #f5be4f, #e35d3f);
+    color: #14100d !important;
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-weight: 800;
+    font-size: 0.80rem !important;
+    opacity: 1 !important;
+    text-decoration: none !important;
+    box-shadow: 0 2px 10px rgba(242, 165, 31, 0.28);
+    transition: transform 0.12s ease;
+  }
+  .ios-pill:hover { transform: translateY(-1px); }
+
+  .container {
+    max-width: 1060px;
+    margin: 0 auto;
+    padding: 20px 16px 48px;
+  }
+
+  /* Hero */
+  .hero {
+    text-align: center;
+    max-width: 700px;
+    margin: 0 auto 20px;
+  }
+  .hero-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.74rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #f7c96a;
+    background: rgba(242, 193, 78, 0.14);
+    border: 1px solid rgba(242, 193, 78, 0.34);
+    padding: 4px 12px;
+    border-radius: 999px;
+    margin-bottom: 8px;
+  }
+  .hero h1 {
+    font-size: clamp(1.65rem, 3.8vw, 2.28rem);
+    margin: 0 0 6px;
+    line-height: 1.12;
+    letter-spacing: -0.02em;
+    color: #ffffff;
+  }
+  .hero p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.94rem;
+  }
+
+  /* 2-Column Layout */
+  .demo-grid {
+    display: grid;
+    grid-template-columns: minmax(310px, 540px) minmax(290px, 1fr);
+    gap: 22px;
+    align-items: start;
+    justify-content: center;
+  }
+  @media (max-width: 890px) {
+    .demo-grid { grid-template-columns: 1fr; max-width: 530px; margin: 0 auto; }
+  }
+
+  .panel {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 22px;
+    padding: 15px;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.38);
+    backdrop-filter: blur(10px);
+  }
+
+  /* Quest Strip */
+  .level-strip {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+  .lvl-pill {
+    appearance: none;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    background: rgba(255, 255, 255, 0.06);
+    color: var(--ink);
+    border-radius: 11px;
+    padding: 6px 10px;
+    font-family: var(--font-ui);
+    font-size: 0.75rem;
+    font-weight: 800;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: background 0.14s ease, border-color 0.14s ease, transform 0.1s ease;
+  }
+  .lvl-pill:hover { transform: translateY(-1px); border-color: var(--accent); }
+  .lvl-pill.active {
+    background: linear-gradient(135deg, #f5be4f, #e35d3f);
+    border-color: transparent;
+    color: #14100d;
+    box-shadow: 0 3px 12px rgba(242, 165, 31, 0.32);
+  }
+  .lvl-pill.boss-pill:not(.active) {
+    border-color: rgba(227, 93, 63, 0.65);
+    color: #ff9c87;
+  }
+  .lvl-pill.locked { border-style: dashed; color: #f7c96a; }
+  .lvl-pill .stars-mini { font-size: 0.70rem; letter-spacing: -1px; }
+
+  /* Top HUD */
+  .hud-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+  }
+  .realm-meta { display: flex; flex-direction: column; gap: 1px; }
+  .realm-title { font-size: 0.96rem; font-weight: 800; color: #fff; }
+  .realm-sub { font-size: 0.74rem; color: var(--muted); font-weight: 700; }
+  .hud-right { display: flex; align-items: center; gap: 7px; }
+  .stat-pill {
+    background: rgba(0, 0, 0, 0.3);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 999px;
+    padding: 4px 11px;
+    font-size: 0.79rem;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+  }
+  .stat-pill strong { color: #f7c96a; }
+  .stat-pill.warn strong { color: #ff7a64; }
+  .icon-btn {
+    appearance: none;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    background: rgba(0, 0, 0, 0.28);
+    color: var(--ink);
+    border-radius: 10px;
+    padding: 5px 9px;
+    font-family: var(--font-ui);
+    font-size: 0.76rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .icon-btn.active { border-color: var(--accent); color: #f7c96a; }
+
+  /* Goal & Boss Banner */
+  .goal-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    padding: 8px 12px;
+    border-radius: 13px;
+    background: rgba(0, 0, 0, 0.28);
+    border: 1px solid rgba(242, 193, 78, 0.3);
+    margin-bottom: 10px;
+    font-size: 0.82rem;
+    font-weight: 800;
+  }
+  .goal-bar.boss-bar {
+    background: rgba(168, 32, 24, 0.28);
+    border-color: rgba(255, 110, 84, 0.72);
+  }
+  .goal-prog {
+    background: rgba(242, 193, 78, 0.2);
+    color: #ffe08a;
+    padding: 2px 9px;
+    border-radius: 999px;
+    font-size: 0.76rem;
+  }
+  .turn-pill {
+    font-size: 0.75rem;
+    color: var(--muted);
+    font-weight: 700;
+  }
+
+  /* Board Stage */
+  .board-wrap {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    max-width: 490px;
+    margin: 0 auto;
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 18px 36px rgba(0, 0, 0, 0.45);
+  }
+  canvas#board {
+    width: 100%;
+    height: 100%;
+    display: block;
+    cursor: pointer;
+    touch-action: manipulation;
+    user-select: none;
+  }
+
+  .toast-banner {
+    position: absolute;
+    left: 50%;
+    top: 12px;
+    transform: translate(-50%, -8px) scale(0.94);
+    background: rgba(14, 24, 43, 0.94);
+    border: 1.5px solid #f2c14e;
+    color: #fff;
+    font-weight: 800;
+    font-size: 0.84rem;
+    padding: 6px 14px;
+    border-radius: 999px;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.18s ease, transform 0.2s ease;
+    white-space: nowrap;
+    z-index: 12;
+  }
+  .toast-banner.show { opacity: 1; transform: translate(-50%, 0) scale(1); }
+  .toast-banner.boss-alert { border-color: #ff6247; background: rgba(90, 16, 14, 0.94); }
+
+  /* Action Dock */
+  .action-dock {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-top: 11px;
+  }
+  .dock-btn {
+    appearance: none;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    background: rgba(255, 255, 255, 0.08);
+    color: var(--ink);
+    border-radius: 13px;
+    padding: 9px 6px;
+    font-family: var(--font-ui);
+    font-size: 0.79rem;
+    font-weight: 800;
+    cursor: pointer;
+    transition: transform 0.1s ease, border-color 0.14s ease;
+  }
+  .dock-btn:hover:not(:disabled) { border-color: var(--accent); transform: translateY(-1px); }
+  .dock-btn:disabled { opacity: 0.36; cursor: not-allowed; }
+
+  .fail-strip {
+    margin-top: 10px;
+    background: rgba(227, 93, 63, 0.24);
+    border: 1.5px solid rgba(243, 182, 91, 0.65);
+    border-radius: 14px;
+    padding: 11px 14px;
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .fail-strip.show { display: flex; }
+  .fail-strip strong { color: #fff; font-size: 0.88rem; }
+  .fail-strip span { color: #f7c96a; font-size: 0.77rem; display: block; }
+
+  /* Right Sidebar */
+  .side-col { display: flex; flex-direction: column; gap: 14px; }
+  .side-kicker {
+    font-size: 0.70rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: #f7c96a;
+    margin-bottom: 9px;
+  }
+
+  .theme-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 7px;
+  }
+  .theme-btn {
+    appearance: none;
+    border: 1.5px solid rgba(255, 255, 255, 0.16);
+    background: rgba(255, 255, 255, 0.06);
+    color: var(--ink);
+    border-radius: 12px;
+    padding: 8px 9px;
+    font-family: var(--font-ui);
+    font-size: 0.74rem;
+    font-weight: 800;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    text-align: left;
+    transition: border-color 0.14s ease, transform 0.1s ease;
+  }
+  .theme-btn:hover { transform: translateY(-1px); border-color: var(--accent); }
+  .theme-btn.active {
+    border-color: var(--accent);
+    background: rgba(242, 193, 78, 0.16);
+    box-shadow: 0 0 0 2px rgba(242, 193, 78, 0.22);
+  }
+  .theme-btn.locked { opacity: 0.72; border-style: dashed; }
+  .theme-sub { font-size: 0.66rem; font-weight: 700; opacity: 0.72; }
+  .swatches { display: flex; gap: 4px; }
+  .swatch { width: 12px; height: 12px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.35); }
+
+  /* App Store Funnel Card */
+  .appstore-cta {
+    background: linear-gradient(160deg, #14233a 0%, #0b1628 100%);
+    border: 1.5px solid rgba(242, 193, 78, 0.44);
+    border-radius: 22px;
+    padding: 18px;
+    color: #fbf7f0;
+    box-shadow: 0 14px 32px rgba(0, 0, 0, 0.38);
+  }
+  .appstore-head {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    margin-bottom: 10px;
+  }
+  .appstore-head img {
+    width: 52px;
+    height: 52px;
+    border-radius: 13px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+    flex-shrink: 0;
+  }
+  .appstore-cta h2 {
+    margin: 0 0 2px;
+    font-size: 1.08rem;
+    color: #f7c96a;
+    line-height: 1.2;
+  }
+  .appstore-sub { font-size: 0.74rem; color: #a8bbd4; font-weight: 700; }
+  .appstore-cta p {
+    margin: 0 0 13px;
+    font-size: 0.83rem;
+    color: #d7e2f0;
+    line-height: 1.5;
+  }
+  .btn-gold {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 11px 18px;
+    border-radius: 13px;
+    font-family: var(--font-ui);
+    font-weight: 800;
+    font-size: 0.89rem;
+    color: #14100d;
+    text-decoration: none;
+    border: none;
+    cursor: pointer;
+    background: linear-gradient(135deg, #f7b93e, #e35d3f);
+    box-shadow: 0 4px 14px rgba(242, 165, 31, 0.3);
+    transition: transform 0.12s ease;
+  }
+  .btn-gold.full { width: 100%; }
+  .btn-gold:hover { transform: translateY(-1px); }
+  .btn-ghost {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 10px 14px;
+    border-radius: 12px;
+    font-family: var(--font-ui);
+    font-weight: 800;
+    font-size: 0.83rem;
+    color: #fbf7f0;
+    text-decoration: none;
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    cursor: pointer;
+  }
+  .btn-ghost:hover { background: rgba(255, 255, 255, 0.18); }
+
+  .locked-list {
+    margin: 12px 0 0;
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.06);
+    font-size: 0.78rem;
+    color: #d7e2f0;
+  }
+  .locked-list div { padding: 3px 0; }
+
+  .rules-mini { font-size: 0.80rem; color: var(--muted); margin: 0; padding-left: 16px; }
+  .rules-mini li { margin-bottom: 5px; }
+  .rules-mini strong { color: #fff; }
+
+  /* Quiet AdSense Containers */
+  .ad-slot-wrap {
+    display: none;
+    padding: 10px 10px 12px;
+    border-radius: 16px;
+    border: 1px solid var(--card-border);
+    background: var(--card-bg);
+    text-align: center;
+  }
+  .ad-slot-wrap.active { display: block; }
+  .ad-slot-label {
+    font-size: 0.62rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+  .modal-ad-wrap {
+    display: none;
+    margin: 14px 0 16px;
+    padding: 10px;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(8, 14, 26, 0.55);
+  }
+  .modal-ad-wrap.active { display: block; }
+
+  /* Modal */
+  .modal-bg {
+    position: fixed;
+    inset: 0;
+    background: rgba(5, 10, 20, 0.68);
+    backdrop-filter: blur(6px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 80;
+  }
+  .modal-bg.open { display: flex; }
+  .modal {
+    background: linear-gradient(170deg, #1b2d4a 0%, #0e192b 100%);
+    border: 1.5px solid #f2c14e;
+    border-radius: 22px;
+    max-width: 430px;
+    width: 100%;
+    padding: 24px 22px;
+    text-align: center;
+    color: #fbf7f0;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+  }
+  .modal-stars { font-size: 2rem; letter-spacing: 4px; color: #f5c758; margin-bottom: 4px; }
+  .modal-stats {
+    font-size: 0.76rem;
+    font-weight: 800;
+    color: #f7c96a;
+    background: rgba(242, 193, 78, 0.14);
+    border: 1px solid rgba(242, 193, 78, 0.34);
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 999px;
+    margin-bottom: 8px;
+  }
+  .modal h2 { margin: 4px 0 8px; font-size: 1.36rem; }
+  .modal p { margin: 0 0 15px; font-size: 0.87rem; color: #c7d6ea; }
+  .modal-actions { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+
+  footer.play-footer {
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.81rem;
+    margin-top: 34px;
+  }
+  footer.play-footer a { color: #f7c96a; text-decoration: none; }
+  footer.play-footer a:hover { text-decoration: underline; }
+</style>
+<script src="/assets/webgame-analytics.js?v=20261217a" data-slug="kingsmoor"></script>
+</head>
+<body>
+  <header class="site-bar">
+    <a class="site-brand" href="/kingsmoor/">
+      <img src="/assets/icons/kingsmoor-264.jpg" alt="Kingsmoor app icon" width="28" height="28">
+      <span>Kingsmoor <span style="opacity:0.65;font-weight:500;">· Guidnic Gaming</span></span>
+    </a>
+    <nav class="site-links">
+      <a href="/kingsmoor/">About</a>
+      <a href="/kingsmoor/support.html">Support</a>
+      <a href="/kingsmoor/privacy.html">Privacy</a>
+      <a href="/website-privacy.html">Site Privacy</a>
+      <a href="https://apps.apple.com/us/app/kingsmoor-checkers-chess/id6843211545?pt=129916758&ct=web_play&mt=8" target="_blank" rel="noopener" class="ios-pill">Download on App Store</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <span class="hero-kicker">Free Web Demo · 5 Checkers &amp; Chess Quests + Goblin King Boss</span>
+      <h1>Checkers &amp; Chess Skirmishes Across a Moonlit Kingdom.</h1>
+      <p>Play fast 6×6 quests with a goal every battle — capture enemies, claim glowing relics, take the enemy Queen, and defeat the <strong>Goblin King</strong>. Then play all <strong>200 free levels &amp; online duels</strong> on iPhone &amp; iPad.</p>
+    </section>
+
+    <div class="demo-grid">
+      <!-- LEFT: Playable Kingsmoor Board -->
+      <section class="panel">
+        <div class="level-strip" id="levelStrip" aria-label="Demo quests"></div>
+
+        <div class="hud-top">
+          <div class="realm-meta">
+            <span class="realm-title" id="realmTitle">Oakvale Meadows · Quest 1</span>
+            <span class="realm-sub" id="realmSub">Checkers Skirmish · 6×6 Board</span>
+          </div>
+          <div class="hud-right">
+            <span class="stat-pill" id="movesPill">Moves left <strong id="movesLeft">12</strong></span>
+            <button class="icon-btn active" id="btnSound" type="button" title="Toggle sound">🔊</button>
+          </div>
+        </div>
+
+        <div class="goal-bar" id="goalBar">
+          <span id="goalText">⚔️ Capture 3 enemies</span>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span class="goal-prog" id="goalProg">0/3</span>
+            <span class="turn-pill" id="turnPill">Your move</span>
+          </div>
+        </div>
+
+        <div class="board-wrap">
+          <div class="toast-banner" id="toastBanner">Goblin King summons a soldier!</div>
+          <canvas id="board" width="900" height="900" aria-label="Kingsmoor game board"></canvas>
+        </div>
+
+        <div class="action-dock">
+          <button class="dock-btn" id="btnUndo" type="button">↩ Undo</button>
+          <button class="dock-btn" id="btnTip" type="button">💡 Tip</button>
+          <button class="dock-btn" id="btnReset" type="button">↻ Restart</button>
+        </div>
+
+        <div class="fail-strip" id="failStrip">
+          <div>
+            <strong id="failTitle">Out of moves!</strong>
+            <span id="failCopy">Regroup your pieces and strike back.</span>
+          </div>
+          <button class="btn-gold" id="btnFailRetry" type="button">Try Again</button>
+        </div>
+      </section>
+
+      <!-- RIGHT: Armory Theme Preview, App Store Funnel & Quiet AdSense Slot -->
+      <aside class="side-col">
+        <section class="panel">
+          <div class="side-kicker">Preview Armory Boards (3 of 45 Designs)</div>
+          <div class="theme-grid" id="themeGrid"></div>
+        </section>
+
+        <section class="appstore-cta" id="download-ios">
+          <div class="appstore-head">
+            <img src="/assets/icons/kingsmoor-264.jpg" alt="Kingsmoor app icon" width="52" height="52">
+            <div>
+              <h2>Get Full Kingsmoor on iOS</h2>
+              <div class="appstore-sub">Free on iPhone &amp; iPad · All 200 levels free</div>
+            </div>
+          </div>
+          <p>Conquer <strong>200 Checkers &amp; Chess levels</strong> across 10 realms, battle <strong>40 bosses</strong> (Goblin King, Frost Queen, Ember Dragon &amp; more), play <strong>Daily Challenges</strong> for exclusive streak rewards, duel players <strong>online with Game Center ratings</strong>, and collect <strong>45 Armory boards &amp; piece sets</strong> with custom SFX.</p>
+          <a class="btn-gold full" href="https://apps.apple.com/us/app/kingsmoor-checkers-chess/id6843211545?pt=129916758&ct=web_play&mt=8" target="_blank" rel="noopener">Download on the App Store</a>
+          <div class="locked-list">
+            <div>🔒 <strong>200 Free Levels:</strong> 100 Checkers + 100 Chess growing to full 8×8 boards</div>
+            <div>🔒 <strong>40 Boss Fights:</strong> Fire, lightning, ice walls, freezing &amp; boulders</div>
+            <div>🔒 <strong>Online Rated Duels:</strong> Climb from Squire to Monarch + Versus 2P</div>
+            <div>🔒 <strong>45 Armory Designs:</strong> Lava, Ice, Gold Coins, Runestones &amp; more</div>
+          </div>
+        </section>
+
+        <!-- Quiet Sidebar AdSense Display Slot -->
+        <div class="ad-slot-wrap" id="sidebarAdWrap" aria-label="Advertisement">
+          <div class="ad-slot-label">Advertisement</div>
+          <div id="sidebarAdMount"></div>
+        </div>
+
+        <section class="panel">
+          <div class="side-kicker">Quick Battle Rules</div>
+          <ul class="rules-mini">
+            <li><strong>Tap a piece</strong> to see glowing legal moves &amp; capture rings, then tap a destination square.</li>
+            <li><strong>Checkers:</strong> Move diagonally forward; jump enemies to capture (chains continue automatically!). Reach the top rank to crown a <strong>King</strong>.</li>
+            <li><strong>Chess:</strong> Standard Knight, Bishop, Rook, Queen, King &amp; Pawn moves on compact 6×6 boards — finish your goal with moves to spare for <strong>★★★</strong>!</li>
+          </ul>
+        </section>
+      </aside>
+    </div>
+
+    <footer class="play-footer">
+      <strong>Kingsmoor</strong> · Guidnic LLC · <em>"Small games, made with care."</em> ·
+      <a href="/kingsmoor/">About Kingsmoor</a> ·
+      <a href="/kingsmoor/support.html">Support</a> ·
+      <a href="/kingsmoor/privacy.html">App Privacy</a> ·
+      <a href="/website-privacy.html">Website Privacy</a>
+    </footer>
+  </main>
+
+  <!-- Quest Victory / Demo Complete / Locked Feature Modal -->
+  <div class="modal-bg" id="gameModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal">
+      <div class="modal-stars" id="modalStars">★ ★ ★</div>
+      <div class="modal-stats" id="modalStats"></div>
+      <h2 id="modalTitle">Victory!</h2>
+      <p id="modalCopy"></p>
+      <div class="modal-ad-wrap" id="modalAdWrap" aria-label="Advertisement">
+        <div class="ad-slot-label">Advertisement</div>
+        <div id="modalAdMount"></div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn-gold" id="btnModalPrimary" type="button">Next Quest →</button>
+        <a class="btn-ghost" id="btnModalStore" href="https://apps.apple.com/us/app/kingsmoor-checkers-chess/id6843211545?pt=129916758&ct=web_play&mt=8" target="_blank" rel="noopener">Get iOS App</a>
+        <button class="btn-ghost" id="btnModalClose" type="button">Close</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+(() => {
+  "use strict";
+
+  // =========================================================================
+  // 1. 3-Layer Web Ads Manager (Mirrors All Guidnic Web Apps)
+  // =========================================================================
+  const WEB_ADS = {
+    publisherId: "ca-pub-3165209388120341",
+    enabled: true,
+    h5GamesEnabled: false,
+    sidebarSlotId: "",
+    betweenGamesSlotId: "",
+    firstInterstitialAfterWins: 2, // Quest 1 is 100% ad-free honeymoon
+    interstitialCooldownMs: 180000 // 3-minute minimum cooldown
+  };
+
+  const WebAds = (() => {
+    let initialized = false, sidebarMounted = false, modalSlotMounted = false;
+    function init() {
+      if (!WEB_ADS.enabled || initialized) return;
+      initialized = true;
+      window.adsbygoogle = window.adsbygoogle || [];
+      window.adBreak = window.adConfig = function (o) { window.adsbygoogle.push(o); };
+      if (WEB_ADS.h5GamesEnabled) {
+        try { window.adConfig({ preloadAdBreaks: "on", sound: "on" }); } catch {}
+      }
+      mountSidebarAd();
+    }
+    function mountAdUnit(mountId, wrapId, slotId) {
+      if (!WEB_ADS.enabled || !slotId) return;
+      const wrap = document.getElementById(wrapId), mount = document.getElementById(mountId);
+      if (!wrap || !mount) return;
+      wrap.classList.add("active");
+      mount.innerHTML = "";
+      const ins = document.createElement("ins");
+      ins.className = "adsbygoogle";
+      ins.style.display = "block";
+      ins.setAttribute("data-ad-client", WEB_ADS.publisherId);
+      ins.setAttribute("data-ad-slot", slotId);
+      ins.setAttribute("data-ad-format", "auto");
+      ins.setAttribute("data-full-width-responsive", "true");
+      mount.appendChild(ins);
+      try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch {}
+    }
+    function mountSidebarAd() {
+      if (sidebarMounted || !WEB_ADS.enabled || !WEB_ADS.sidebarSlotId) return;
+      sidebarMounted = true;
+      mountAdUnit("sidebarAdMount", "sidebarAdWrap", WEB_ADS.sidebarSlotId);
+    }
+    function showModalAdIfEligible(wins) {
+      const wrap = document.getElementById("modalAdWrap");
+      if (!wrap) return;
+      if (!WEB_ADS.enabled || WEB_ADS.h5GamesEnabled || !WEB_ADS.betweenGamesSlotId || wins < WEB_ADS.firstInterstitialAfterWins) {
+        wrap.classList.remove("active");
+        return;
+      }
+      if (!modalSlotMounted) {
+        modalSlotMounted = true;
+        mountAdUnit("modalAdMount", "modalAdWrap", WEB_ADS.betweenGamesSlotId);
+      } else {
+        wrap.classList.add("active");
+      }
+    }
+    function runInterstitialThen(wins, lastAdAt, onMarkAd, nextFn) {
+      if (!WEB_ADS.enabled || !WEB_ADS.h5GamesEnabled || wins < WEB_ADS.firstInterstitialAfterWins || (Date.now() - lastAdAt) < WEB_ADS.interstitialCooldownMs || typeof window.adBreak !== "function" || app.adBusy) {
+        nextFn();
+        return;
+      }
+      app.adBusy = true;
+      let done = false;
+      const finish = (shown) => {
+        if (done) return;
+        done = true; app.adBusy = false;
+        if (shown) onMarkAd();
+        nextFn();
+      };
+      const safety = setTimeout(() => finish(false), 3500);
+      try {
+        window.adBreak({
+          type: "next", name: "between-quests",
+          beforeAd: () => clearTimeout(safety),
+          afterAd: () => { clearTimeout(safety); finish(true); },
+          adBreakDone: (info) => { clearTimeout(safety); finish(Boolean(info && info.breakStatus === "viewed")); }
+        });
+      } catch { clearTimeout(safety); finish(false); }
+    }
+    return { init, showModalAdIfEligible, runInterstitialThen };
+  })();
+
+  // =========================================================================
+  // 2. Armory Board & Piece Themes (Exact hex values from Styles.swift)
+  // =========================================================================
+  const THEMES = [
+    {
+      id: "moorOak", name: "Moorland Oak", sub: "Oak & Ember", locked: false,
+      bg1: "#1C2742", bg2: "#0F1526",
+      light: "#E3C48F", dark: "#8A5A33", frame: "#4A2E1A", trim: "#C9963F",
+      pBase: "#F4E2BE", pRim: "#B08850", pGlyph: "#4E3417",
+      eBase: "#A63B26", eRim: "#5E1E12", eGlyph: "#FFE6BF"
+    },
+    {
+      id: "starryNight", name: "Starry Night", sub: "Ice Stones", locked: false,
+      bg1: "#141838", bg2: "#080A1A",
+      light: "#4A4D8C", dark: "#1B1E45", frame: "#0C0D22", trim: "#F5E6A8",
+      pBase: "#E6F7FF", pRim: "#7AC2E8", pGlyph: "#153D63",
+      eBase: "#3A639C", eRim: "#1A335C", eGlyph: "#E4F4FF"
+    },
+    {
+      id: "lavaKeep", name: "Lava Keep", sub: "Lava Rock", locked: false,
+      bg1: "#2A1210", bg2: "#100807",
+      light: "#5A4A44", dark: "#261C1A", frame: "#140D0B", trim: "#FF6A1F",
+      pBase: "#FF8A2B", pRim: "#B23A0A", pGlyph: "#3B1103",
+      eBase: "#322624", eRim: "#FF4A1A", eGlyph: "#FFD47A"
+    },
+    { id: "frozenThrone", name: "Frozen Throne", sub: "Glacier Ice", locked: true, swatch: ["#DDF1FA", "#6FA6C9", "#BDEBFF"] },
+    { id: "royalMarble", name: "Royal Marble", sub: "Gold Coins", locked: true, swatch: ["#F4F1EA", "#2C3E50", "#D4AF37"] },
+    { id: "moreArmory", name: "+40 Armory Sets", sub: "Boards & Pieces", locked: true, swatch: ["#8E1E1E", "#F2C14E", "#2ECC71"] }
+  ];
+
+  // =========================================================================
+  // 3. Procedural Web Audio (Theme-aware piece clacks, captures & fanfare)
+  // =========================================================================
+  const AudioFX = (() => {
+    let ctx = null;
+    function getCtx() {
+      if (!app.soundOn) return null;
+      if (!ctx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) ctx = new AC();
+      }
+      if (ctx && ctx.state === "suspended") ctx.resume().catch(() => {});
+      return ctx;
+    }
+    function tone(freq, dur, type = "triangle", vol = 0.08, delay = 0) {
+      const c = getCtx();
+      if (!c) return;
+      const t = c.currentTime + delay;
+      const osc = c.createOscillator(), g = c.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, t);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(vol, t + 0.01);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      osc.connect(g); g.connect(c.destination);
+      osc.start(t); osc.stop(t + dur + 0.02);
+    }
+    return {
+      move() {
+        const id = app.themeId;
+        if (id === "starryNight") tone(760, 0.08, "sine", 0.06);
+        else if (id === "lavaKeep") tone(190, 0.11, "triangle", 0.09);
+        else tone(310, 0.075, "triangle", 0.08);
+      },
+      capture() {
+        tone(220, 0.11, "sawtooth", 0.06);
+        tone(520, 0.12, "triangle", 0.08, 0.03);
+      },
+      relic() { [587, 784, 1046].forEach((f, i) => tone(f, 0.16, "sine", 0.075, i * 0.04)); },
+      crown() { [440, 554, 659, 880].forEach((f, i) => tone(f, 0.18, "triangle", 0.08, i * 0.05)); },
+      boss() { tone(140, 0.22, "sawtooth", 0.08); tone(110, 0.25, "sawtooth", 0.07, 0.1); },
+      win() { [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone(f, 0.28, "triangle", 0.09, i * 0.08)); }
+    };
+  })();
+
+  // =========================================================================
+  // 4. Unified 6x6 Checkers & Chess Skirmish Engine
+  // =========================================================================
+  // Board coords: r = 0 (top, enemy side) .. N-1 (bottom, player side), c = 0..N-1
+  const PIECE_VALUES = { M: 100, K: 190, P: 100, N: 310, B: 320, R: 480, Q: 900, C: 2000 };
+
+  // Hand-crafted Staunton chess piece vector shapes in 0..45 coordinate space
+  const CHESS_SHAPES = {
+    // Pawn: spherical head, collared neck, tapered waist, beveled pedestal
+    P: {
+      body: [
+        "M22.5 9.5 C19.4 9.5 17 11.9 17 15 C17 17.1 18.2 18.9 19.9 19.8 C17.9 20.9 16.5 23 16.5 25.4 C16.5 27.4 17.4 29.1 18.8 30.2 C15.2 31.8 12.2 35.1 11.8 39.2 L33.2 39.2 C32.8 35.1 29.8 31.8 26.2 30.2 C27.6 29.1 28.5 27.4 28.5 25.4 C28.5 23 27.1 20.9 25.1 19.8 C26.8 18.9 28 17.1 28 15 C28 11.9 25.6 9.5 22.5 9.5 Z"
+      ],
+      details: [
+        "M17.5 20.2 L27.5 20.2",
+        "M16.2 30.8 L28.8 30.8",
+        "M12.5 36.6 L32.5 36.6"
+      ]
+    },
+    // Rook: three battlements, collar, castle tower, stepped plinth & base
+    R: {
+      body: [
+        "M10.5 39.2 L34.5 39.2 L34.5 35.6 L31.2 33 L30.2 17.8 L33.5 15 L33.5 9.5 L29.2 9.5 L29.2 12.6 L25.2 12.6 L25.2 9.5 L19.8 9.5 L19.8 12.6 L15.8 12.6 L15.8 9.5 L11.5 9.5 L11.5 15 L14.8 17.8 L13.8 33 L10.5 35.6 Z"
+      ],
+      details: [
+        "M14.6 17.8 L30.4 17.8",
+        "M13.9 32.8 L31.1 32.8",
+        "M11.6 35.8 L33.4 35.8"
+      ]
+    },
+    // Knight: sculpted stallion head, ears, muzzle, arched mane & pedestal base
+    N: {
+      body: [
+        "M11 39.2 L34.5 39.2 L34.5 35.6 C34.5 35.6 33.4 23.5 31.4 17.2 C29.8 12.3 26.2 9.4 22.6 8.8 L21.2 6.5 L18.4 9.2 C16.6 9.8 14.8 11.4 13.4 13.6 L9.8 19.6 C9.1 20.8 9.6 22.4 11.0 23.0 L13.4 24.0 C14.6 24.5 16.0 23.8 17.4 22.6 C18.5 21.7 19.8 21.0 20.5 20.8 C19.6 24.8 15.8 27.6 13.2 32.4 L11 35.6 Z"
+      ],
+      details: [
+        "M24.2 11.6 C27.8 14.2 30.2 21.4 30.8 32.6",
+        "M12.0 35.8 L33.5 35.8"
+      ],
+      dots: [
+        [16.2, 14.2, 1.15], // Eye
+        [11.6, 20.4, 0.75]  // Nostril
+      ]
+    },
+    // Bishop: finial orb, teardrop miter, collar bands, concave pedestal & base
+    B: {
+      body: [
+        "M22.5 5.2 C20.8 5.2 19.5 6.5 19.5 8.1 C19.5 9.2 20.1 10.1 21 10.6 C16.4 13.1 14.2 18.2 14.2 22.4 C14.2 26.2 16.0 28.9 18.2 30.4 L16.5 32.8 C13.6 33.8 11.2 35.9 10.8 39.2 L34.2 39.2 C33.8 35.9 31.4 33.8 28.5 32.8 L26.8 30.4 C29.0 28.9 30.8 26.2 30.8 22.4 C30.8 18.2 28.6 13.1 24 10.6 C24.9 10.1 25.5 9.2 25.5 8.1 C25.5 6.5 24.2 5.2 22.5 5.2 Z"
+      ],
+      details: [
+        "M25.6 15.2 L20.4 20.4", // Classic diagonal miter slit
+        "M22.5 18.0 L22.5 23.6",
+        "M19.8 20.8 L25.2 20.8",
+        "M16.8 30.6 L28.2 30.6",
+        "M15.4 33.2 L29.6 33.2",
+        "M11.8 36.6 L33.2 36.6"
+      ]
+    },
+    // Queen: 5-point royal coronet tipped with pearls, waisted skirt & base
+    Q: {
+      body: [
+        "M11.2 39.2 L33.8 39.2 C33.6 36.2 32.2 34.1 30.2 32.8 L35.8 14.4 L28.6 24.4 L28.4 11.2 L22.5 23.2 L16.6 11.2 L16.4 24.4 L9.2 14.4 L14.8 32.8 C12.8 34.1 11.4 36.2 11.2 39.2 Z"
+      ],
+      pearls: [
+        [8.4, 12.6, 2.0],
+        [15.8, 9.2, 2.1],
+        [22.5, 7.8, 2.25],
+        [29.2, 9.2, 2.1],
+        [36.6, 12.6, 2.0]
+      ],
+      details: [
+        "M14.4 31.8 C19.2 30.4 25.8 30.4 30.6 31.8",
+        "M13.2 34.8 C18.8 33.6 26.2 33.6 31.8 34.8",
+        "M12.0 37.2 L33.0 37.2"
+      ]
+    },
+    // King: royal cross finial, twin-lobed imperial crown, collar & grand base
+    C: {
+      body: [
+        "M20.8 4.4 L24.2 4.4 L24.2 7.2 L27.2 7.2 L27.2 10.2 L24.2 10.2 L24.2 13.4 C27.2 12.4 31.2 13.0 33.6 15.6 C36.2 18.4 35.8 23.4 33.0 27.2 C31.6 29.1 30.2 30.6 29.6 32.6 C31.9 33.9 33.4 36.0 33.8 39.2 L11.2 39.2 C11.6 36.0 13.1 33.9 15.4 32.6 C14.8 30.6 13.4 29.1 12.0 27.2 C9.2 23.4 8.8 18.4 11.4 15.6 C13.8 13.0 17.8 12.4 20.8 13.4 L20.8 10.2 L17.8 10.2 L17.8 7.2 L20.8 7.2 Z"
+      ],
+      details: [
+        "M22.5 14.0 L22.5 29.4",
+        "M15.2 31.4 C19.8 29.8 25.2 29.8 29.8 31.4",
+        "M13.6 34.5 C19.0 33.2 26.0 33.2 31.4 34.5",
+        "M12.2 37.0 L32.8 37.0"
+      ]
+    }
+  };
+
+  function keyRC(r, c) { return `${r},${c}`; }
+
+  function cloneState(s) {
+    return {
+      size: s.size,
+      gameType: s.gameType,
+      pieces: s.pieces.map(p => ({ ...p })),
+      relics: new Set(s.relics),
+      hazards: new Set(s.hazards),
+      captures: s.captures,
+      relicsTaken: s.relicsTaken,
+      crownedCount: s.crownedCount,
+      queenTaken: s.queenTaken,
+      movesLeft: s.movesLeft,
+      bossTurns: s.bossTurns,
+      turn: s.turn, // "P" | "E"
+      chainPieceId: s.chainPieceId
+    };
+  }
+
+  function pieceAt(s, r, c) {
+    for (let i = 0; i < s.pieces.length; i++) {
+      if (s.pieces[i].r === r && s.pieces[i].c === c) return s.pieces[i];
+    }
+    return null;
+  }
+
+  function inBounds(s, r, c) { return r >= 0 && c >= 0 && r < s.size && c < s.size; }
+
+  function checkersMovesForPiece(s, p) {
+    const dirs = p.kind === "K"
+      ? [[-1,-1],[-1,1],[1,-1],[1,1]]
+      : (p.side === "P" ? [[-1,-1],[-1,1]] : [[1,-1],[1,1]]);
+    const jumps = [], steps = [];
+    for (const [dr, dc] of dirs) {
+      const mr = p.r + dr, mc = p.c + dc;
+      const jr = p.r + dr * 2, jc = p.c + dc * 2;
+      if (inBounds(s, jr, jc) && !s.hazards.has(keyRC(jr, jc)) && !pieceAt(s, jr, jc)) {
+        const mid = pieceAt(s, mr, mc);
+        if (mid && mid.side !== p.side) {
+          jumps.push({ pieceId: p.id, fromR: p.r, fromC: p.c, toR: jr, toC: jc, capId: mid.id, isJump: true });
+        }
+      }
+      if (inBounds(s, mr, mc) && !s.hazards.has(keyRC(mr, mc)) && !pieceAt(s, mr, mc)) {
+        steps.push({ pieceId: p.id, fromR: p.r, fromC: p.c, toR: mr, toC: mc, capId: null, isJump: false });
+      }
+    }
+    return { jumps, steps };
+  }
+
+  function chessMovesForPiece(s, p) {
+    const out = [];
+    const addIfOk = (tr, tc, canCap = true, mustCap = false) => {
+      if (!inBounds(s, tr, tc) || s.hazards.has(keyRC(tr, tc))) return false;
+      const hit = pieceAt(s, tr, tc);
+      if (hit) {
+        if (canCap && hit.side !== p.side) {
+          out.push({ pieceId: p.id, fromR: p.r, fromC: p.c, toR: tr, toC: tc, capId: hit.id, isJump: false });
+        }
+        return false;
+      }
+      if (!mustCap) {
+        out.push({ pieceId: p.id, fromR: p.r, fromC: p.c, toR: tr, toC: tc, capId: null, isJump: false });
+      }
+      return true;
+    };
+
+    if (p.kind === "P") {
+      const f = p.side === "P" ? -1 : 1;
+      addIfOk(p.r + f, p.c, false, false);
+      addIfOk(p.r + f, p.c - 1, true, true);
+      addIfOk(p.r + f, p.c + 1, true, true);
+    } else if (p.kind === "N") {
+      for (const [dr, dc] of [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]]) addIfOk(p.r + dr, p.c + dc);
+    } else if (p.kind === "C") {
+      for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) if (dr || dc) addIfOk(p.r + dr, p.c + dc);
+    } else {
+      const rays = p.kind === "R" ? [[-1,0],[1,0],[0,-1],[0,1]]
+        : p.kind === "B" ? [[-1,-1],[-1,1],[1,-1],[1,1]]
+        : [[-1,0],[1,0],[0,-1],[0,1],[-1,-1],[-1,1],[1,-1],[1,1]];
+      for (const [dr, dc] of rays) {
+        let r = p.r + dr, c = p.c + dc;
+        while (addIfOk(r, c)) { r += dr; c += dc; }
+      }
+    }
+    return out;
+  }
+
+  function legalMoves(s, side) {
+    const mine = s.pieces.filter(p => p.side === side);
+    if (s.gameType === "checkers") {
+      if (s.chainPieceId !== null) {
+        const cp = mine.find(p => p.id === s.chainPieceId);
+        return cp ? checkersMovesForPiece(s, cp).jumps : [];
+      }
+      let jumps = [], steps = [];
+      for (const p of mine) {
+        const r = checkersMovesForPiece(s, p);
+        jumps = jumps.concat(r.jumps);
+        steps = steps.concat(r.steps);
+      }
+      return jumps.length ? jumps : steps;
+    }
+    let out = [];
+    for (const p of mine) out = out.concat(chessMovesForPiece(s, p));
+    return out;
+  }
+
+  function applyMove(s, mv) {
+    const next = cloneState(s);
+    const p = next.pieces.find(x => x.id === mv.pieceId);
+    if (!p) return null;
+
+    let captured = null;
+    if (mv.capId !== null) {
+      const ci = next.pieces.findIndex(x => x.id === mv.capId);
+      if (ci >= 0) {
+        captured = next.pieces[ci];
+        next.pieces.splice(ci, 1);
+        if (p.side === "P") {
+          next.captures += 1;
+          if (captured.kind === "Q") next.queenTaken = true;
+        }
+      }
+    }
+
+    p.r = mv.toR;
+    p.c = mv.toC;
+
+    let gotRelic = false;
+    const rk = keyRC(p.r, p.c);
+    if (p.side === "P" && next.relics.has(rk)) {
+      next.relics.delete(rk);
+      next.relicsTaken += 1;
+      gotRelic = true;
+    }
+
+    let promoted = false;
+    if (next.gameType === "checkers" && p.kind === "M") {
+      if ((p.side === "P" && p.r === 0) || (p.side === "E" && p.r === next.size - 1)) {
+        p.kind = "K";
+        promoted = true;
+        if (p.side === "P") next.crownedCount += 1;
+      }
+    } else if (next.gameType === "chess" && p.kind === "P") {
+      if ((p.side === "P" && p.r === 0) || (p.side === "E" && p.r === next.size - 1)) {
+        p.kind = "Q";
+        promoted = true;
+      }
+    }
+
+    // Checkers multi-jump chain
+    let continuesChain = false;
+    if (next.gameType === "checkers" && mv.isJump && !promoted) {
+      const more = checkersMovesForPiece(next, p).jumps;
+      if (more.length > 0) {
+        continuesChain = true;
+        next.chainPieceId = p.id;
+      }
+    }
+
+    if (!continuesChain) {
+      next.chainPieceId = null;
+      if (p.side === "P") {
+        next.movesLeft = Math.max(0, next.movesLeft - 1);
+        next.turn = "E";
+      } else {
+        next.bossTurns += 1;
+        next.turn = "P";
+      }
+    }
+
+    return { state: next, captured, gotRelic, promoted, continuesChain };
+  }
+
+  function goalStatus(s, quest) {
+    const g = quest.goal;
+    if (g.type === "captures") return { cur: Math.min(s.captures, g.count), tot: g.count, done: s.captures >= g.count };
+    if (g.type === "relics") return { cur: Math.min(s.relicsTaken, g.count), tot: g.count, done: s.relicsTaken >= g.count };
+    if (g.type === "crownAndCap") {
+      const cDone = s.crownedCount >= 1;
+      const kDone = s.captures >= g.count;
+      return { cur: (cDone ? 1 : 0) + Math.min(s.captures, g.count), tot: 1 + g.count, done: cDone && kDone };
+    }
+    if (g.type === "queen") return { cur: s.queenTaken ? 1 : 0, tot: 1, done: s.queenTaken };
+    if (g.type === "clearAll") {
+      const rem = s.pieces.filter(p => p.side === "E").length;
+      return { cur: quest.enemyStart - Math.min(rem, quest.enemyStart), tot: quest.enemyStart, done: rem === 0 };
+    }
+    return { cur: 0, tot: 1, done: false };
+  }
+
+  // Tactical 2-ply AI evaluator (smart enough to challenge, fast & fair!)
+  function evalBoard(s, quest) {
+    const gs = goalStatus(s, quest);
+    if (gs.done) return 9000;
+    const pCount = s.pieces.filter(p => p.side === "P").length;
+    const eCount = s.pieces.filter(p => p.side === "E").length;
+    if (eCount === 0) return 9000;
+    if (pCount === 0) return -9000;
+
+    let score = 0;
+    for (const p of s.pieces) {
+      const v = PIECE_VALUES[p.kind] || 100;
+      const adv = p.side === "P" ? (s.size - 1 - p.r) * 14 : p.r * 14;
+      score += (p.side === "P" ? 1 : -1) * (v + adv);
+    }
+    score += s.captures * 70 + s.relicsTaken * 520 + s.crownedCount * 220;
+    if (quest.goal.type === "relics" && s.relics.size > 0) {
+      for (const rk of s.relics) {
+        const [rr, rc] = rk.split(",").map(Number);
+        let bestD = 99;
+        for (const p of s.pieces) if (p.side === "P") bestD = Math.min(bestD, Math.abs(p.r - rr) + Math.abs(p.c - rc));
+        score -= bestD * 45;
+      }
+    }
+    return score;
+  }
+
+  function chooseMove(s, side, quest, smart = true) {
+    const mvs = legalMoves(s, side);
+    if (!mvs.length) return null;
+    const maximizing = side === "P";
+    let bestVal = maximizing ? -1e9 : 1e9;
+    let bestMoves = [];
+
+    for (const mv of mvs) {
+      const res = applyMove(s, mv);
+      if (!res) continue;
+      let val = evalBoard(res.state, quest);
+      if (smart && !goalStatus(res.state, quest).done && res.state.turn !== side) {
+        const oppMvs = legalMoves(res.state, res.state.turn);
+        if (oppMvs.length) {
+          let oppBest = res.state.turn === "P" ? -1e9 : 1e9;
+          for (const om of oppMvs.slice(0, 14)) {
+            const or = applyMove(res.state, om);
+            if (!or) continue;
+            const ov = evalBoard(or.state, quest);
+            if (res.state.turn === "P" ? ov > oppBest : ov < oppBest) oppBest = ov;
+          }
+          val = oppBest;
+        }
+      }
+      if (maximizing ? val > bestVal + 6 : val < bestVal - 6) {
+        bestVal = val;
+        bestMoves = [mv];
+      } else if (Math.abs(val - bestVal) <= 6) {
+        bestMoves.push(mv);
+      }
+    }
+    return bestMoves[Math.floor(Math.random() * bestMoves.length)] || mvs[0];
+  }
+
+  // =========================================================================
+  // 5. 5 Handcrafted Quests + Daily & Endless Generator
+  // =========================================================================
+  function mkQuest(cfg) {
+    let pid = 1;
+    const pieces = cfg.pieces.map(p => ({ id: pid++, ...p }));
+    return {
+      ...cfg,
+      enemyStart: pieces.filter(p => p.side === "E").length,
+      buildState() {
+        return {
+          size: cfg.size,
+          gameType: cfg.gameType,
+          pieces: pieces.map(p => ({ ...p })),
+          relics: new Set((cfg.relics || []).map(([r, c]) => keyRC(r, c))),
+          hazards: new Set((cfg.hazards || []).map(([r, c]) => keyRC(r, c))),
+          captures: 0,
+          relicsTaken: 0,
+          crownedCount: 0,
+          queenTaken: false,
+          movesLeft: cfg.moves,
+          bossTurns: 0,
+          turn: "P",
+          chainPieceId: null
+        };
+      }
+    };
+  }
+
+  const QUESTS = [
+    mkQuest({
+      id: "q1", label: "Q1 · Checkers", realm: "Oakvale Meadows · Quest 1",
+      sub: "Checkers Skirmish · 6×6 Board", gameType: "checkers", size: 6, moves: 12,
+      goal: { type: "captures", count: 3, text: "⚔️ Capture 3 enemies" },
+      pieces: [
+        { side: "E", kind: "M", r: 0, c: 1 }, { side: "E", kind: "M", r: 0, c: 5 },
+        { side: "E", kind: "M", r: 1, c: 2 }, { side: "E", kind: "M", r: 2, c: 3 },
+        { side: "P", kind: "M", r: 3, c: 2 }, { side: "P", kind: "M", r: 4, c: 1 },
+        { side: "P", kind: "M", r: 4, c: 3 }, { side: "P", kind: "M", r: 4, c: 5 },
+        { side: "P", kind: "M", r: 5, c: 2 }
+      ]
+    }),
+    mkQuest({
+      id: "q2", label: "Q2 · Chess", realm: "Oakvale Meadows · Quest 2",
+      sub: "Chess Relic Raid · 6×6 Board", gameType: "chess", size: 6, moves: 10,
+      goal: { type: "relics", count: 2, text: "✦ Claim 2 Golden Relics" },
+      relics: [[1, 1], [1, 4]],
+      pieces: [
+        { side: "E", kind: "C", r: 0, c: 3 }, { side: "E", kind: "N", r: 0, c: 2 },
+        { side: "E", kind: "P", r: 1, c: 2 }, { side: "E", kind: "P", r: 2, c: 4 },
+        { side: "P", kind: "C", r: 5, c: 2 }, { side: "P", kind: "R", r: 5, c: 1 },
+        { side: "P", kind: "N", r: 4, c: 3 }, { side: "P", kind: "B", r: 4, c: 2 },
+        { side: "P", kind: "P", r: 4, c: 4 }
+      ]
+    }),
+    mkQuest({
+      id: "q3", label: "Q3 · Thorns", realm: "Whisperwood · Quest 3",
+      sub: "Checkers + Bramble Hazards · 6×6", gameType: "checkers", size: 6, moves: 15,
+      goal: { type: "crownAndCap", count: 2, text: "👑 Crown a King & Capture 2" },
+      hazards: [[2, 1], [3, 4]],
+      pieces: [
+        { side: "E", kind: "M", r: 0, c: 3 }, { side: "E", kind: "M", r: 1, c: 2 },
+        { side: "E", kind: "M", r: 1, c: 4 }, { side: "E", kind: "M", r: 2, c: 3 },
+        { side: "P", kind: "M", r: 3, c: 2 }, { side: "P", kind: "M", r: 4, c: 1 },
+        { side: "P", kind: "M", r: 4, c: 3 }, { side: "P", kind: "M", r: 5, c: 0 },
+        { side: "P", kind: "M", r: 5, c: 4 }
+      ]
+    }),
+    mkQuest({
+      id: "q4", label: "Q4 · Queen", realm: "Crystal Caverns · Quest 4",
+      sub: "Chess Queen Hunt · 6×6 Board", gameType: "chess", size: 6, moves: 12,
+      goal: { type: "queen", count: 1, text: "♛ Take the Enemy Queen" },
+      hazards: [[2, 2], [3, 3]],
+      pieces: [
+        { side: "E", kind: "Q", r: 0, c: 2 }, { side: "E", kind: "R", r: 0, c: 4 },
+        { side: "E", kind: "P", r: 1, c: 1 }, { side: "E", kind: "P", r: 1, c: 3 },
+        { side: "E", kind: "N", r: 1, c: 4 },
+        { side: "P", kind: "R", r: 5, c: 1 }, { side: "P", kind: "Q", r: 5, c: 3 },
+        { side: "P", kind: "N", r: 4, c: 2 }, { side: "P", kind: "B", r: 4, c: 4 },
+        { side: "P", kind: "P", r: 4, c: 1 }
+      ]
+    }),
+    mkQuest({
+      id: "q5", label: "👹 Boss", realm: "Goblin King · Realm Boss",
+      sub: "Boss Checkers · Summons every 5 turns!", gameType: "checkers", size: 6, moves: 18,
+      isBoss: true, bossName: "Goblin King", bossTaunt: "More goblins! Always more goblins!",
+      bossSummonEvery: 5,
+      goal: { type: "clearAll", count: 4, text: "👹 Defeat the Goblin King's army" },
+      pieces: [
+        { side: "E", kind: "K", r: 0, c: 3 }, { side: "E", kind: "M", r: 0, c: 1 },
+        { side: "E", kind: "M", r: 1, c: 2 }, { side: "E", kind: "M", r: 1, c: 4 },
+        { side: "P", kind: "K", r: 5, c: 2 }, { side: "P", kind: "M", r: 4, c: 1 },
+        { side: "P", kind: "M", r: 4, c: 3 }, { side: "P", kind: "M", r: 4, c: 5 },
+        { side: "P", kind: "M", r: 5, c: 4 }
+      ]
+    })
+  ];
+
+  function mulberry32(seed) {
+    let a = seed >>> 0;
+    return function () {
+      a |= 0; a = (a + 0x6D2B79F5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function hashString(str) {
+    let h = 2166136261 >>> 0;
+    for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
+    return h >>> 0;
+  }
+
+  function todayDateKey() {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  }
+
+  function buildProceduralQuest(id, title, seed, preferChess) {
+    const rand = mulberry32(seed);
+    if (preferChess) {
+      const relicCols = [0, 1, 2, 3, 4, 5].sort(() => rand() - 0.5).slice(0, 2);
+      return mkQuest({
+        id, label: title, realm: title, sub: "Chess Skirmish · 6×6 Board",
+        gameType: "chess", size: 6, moves: 11,
+        goal: { type: "relics", count: 2, text: "✦ Claim 2 Golden Relics" },
+        relics: [[1, relicCols[0]], [1, relicCols[1]]],
+        pieces: [
+          { side: "E", kind: "C", r: 0, c: 2 }, { side: "E", kind: "R", r: 0, c: 5 },
+          { side: "E", kind: "N", r: 0, c: 0 }, { side: "E", kind: "P", r: 2, c: relicCols[0] },
+          { side: "P", kind: "C", r: 5, c: 3 }, { side: "P", kind: "Q", r: 5, c: 2 },
+          { side: "P", kind: "N", r: 4, c: 1 }, { side: "P", kind: "B", r: 4, c: 4 },
+          { side: "P", kind: "R", r: 5, c: 0 }
+        ]
+      });
+    }
+    return mkQuest({
+      id, label: title, realm: title, sub: "Checkers Skirmish · 6×6 Board",
+      gameType: "checkers", size: 6, moves: 13,
+      goal: { type: "captures", count: 3, text: "⚔️ Capture 3 enemies" },
+      hazards: [[2, rand() > 0.5 ? 1 : 3]],
+      pieces: [
+        { side: "E", kind: "M", r: 0, c: 1 }, { side: "E", kind: "M", r: 0, c: 3 },
+        { side: "E", kind: "M", r: 0, c: 5 }, { side: "E", kind: "M", r: 1, c: 2 },
+        { side: "E", kind: "M", r: 1, c: 4 },
+        { side: "P", kind: "M", r: 3, c: 2 }, { side: "P", kind: "M", r: 4, c: 1 },
+        { side: "P", kind: "M", r: 4, c: 3 }, { side: "P", kind: "M", r: 4, c: 5 },
+        { side: "P", kind: "M", r: 5, c: 0 }, { side: "P", kind: "M", r: 5, c: 4 }
+      ]
+    });
+  }
+
+  // =========================================================================
+  // 6. Persistent State
+  // =========================================================================
+  const STORAGE_KEY = "kingsmoor_web_demo_v1";
+  const saved = (() => {
+    try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}"); } catch { return {}; }
+  })();
+
+  const app = {
+    mode: "q1",
+    endlessRun: 0,
+    stars: saved.stars || {},
+    winsCount: Number(saved.winsCount || 0),
+    lastAdAt: Number(saved.lastAdAt || 0),
+    themeId: saved.themeId || "moorOak",
+    soundOn: saved.soundOn !== false,
+    adBusy: false,
+    quest: null,
+    state: null,
+    history: [],
+    selectedId: null,
+    tipMove: null,
+    phase: "playing", // playing | won | lost
+    aiBusy: false,
+    moveAnim: null, // { pieceId, fromR, fromC, toR, toC, t0, dur }
+    particles: [],
+    toastTimer: null
+  };
+
+  function persist() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        stars: app.stars,
+        winsCount: app.winsCount,
+        lastAdAt: app.lastAdAt,
+        themeId: app.themeId,
+        soundOn: app.soundOn
+      }));
+    } catch {}
+  }
+
+  function activeTheme() {
+    return THEMES.find(t => t.id === app.themeId && !t.locked) || THEMES[0];
+  }
+
+  function applyTheme(t) {
+    app.themeId = t.id;
+    persist();
+    document.documentElement.style.setProperty("--bg-1", t.bg1);
+    document.documentElement.style.setProperty("--bg-2", t.bg2);
+    renderThemeGrid();
+  }
+
+  function showToast(text, isBoss = false) {
+    const el = document.getElementById("toastBanner");
+    el.textContent = text;
+    el.classList.toggle("boss-alert", isBoss);
+    el.classList.add("show");
+    clearTimeout(app.toastTimer);
+    app.toastTimer = setTimeout(() => el.classList.remove("show"), isBoss ? 1900 : 1250);
+  }
+
+  // =========================================================================
+  // 7. Crisp Retina Canvas Renderer
+  // =========================================================================
+  const canvas = document.getElementById("board");
+  const ctx = canvas.getContext("2d");
+
+  function syncCanvasResolution() {
+    const rect = canvas.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 2, 3);
+    const target = Math.max(760, Math.round((rect.width || 480) * dpr));
+    if (canvas.width !== target || canvas.height !== target) {
+      canvas.width = target;
+      canvas.height = target;
+    }
+  }
+
+  function boardMetrics() {
+    const W = canvas.width;
+    const rim = Math.round(W * 0.055);
+    const inner = W - rim * 2;
+    const cell = inner / app.state.size;
+    return { W, rim, inner, cell };
+  }
+
+  function roundRect(x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  function spawnBurst(r, c, color) {
+    const { rim, cell } = boardMetrics();
+    const cx = rim + (c + 0.5) * cell;
+    const cy = rim + (r + 0.5) * cell;
+    for (let i = 0; i < 18; i++) {
+      const a = Math.random() * Math.PI * 2;
+      const sp = 1.5 + Math.random() * 4.0;
+      app.particles.push({ x: cx, y: cy, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, r: 3 + Math.random() * 4.5, life: 0, maxLife: 24 + Math.random() * 14, color });
+    }
+  }
+
+  function drawChessPiece(p, cx, cy, cell, theme, selected) {
+    const spec = CHESS_SHAPES[p.kind] || CHESS_SHAPES.P;
+    const isP = p.side === "P";
+    const topCol = isP ? "#FFFBF0" : theme.eBase;
+    const midCol = isP ? theme.pBase : theme.eBase;
+    const botCol = isP ? theme.pRim : theme.eRim;
+    const outlineCol = isP ? "#3A2410" : (app.themeId === "lavaKeep" ? "#FF8A3D" : "#12090B");
+    const detailCol = isP ? "rgba(74, 46, 18, 0.56)" : (app.themeId === "lavaKeep" ? "rgba(255, 212, 122, 0.72)" : "rgba(255, 238, 215, 0.52)");
+
+    const scale = (cell * 0.88) / 45;
+    const ox = cx - 22.5 * scale;
+    const oy = cy - 22.5 * scale;
+
+    ctx.save();
+    // 1. Soft elliptical ground shadow beneath pedestal
+    ctx.fillStyle = selected ? "rgba(242, 193, 78, 0.42)" : "rgba(0, 0, 0, 0.34)";
+    ctx.beginPath();
+    ctx.ellipse(cx, cy + cell * 0.36, cell * 0.30, cell * 0.095, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Selection halo ring around square base
+    if (selected) {
+      ctx.strokeStyle = "#FFE27A";
+      ctx.lineWidth = Math.max(3, cell * 0.04);
+      ctx.beginPath();
+      ctx.ellipse(cx, cy + cell * 0.35, cell * 0.36, cell * 0.13, 0, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
+    ctx.translate(ox, oy);
+    ctx.scale(scale, scale);
+
+    // Sculpted vertical gradient for 3D turned piece shading
+    const grad = ctx.createLinearGradient(12, 5, 34, 40);
+    grad.addColorStop(0, topCol);
+    grad.addColorStop(0.42, midCol);
+    grad.addColorStop(1, botCol);
+
+    // Outer ambient glow for Starry Night (ice) or Lava Keep (molten) or Selected
+    if (selected) {
+      ctx.shadowColor = "rgba(255, 224, 115, 0.85)";
+      ctx.shadowBlur = 12;
+    } else if (app.themeId === "starryNight") {
+      ctx.shadowColor = isP ? "rgba(130, 224, 255, 0.65)" : "rgba(95, 160, 255, 0.45)";
+      ctx.shadowBlur = 10;
+    } else if (app.themeId === "lavaKeep") {
+      ctx.shadowColor = isP ? "rgba(255, 136, 40, 0.72)" : "rgba(255, 68, 26, 0.55)";
+      ctx.shadowBlur = 10;
+    } else {
+      ctx.shadowColor = "rgba(0, 0, 0, 0.35)";
+      ctx.shadowBlur = 5;
+      ctx.shadowOffsetY = 2;
+    }
+
+    ctx.fillStyle = grad;
+    ctx.strokeStyle = outlineCol;
+    ctx.lineWidth = 1.9;
+    ctx.lineJoin = "round";
+    ctx.lineCap = "round";
+
+    for (const d of spec.body) {
+      const path = new Path2D(d);
+      ctx.fill(path);
+      ctx.shadowBlur = 0;
+      ctx.shadowOffsetY = 0;
+      ctx.stroke(path);
+    }
+
+    // Queen's 5 royal crown pearls
+    if (spec.pearls) {
+      for (const [px, py, pr] of spec.pearls) {
+        ctx.beginPath();
+        ctx.arc(px, py, pr, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      }
+    }
+
+    // Fine carved Staunton collars, miter & mane accents
+    ctx.strokeStyle = detailCol;
+    ctx.lineWidth = 1.35;
+    for (const d of spec.details) {
+      ctx.stroke(new Path2D(d));
+    }
+
+    // Knight eye & nostril
+    if (spec.dots) {
+      ctx.fillStyle = outlineCol;
+      for (const [dx, dy, dr] of spec.dots) {
+        ctx.beginPath();
+        ctx.arc(dx, dy, dr, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    ctx.restore();
+  }
+
+  function drawPiece(p, cx, cy, cell, theme, selected) {
+    if (app.state.gameType === "chess") {
+      drawChessPiece(p, cx, cy, cell, theme, selected);
+      return;
+    }
+    const rad = cell * 0.37;
+    const isP = p.side === "P";
+    const base = isP ? theme.pBase : theme.eBase;
+    const rimCol = isP ? theme.pRim : theme.eRim;
+
+    ctx.save();
+    // Soft elevation shadow
+    ctx.shadowColor = selected ? "rgba(242, 193, 78, 0.72)" : "rgba(0, 0, 0, 0.45)";
+    ctx.shadowBlur = selected ? 20 : 10;
+    ctx.shadowOffsetY = selected ? 0 : 5;
+
+    // Outer rim disc
+    ctx.fillStyle = rimCol;
+    ctx.beginPath();
+    ctx.arc(cx, cy, rad, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.shadowBlur = 0;
+    ctx.shadowOffsetY = 0;
+
+    // Smooth radial top dome
+    const g = ctx.createRadialGradient(cx - rad * 0.3, cy - rad * 0.32, rad * 0.08, cx, cy, rad * 0.9);
+    g.addColorStop(0, "#FFFFFF");
+    g.addColorStop(0.28, base);
+    g.addColorStop(1, rimCol);
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(cx, cy, rad * 0.88, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Inner engraved groove
+    ctx.strokeStyle = isP ? "rgba(90, 62, 28, 0.25)" : "rgba(255, 255, 255, 0.22)";
+    ctx.lineWidth = Math.max(1.8, cell * 0.022);
+    ctx.beginPath();
+    ctx.arc(cx, cy, rad * 0.67, 0, Math.PI * 2);
+    ctx.stroke();
+
+    if (p.kind === "K") {
+      // Crisp golden crown on King!
+      ctx.fillStyle = "#FFD859";
+      ctx.strokeStyle = "#6B4509";
+      ctx.lineWidth = Math.max(1.5, cell * 0.02);
+      const cw = rad * 0.72, ch = rad * 0.48;
+      ctx.beginPath();
+      ctx.moveTo(cx - cw * 0.5, cy + ch * 0.42);
+      ctx.lineTo(cx - cw * 0.56, cy - ch * 0.25);
+      ctx.lineTo(cx - cw * 0.2, cy + ch * 0.04);
+      ctx.lineTo(cx, cy - ch * 0.48);
+      ctx.lineTo(cx + cw * 0.2, cy + ch * 0.04);
+      ctx.lineTo(cx + cw * 0.56, cy - ch * 0.25);
+      ctx.lineTo(cx + cw * 0.5, cy + ch * 0.42);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    }
+
+    if (selected) {
+      ctx.strokeStyle = "#FFE27A";
+      ctx.lineWidth = Math.max(3, cell * 0.042);
+      ctx.beginPath();
+      ctx.arc(cx, cy, rad * 1.04, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function render() {
+    if (!app.state) { requestAnimationFrame(render); return; }
+    const theme = activeTheme();
+    const s = app.state;
+    const { W, rim, inner, cell } = boardMetrics();
+    const now = performance.now();
+
+    ctx.clearRect(0, 0, W, W);
+
+    // Outer frame + trim
+    ctx.fillStyle = theme.frame;
+    roundRect(0, 0, W, W, 28);
+    ctx.fill();
+    ctx.strokeStyle = theme.trim;
+    ctx.lineWidth = Math.max(3, W * 0.005);
+    roundRect(rim - 4, rim - 4, inner + 8, inner + 8, 12);
+    ctx.stroke();
+
+    // Board squares
+    ctx.save();
+    roundRect(rim, rim, inner, inner, 8);
+    ctx.clip();
+    for (let r = 0; r < s.size; r++) {
+      for (let c = 0; c < s.size; c++) {
+        ctx.fillStyle = (r + c) % 2 === 0 ? theme.light : theme.dark;
+        ctx.fillRect(rim + c * cell, rim + r * cell, cell + 0.5, cell + 0.5);
+      }
+    }
+
+    // Hazards (bramble thorns)
+    for (const hk of s.hazards) {
+      const [hr, hc] = hk.split(",").map(Number);
+      const x = rim + hc * cell + 5, y = rim + hr * cell + 5, sz = cell - 10;
+      ctx.fillStyle = "rgba(20, 42, 24, 0.78)";
+      roundRect(x, y, sz, sz, 10);
+      ctx.fill();
+      ctx.strokeStyle = "rgba(130, 210, 120, 0.55)";
+      ctx.lineWidth = 2.2;
+      ctx.stroke();
+      ctx.font = `${Math.round(cell * 0.42)}px -apple-system, sans-serif`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("🌿", x + sz / 2, y + sz / 2);
+    }
+
+    // Glowing Golden Relics
+    for (const rk of s.relics) {
+      const [rr, rc] = rk.split(",").map(Number);
+      const cx = rim + (rc + 0.5) * cell, cy = rim + (rr + 0.5) * cell;
+      const pulse = 0.86 + 0.14 * Math.sin(now / 260);
+      ctx.save();
+      ctx.shadowColor = "#FFD859";
+      ctx.shadowBlur = 18 * pulse;
+      ctx.fillStyle = "rgba(255, 216, 89, 0.25)";
+      ctx.beginPath(); ctx.arc(cx, cy, cell * 0.34 * pulse, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#FFE680";
+      ctx.font = `900 ${Math.round(cell * 0.42)}px -apple-system, sans-serif`;
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText("✦", cx, cy + 1);
+      ctx.restore();
+    }
+
+    // Legal move indicators for selected piece
+    if (app.phase === "playing" && s.turn === "P" && app.selectedId !== null) {
+      const mvs = legalMoves(s, "P").filter(m => m.pieceId === app.selectedId);
+      for (const mv of mvs) {
+        const cx = rim + (mv.toC + 0.5) * cell, cy = rim + (mv.toR + 0.5) * cell;
+        ctx.save();
+        if (mv.capId !== null) {
+          ctx.strokeStyle = "#FF6B57";
+          ctx.lineWidth = Math.max(4, cell * 0.055);
+          ctx.beginPath(); ctx.arc(cx, cy, cell * 0.41, 0, Math.PI * 2); ctx.stroke();
+        } else {
+          ctx.fillStyle = "rgba(255, 232, 130, 0.78)";
+          ctx.beginPath(); ctx.arc(cx, cy, cell * 0.14, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.restore();
+      }
+    }
+
+    // Tip highlight ring
+    if (app.tipMove && app.phase === "playing") {
+      const pulse = 0.55 + 0.45 * Math.sin(now / 180);
+      ctx.save();
+      ctx.strokeStyle = `rgba(111, 240, 200, ${pulse})`;
+      ctx.lineWidth = Math.max(4, cell * 0.05);
+      roundRect(rim + app.tipMove.fromC * cell + 5, rim + app.tipMove.fromR * cell + 5, cell - 10, cell - 10, 10);
+      ctx.stroke();
+      roundRect(rim + app.tipMove.toC * cell + 5, rim + app.tipMove.toR * cell + 5, cell - 10, cell - 10, 10);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Draw all pieces (with smooth interpolation for moving piece)
+    for (const p of s.pieces) {
+      let pr = p.r, pc = p.c;
+      if (app.moveAnim && app.moveAnim.pieceId === p.id) {
+        const t = Math.min(1, (now - app.moveAnim.t0) / app.moveAnim.dur);
+        const ease = 1 - (1 - t) * (1 - t);
+        pr = app.moveAnim.fromR + (app.moveAnim.toR - app.moveAnim.fromR) * ease;
+        pc = app.moveAnim.fromC + (app.moveAnim.toC - app.moveAnim.fromC) * ease;
+        if (t >= 1) app.moveAnim = null;
+      }
+      const cx = rim + (pc + 0.5) * cell;
+      const cy = rim + (pr + 0.5) * cell;
+      drawPiece(p, cx, cy, cell, theme, p.id === app.selectedId);
+    }
+
+    // Particles
+    for (let i = app.particles.length - 1; i >= 0; i--) {
+      const pt = app.particles[i];
+      pt.x += pt.vx; pt.y += pt.vy; pt.vx *= 0.93; pt.vy *= 0.93; pt.life++;
+      const a = 1 - pt.life / pt.maxLife;
+      if (a <= 0) { app.particles.splice(i, 1); continue; }
+      ctx.save();
+      ctx.globalAlpha = a;
+      ctx.fillStyle = pt.color;
+      ctx.beginPath(); ctx.arc(pt.x, pt.y, pt.r * a, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+
+    ctx.restore();
+    requestAnimationFrame(render);
+  }
+
+  // =========================================================================
+  // 8. Gameplay Controller & Boss Powers
+  // =========================================================================
+  canvas.addEventListener("pointerdown", (e) => {
+    if (app.phase !== "playing" || app.aiBusy || app.state.turn !== "P") return;
+    const rect = canvas.getBoundingClientRect();
+    const px = (e.clientX - rect.left) * (canvas.width / rect.width);
+    const py = (e.clientY - rect.top) * (canvas.height / rect.height);
+    const { rim, cell } = boardMetrics();
+    const c = Math.floor((px - rim) / cell);
+    const r = Math.floor((py - rim) / cell);
+    if (!inBounds(app.state, r, c)) return;
+
+    const allLegal = legalMoves(app.state, "P");
+
+    // Check if tapping a valid destination for currently selected piece
+    if (app.selectedId !== null) {
+      const mv = allLegal.find(m => m.pieceId === app.selectedId && m.toR === r && m.toC === c);
+      if (mv) {
+        executeMove(mv, true);
+        return;
+      }
+    }
+
+    // Otherwise select own piece if it has legal moves
+    const clicked = pieceAt(app.state, r, c);
+    if (clicked && clicked.side === "P") {
+      if (allLegal.some(m => m.pieceId === clicked.id)) {
+        app.selectedId = clicked.id;
+      } else if (app.state.gameType === "checkers" && allLegal.some(m => m.isJump)) {
+        showToast("Forced jump! Tap a piece that can capture.");
+      }
+    } else {
+      app.selectedId = null;
+    }
+  });
+
+  function executeMove(mv, saveHistory) {
+    if (saveHistory) app.history.push(cloneState(app.state));
+    const res = applyMove(app.state, mv);
+    if (!res) return;
+    app.state = res.state;
+    app.tipMove = null;
+    app.moveAnim = { pieceId: mv.pieceId, fromR: mv.fromR, fromC: mv.fromC, toR: mv.toR, toC: mv.toC, t0: performance.now(), dur: 190 };
+
+    if (res.captured) {
+      AudioFX.capture();
+      spawnBurst(res.captured.r, res.captured.c, "#FF7B54");
+    } else {
+      AudioFX.move();
+    }
+    if (res.gotRelic) {
+      AudioFX.relic();
+      spawnBurst(mv.toR, mv.toC, "#FFE066");
+      showToast("✦ Golden Relic claimed!");
+    }
+    if (res.promoted) {
+      AudioFX.crown();
+      spawnBurst(mv.toR, mv.toC, "#FFD859");
+      showToast(app.state.gameType === "checkers" ? "👑 King crowned!" : "♕ Pawn promoted!");
+    }
+
+    if (res.continuesChain && app.state.turn === "P") {
+      app.selectedId = mv.pieceId;
+      showToast("Multi-jump! Jump again!");
+      updateHUD();
+      return;
+    }
+    app.selectedId = null;
+
+    if (checkEndState()) return;
+
+    // Boss summon power after boss completes its turn
+    if (app.quest.isBoss && app.state.turn === "P" && app.state.bossTurns > 0 && app.state.bossTurns % app.quest.bossSummonEvery === 0) {
+      triggerBossSummon();
+    }
+
+    updateHUD();
+
+    if (app.phase === "playing" && app.state.turn === "E") {
+      app.aiBusy = true;
+      updateHUD();
+      setTimeout(runEnemyTurn, 420);
+    }
+  }
+
+  function triggerBossSummon() {
+    // Summon a goblin onto an open dark square on row 0
+    const s = app.state;
+    for (let c = 0; c < s.size; c++) {
+      if ((0 + c) % 2 === 1 && !pieceAt(s, 0, c) && !s.hazards.has(keyRC(0, c))) {
+        const nextId = Math.max(0, ...s.pieces.map(p => p.id)) + 1;
+        s.pieces.push({ id: nextId, side: "E", kind: "M", r: 0, c });
+        AudioFX.boss();
+        spawnBurst(0, c, "#FF4A3D");
+        showToast("👹 Goblin King summons a soldier!", true);
+        break;
+      }
+    }
+  }
+
+  function runEnemyTurn() {
+    app.aiBusy = false;
+    if (app.phase !== "playing" || app.state.turn !== "E") return;
+    const mv = chooseMove(app.state, "E", app.quest, true);
+    if (!mv) {
+      app.state.turn = "P";
+      if (!checkEndState()) updateHUD();
+      return;
+    }
+    executeMove(mv, false);
+  }
+
+  function checkEndState() {
+    const gs = goalStatus(app.state, app.quest);
+    if (gs.done) {
+      app.phase = "won";
+      window.guidnicGame && window.guidnicGame.complete(app.mode);
+      const left = app.state.movesLeft;
+      const stars = left >= Math.ceil(app.quest.moves * 0.35) ? 3 : left >= 2 ? 2 : 1;
+      app.winsCount += 1;
+      const key = app.mode === "daily" ? "daily-" + todayDateKey() : app.mode;
+      if (app.mode !== "endless") app.stars[key] = Math.max(app.stars[key] || 0, stars);
+      persist();
+      renderLevelStrip();
+      updateHUD();
+      AudioFX.win();
+      setTimeout(() => openWinModal(stars, left), 360);
+      return true;
+    }
+    const pPieces = app.state.pieces.filter(p => p.side === "P").length;
+    const pMoves = app.state.turn === "P" ? legalMoves(app.state, "P").length : 1;
+    if (app.state.movesLeft <= 0 || pPieces === 0 || pMoves === 0) {
+      app.phase = "lost";
+      document.getElementById("failTitle").textContent = pPieces === 0 ? "Your forces fell!" : "Out of moves!";
+      document.getElementById("failStrip").classList.add("show");
+      updateHUD();
+      return true;
+    }
+    return false;
+  }
+
+  // =========================================================================
+  // 9. UI Controls & Modals
+  // =========================================================================
+  function renderLevelStrip() {
+    const wrap = document.getElementById("levelStrip");
+    wrap.innerHTML = "";
+    QUESTS.forEach(q => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "lvl-pill" + (app.mode === q.id ? " active" : "") + (q.isBoss ? " boss-pill" : "");
+      const st = app.stars[q.id] || 0;
+      btn.innerHTML = `${q.label}${st ? `<span class="stars-mini">${"★".repeat(st)}</span>` : ""}`;
+      btn.onclick = () => switchMode(q.id);
+      wrap.appendChild(btn);
+    });
+
+    const dBtn = document.createElement("button");
+    dBtn.type = "button";
+    dBtn.className = "lvl-pill" + (app.mode === "daily" ? " active" : "");
+    const dst = app.stars["daily-" + todayDateKey()] || 0;
+    dBtn.innerHTML = `📅 Daily${dst ? `<span class="stars-mini">${"★".repeat(dst)}</span>` : ""}`;
+    dBtn.onclick = () => switchMode("daily");
+    wrap.appendChild(dBtn);
+
+    const eBtn = document.createElement("button");
+    eBtn.type = "button";
+    eBtn.className = "lvl-pill" + (app.mode === "endless" ? " active" : "");
+    eBtn.textContent = "🎲 Endless";
+    eBtn.onclick = () => switchMode("endless");
+    wrap.appendChild(eBtn);
+
+    const lockBtn = document.createElement("button");
+    lockBtn.type = "button";
+    lockBtn.className = "lvl-pill locked";
+    lockBtn.textContent = "200 Lvls 🔒";
+    lockBtn.onclick = () => openLockedModal(
+      "Play All 200 Free Levels & Online Duels on iOS",
+      "You're playing the 5-quest web preview! Download Kingsmoor free on the App Store for 100 Checkers + 100 Chess levels, 40 bosses (up to the Ember Dragon!), Daily Challenges, and rated online duels."
+    );
+    wrap.appendChild(lockBtn);
+  }
+
+  function renderThemeGrid() {
+    const wrap = document.getElementById("themeGrid");
+    wrap.innerHTML = "";
+    THEMES.forEach(t => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "theme-btn" + (t.id === app.themeId ? " active" : "") + (t.locked ? " locked" : "");
+      const sw = t.locked ? t.swatch : [t.light, t.dark, t.trim];
+      btn.innerHTML = `<div class="swatches">
+        <span class="swatch" style="background:${sw[0]}"></span>
+        <span class="swatch" style="background:${sw[1]}"></span>
+        <span class="swatch" style="background:${sw[2]}"></span>
+      </div><span>${t.name}${t.locked ? " 🔒" : ""}</span><span class="theme-sub">${t.sub}</span>`;
+      btn.onclick = () => {
+        if (t.locked) {
+          openLockedModal(
+            `${t.name} & 45 Armory Designs on iOS`,
+            "Try 3 board & piece styles free here — download Kingsmoor on the App Store to unlock Frozen Throne, Royal Marble, Dragon's Hoard, Gold Coins, Bog Slime, Thunder Orbs & 39 more!"
+          );
+          return;
+        }
+        applyTheme(t);
+      };
+      wrap.appendChild(btn);
+    });
+  }
+
+  function updateHUD() {
+    const s = app.state;
+    const q = app.quest;
+    const gs = goalStatus(s, q);
+    document.getElementById("realmTitle").textContent = q.realm;
+    document.getElementById("realmSub").textContent = q.sub;
+    document.getElementById("movesLeft").textContent = s.movesLeft;
+    document.getElementById("movesPill").classList.toggle("warn", s.movesLeft <= 3);
+    document.getElementById("goalText").textContent = q.goal.text;
+    document.getElementById("goalProg").textContent = gs.done ? "✓ Done" : `${gs.cur}/${gs.tot}`;
+    document.getElementById("goalBar").classList.toggle("boss-bar", Boolean(q.isBoss));
+    document.getElementById("turnPill").textContent = app.phase === "won" ? "Victory!" : app.phase === "lost" ? "Defeat" : (app.aiBusy || s.turn === "E" ? "Enemy moving…" : "Your move");
+    document.getElementById("btnUndo").disabled = app.history.length === 0 || app.phase !== "playing" || app.aiBusy;
+    document.getElementById("btnTip").disabled = app.phase !== "playing" || app.aiBusy || s.turn !== "P";
+    document.getElementById("btnSound").classList.toggle("active", app.soundOn);
+    document.getElementById("btnSound").textContent = app.soundOn ? "🔊" : "🔇";
+  }
+
+  function loadMode(modeId) {
+    app.mode = modeId;
+    window.guidnicGame && window.guidnicGame.start(modeId);
+    let q;
+    if (modeId === "daily") {
+      const key = todayDateKey();
+      const h = hashString("kingsmoor-daily-" + key);
+      q = buildProceduralQuest("daily", `Daily Quest · ${key}`, h, (h % 2) === 1);
+    } else if (modeId === "endless") {
+      app.endlessRun += 1;
+      q = buildProceduralQuest("endless", `Endless Skirmish #${app.endlessRun}`, (Date.now() ^ (app.endlessRun * 7127)) >>> 0, app.endlessRun % 2 === 0);
+    } else {
+      q = QUESTS.find(x => x.id === modeId) || QUESTS[0];
+    }
+
+    app.quest = q;
+    app.state = q.buildState();
+    app.history = [];
+    app.selectedId = null;
+    app.tipMove = null;
+    app.phase = "playing";
+    app.aiBusy = false;
+    app.moveAnim = null;
+    document.getElementById("failStrip").classList.remove("show");
+    renderLevelStrip();
+    updateHUD();
+
+    if (q.isBoss) {
+      AudioFX.boss();
+      showToast(`👹 ${q.bossName}: "${q.bossTaunt}"`, true);
+    }
+  }
+
+  function switchMode(modeId) {
+    document.getElementById("gameModal").classList.remove("open");
+    if (app.phase === "won") {
+      WebAds.runInterstitialThen(
+        app.winsCount,
+        app.lastAdAt,
+        () => { app.lastAdAt = Date.now(); persist(); },
+        () => loadMode(modeId)
+      );
+    } else {
+      loadMode(modeId);
+    }
+  }
+
+  let modalPrimaryFn = null;
+
+  function openWinModal(stars, movesLeft) {
+    const idx = QUESTS.findIndex(q => q.id === app.mode);
+    const isBoss = app.mode === "q5";
+    const hasNext = idx >= 0 && idx < QUESTS.length - 1;
+
+    document.getElementById("modalStars").textContent = "★ ".repeat(stars).trim() + (stars < 3 ? " " + "☆ ".repeat(3 - stars).trim() : "");
+    document.getElementById("modalStats").textContent = `${movesLeft} moves to spare · ${app.state.captures} captures`;
+
+    const pBtn = document.getElementById("btnModalPrimary");
+    const sBtn = document.getElementById("btnModalStore");
+
+    if (isBoss) {
+      document.getElementById("modalTitle").textContent = "Goblin King Defeated!";
+      document.getElementById("modalCopy").innerHTML = "You conquered all 5 web quests! Download <strong>Kingsmoor</strong> free on the App Store to march through <strong>200 levels</strong>, battle 40 bosses up to the Ember Dragon, and duel players online.";
+      pBtn.textContent = "🎲 Play Endless Skirmish";
+      modalPrimaryFn = () => switchMode("endless");
+      sBtn.className = "btn-gold";
+      sBtn.textContent = "📱 Download on App Store";
+    } else if (hasNext) {
+      const next = QUESTS[idx + 1];
+      document.getElementById("modalTitle").textContent = "Quest Complete!";
+      document.getElementById("modalCopy").textContent = `Next battle: ${next.realm} (${next.sub}) — or download Kingsmoor free on iOS for all 200 levels.`;
+      pBtn.textContent = `Play ${next.label} →`;
+      modalPrimaryFn = () => switchMode(next.id);
+      sBtn.className = "btn-ghost";
+      sBtn.textContent = "📱 Get iOS App";
+    } else {
+      document.getElementById("modalTitle").textContent = app.mode === "daily" ? "Daily Quest Won!" : "Skirmish Won!";
+      document.getElementById("modalCopy").textContent = "Keep sharpening your tactics in Endless Skirmishes, or download Kingsmoor free on the App Store for 200 levels & rated online duels.";
+      pBtn.textContent = "🎲 Next Skirmish";
+      modalPrimaryFn = () => switchMode("endless");
+      sBtn.className = "btn-ghost";
+      sBtn.textContent = "📱 Get iOS App";
+    }
+
+    pBtn.style.display = "inline-flex";
+    WebAds.showModalAdIfEligible(app.winsCount);
+    document.getElementById("gameModal").classList.add("open");
+  }
+
+  function openLockedModal(title, copy) {
+    document.getElementById("modalStars").textContent = "👑 ⚔️ 🐉";
+    document.getElementById("modalStats").textContent = "Kingsmoor · Free on iPhone & iPad";
+    document.getElementById("modalTitle").textContent = title;
+    document.getElementById("modalCopy").textContent = copy;
+    document.getElementById("btnModalPrimary").style.display = "none";
+    const sBtn = document.getElementById("btnModalStore");
+    sBtn.className = "btn-gold";
+    sBtn.textContent = "Download on the App Store";
+    document.getElementById("modalAdWrap").classList.remove("active");
+    document.getElementById("gameModal").classList.add("open");
+  }
+
+  // Wire buttons
+  document.getElementById("btnUndo").onclick = () => {
+    if (!app.history.length || app.phase !== "playing" || app.aiBusy) return;
+    app.state = app.history.pop();
+    app.selectedId = null;
+    app.tipMove = null;
+    AudioFX.move();
+    updateHUD();
+  };
+
+  document.getElementById("btnTip").onclick = () => {
+    if (app.phase !== "playing" || app.aiBusy || app.state.turn !== "P") return;
+    const mv = chooseMove(app.state, "P", app.quest, true);
+    if (mv) {
+      app.tipMove = mv;
+      app.selectedId = mv.pieceId;
+      showToast("💡 Strong move highlighted!");
+    }
+  };
+
+  document.getElementById("btnReset").onclick = () => loadMode(app.mode);
+  document.getElementById("btnFailRetry").onclick = () => loadMode(app.mode);
+  document.getElementById("btnSound").onclick = () => { app.soundOn = !app.soundOn; persist(); updateHUD(); };
+  document.getElementById("btnModalPrimary").onclick = () => { if (modalPrimaryFn) modalPrimaryFn(); };
+  document.getElementById("btnModalClose").onclick = () => document.getElementById("gameModal").classList.remove("open");
+  document.getElementById("gameModal").onclick = (e) => { if (e.target === e.currentTarget) e.currentTarget.classList.remove("open"); };
+
+  window.addEventListener("keydown", (e) => {
+    if (document.getElementById("gameModal").classList.contains("open")) {
+      if (e.key === "Escape") document.getElementById("gameModal").classList.remove("open");
+      return;
+    }
+    if (e.key === "z" || e.key === "Z") document.getElementById("btnUndo").click();
+    else if (e.key === "r" || e.key === "R") loadMode(app.mode);
+  });
+
+  WebAds.init();
+  syncCanvasResolution();
+  window.addEventListener("resize", syncCanvasResolution);
+  applyTheme(activeTheme());
+  loadMode("q1");
+  requestAnimationFrame(render);
+})();
+</script>
+<script src="/assets/nav.js?v=20261217w" defer></script>
+</body>
+</html>

@@ -23,7 +23,7 @@
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3165209388120341"
      crossorigin="anonymous"></script>
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"VideoGame","name":"Tide Deck: Solitaire Puzzle","url":"https://guidnic.com/tide-deck/play/","description":"Play free sea-glass solitaire with level goals in your browser. Chain cards one higher or lower, free the starfish, and clear the peaks.","genre":["Card","Solitaire","Puzzle"],"gamePlatform":["Web browser","iPhone","iPad"],"applicationCategory":"Game","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"publisher":{"@type":"Organization","name":"Guidnic Gaming","url":"https://guidnic.com/"},"sameAs":["https://apps.apple.com/us/app/tide-deck-solitaire-puzzle/id6843144353"]}
+{"@context":"https://schema.org","@type":"VideoGame","name":"Tide Deck: Solitaire Puzzle","url":"https://guidnic.com/tide-deck/play/","description":"Play free sea-glass solitaire with level goals in your browser. Chain cards one higher or lower, free the starfish, and clear the peaks.","genre":["Card","Solitaire","Puzzle"],"gamePlatform":["Web browser","iPhone","iPad"],"applicationCategory":"Game","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"publisher":{"@type":"Organization","name":"Guidnic Gaming","url":"https://guidnic.com/"},"sameAs":["https://apps.apple.com/us/app/tide-deck-solitaire-puzzle/id6843144353?pt=129916758&ct=web_play&mt=8"]}
 </script>
 <style>
   :root {
@@ -941,6 +941,7 @@
   footer.play-footer a { color: var(--sand); text-decoration: none; }
   footer.play-footer a:hover { text-decoration: underline; }
 </style>
+<script src="/assets/webgame-analytics.js?v=20261217a" data-slug="tide-deck"></script>
 </head>
 <body>
   <header class="site-bar">
@@ -953,7 +954,7 @@
       <a href="/tide-deck/support.html">Support</a>
       <a href="/tide-deck/privacy.html">Privacy</a>
       <a href="/website-privacy.html">Site Privacy</a>
-      <a href="https://apps.apple.com/us/app/tide-deck-solitaire-puzzle/id6843144353" target="_blank" rel="noopener" class="ios-pill">Download on App Store</a>
+      <a href="https://apps.apple.com/us/app/tide-deck-solitaire-puzzle/id6843144353?pt=129916758&ct=web_play&mt=8" target="_blank" rel="noopener" class="ios-pill">Download on App Store</a>
     </nav>
   </header>
 
@@ -1054,7 +1055,7 @@
             </div>
           </div>
           <p>Play all <strong>200 solver-checked levels</strong> across 20 seas, unlock <strong>20 handcrafted decks</strong>, tackle a fresh <strong>Daily Deal</strong> with calendar streaks, and sync across devices via iCloud. Optional one-time Pro ($4.99) &amp; No Ads ($4.99) — zero subscriptions.</p>
-          <a class="btn-gold full" href="https://apps.apple.com/us/app/tide-deck-solitaire-puzzle/id6843144353" target="_blank" rel="noopener">Download on the App Store</a>
+          <a class="btn-gold full" href="https://apps.apple.com/us/app/tide-deck-solitaire-puzzle/id6843144353?pt=129916758&ct=web_play&mt=8" target="_blank" rel="noopener">Download on the App Store</a>
           <div class="locked-list">
             <div>🔒 <strong>Levels 6–50:</strong> Free in the iOS App</div>
             <div>🔒 <strong>20 Seas:</strong> Kelp Forest, Rainbow Shoals, Volcano Vents &amp; Pearl Palace</div>
@@ -1102,7 +1103,7 @@
       </div>
       <div class="modal-actions">
         <button class="btn-gold" id="btnModalPrimary" type="button">Next Reef →</button>
-        <a class="btn-ghost" id="btnModalStore" href="https://apps.apple.com/us/app/tide-deck-solitaire-puzzle/id6843144353" target="_blank" rel="noopener">Get iOS App</a>
+        <a class="btn-ghost" id="btnModalStore" href="https://apps.apple.com/us/app/tide-deck-solitaire-puzzle/id6843144353?pt=129916758&ct=web_play&mt=8" target="_blank" rel="noopener">Get iOS App</a>
         <button class="btn-ghost" id="btnModalClose" type="button">Close</button>
       </div>
     </div>
@@ -1112,7 +1113,7 @@
 (() => {
   "use strict";
 
-  const APP_STORE_URL = "https://apps.apple.com/us/app/tide-deck-solitaire-puzzle/id6843144353";
+  const APP_STORE_URL = "https://apps.apple.com/us/app/tide-deck-solitaire-puzzle/id6843144353?pt=129916758&ct=web_play&mt=8";
 
   // =========================================================================
   // Google AdSense & H5 Games Ads Configuration (Guidnic Gaming)
@@ -2224,6 +2225,7 @@
   // Gameplay Actions
   // =========================================================================
   function startLevel(modeId) {
+    window.guidnicGame && window.guidnicGame.start(modeId);
     state.currentMode = modeId;
     let spec;
     if (modeId === "daily") {
@@ -2383,6 +2385,7 @@
     const b = state.board;
     if (isWon(b, lv)) {
       state.phase = "won";
+      window.guidnicGame && window.guidnicGame.complete(state.currentMode);
       const left = ownStockLeft();
       const stars = left >= lv.threeStar ? 3 : left >= lv.twoStar ? 2 : 1;
       const pearlReward = stars + (b.bestStreak >= 6 ? 1 : 0);
@@ -2521,6 +2524,6 @@
   startLevel("lv1");
 })();
 </script>
-<script src="/assets/nav.js?v=20261216b" defer></script>
+<script src="/assets/nav.js?v=20261217w" defer></script>
 </body>
 </html>

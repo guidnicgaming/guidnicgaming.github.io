@@ -633,6 +633,8 @@ a.market-mini:hover { outline: 2px solid var(--amber); }
 .app-hero { display: flex; gap: 16px; align-items: center; margin-bottom: 16px; }
 .app-hero img { width: 64px; height: 64px; border-radius: 16px; }
 .app-hero h1 { margin: 0; color: var(--navy); font-size: 32px; }
+.app-hero-actions { margin-left: auto; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.app-hero-actions .p-btn[disabled] { opacity: .55; cursor: not-allowed; }
 .insight-item { padding: 10px 0; border-bottom: 1px solid var(--line); }
 .plain-list { margin: 0; padding-left: 18px; color: var(--muted); }
 .chart-box.tall { height: 340px; }

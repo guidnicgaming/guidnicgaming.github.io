@@ -23,7 +23,7 @@
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3165209388120341"
      crossorigin="anonymous"></script>
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"VideoGame","name":"Cubed Loose Ends: 3D Puzzle","url":"https://guidnic.com/cubed-loose-ends/play/","description":"Tap lines to slide them off a rotating 3D cube. Clear all 6 faces without bumping into another line or stone.","genre":["Puzzle","Logic","3D"],"gamePlatform":["Web browser","iPhone","iPad"],"applicationCategory":"Game","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"publisher":{"@type":"Organization","name":"Guidnic Gaming","url":"https://guidnic.com/"},"sameAs":["https://apps.apple.com/us/app/cubed-loose-ends-3d-puzzle/id6842313468"]}
+{"@context":"https://schema.org","@type":"VideoGame","name":"Cubed Loose Ends: 3D Puzzle","url":"https://guidnic.com/cubed-loose-ends/play/","description":"Tap lines to slide them off a rotating 3D cube. Clear all 6 faces without bumping into another line or stone.","genre":["Puzzle","Logic","3D"],"gamePlatform":["Web browser","iPhone","iPad"],"applicationCategory":"Game","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"publisher":{"@type":"Organization","name":"Guidnic Gaming","url":"https://guidnic.com/"},"sameAs":["https://apps.apple.com/us/app/cubed-loose-ends-3d-puzzle/id6842313468?pt=129916758&ct=web_play&mt=8"]}
 </script>
 <style>
   :root {
@@ -567,6 +567,7 @@
   footer.play-footer a { color: #f7c96a; text-decoration: none; }
   footer.play-footer a:hover { text-decoration: underline; }
 </style>
+<script src="/assets/webgame-analytics.js?v=20261217a" data-slug="cubed-loose-ends"></script>
 </head>
 <body>
   <header class="site-bar">
@@ -579,7 +580,7 @@
       <a href="/cubed-loose-ends/support.html">Support</a>
       <a href="/cubed-loose-ends/privacy.html">Privacy</a>
       <a href="/website-privacy.html">Site Privacy</a>
-      <a href="https://apps.apple.com/us/app/cubed-loose-ends-3d-puzzle/id6842313468" target="_blank" rel="noopener" class="ios-pill">Download on App Store</a>
+      <a href="https://apps.apple.com/us/app/cubed-loose-ends-3d-puzzle/id6842313468?pt=129916758&ct=web_play&mt=8" target="_blank" rel="noopener" class="ios-pill">Download on App Store</a>
     </nav>
   </header>
 
@@ -656,7 +657,7 @@
             </div>
           </div>
           <p>Climb through <strong>150 3D levels</strong> from 4×4 up to massive 14×14 cubes, unlock <strong>new carved block shapes</strong> every 10th level, race the global <strong>Daily Puzzle</strong> leaderboard, and customize with <strong>26 backdrops &amp; 6 line styles</strong> (Rope, Wood, Water, Lava, Lightning — each with custom SFX).</p>
-          <a class="btn-gold full" href="https://apps.apple.com/us/app/cubed-loose-ends-3d-puzzle/id6842313468" target="_blank" rel="noopener">Download on the App Store</a>
+          <a class="btn-gold full" href="https://apps.apple.com/us/app/cubed-loose-ends-3d-puzzle/id6842313468?pt=129916758&ct=web_play&mt=8" target="_blank" rel="noopener">Download on the App Store</a>
           <div class="locked-list">
             <div>🔒 <strong>Levels 1–70:</strong> Free in the iOS App (150 total with Pro)</div>
             <div>🔒 <strong>Carved Shapes:</strong> Side Notch, L-Block, Arch &amp; more every 10th level</div>
@@ -704,7 +705,7 @@
       </div>
       <div class="modal-actions">
         <button class="btn-gold" id="btnModalPrimary" type="button">Next Cube →</button>
-        <a class="btn-ghost" id="btnModalStore" href="https://apps.apple.com/us/app/cubed-loose-ends-3d-puzzle/id6842313468" target="_blank" rel="noopener">Get iOS App</a>
+        <a class="btn-ghost" id="btnModalStore" href="https://apps.apple.com/us/app/cubed-loose-ends-3d-puzzle/id6842313468?pt=129916758&ct=web_play&mt=8" target="_blank" rel="noopener">Get iOS App</a>
         <button class="btn-ghost" id="btnModalClose" type="button">Close</button>
       </div>
     </div>
@@ -1773,6 +1774,7 @@
       updateHUD();
       if (app.activeLines.length === 0) {
         app.phase = "won";
+        window.guidnicGame && window.guidnicGame.complete(app.mode);
         const stars = app.bumps === 0 ? 3 : app.bumps === 1 ? 2 : 1;
         app.winsCount += 1;
         const key = app.mode === "daily" ? "daily-" + todayDateKey() : app.mode;
@@ -1888,6 +1890,7 @@
 
   function loadMode(modeId) {
     app.mode = modeId;
+    window.guidnicGame && window.guidnicGame.start(modeId);
     let cfg;
     if (modeId === "daily") {
       const key = todayDateKey();
@@ -2045,6 +2048,6 @@
   requestAnimationFrame(render);
 })();
 </script>
-<script src="/assets/nav.js?v=20261216b" defer></script>
+<script src="/assets/nav.js?v=20261217w" defer></script>
 </body>
 </html>

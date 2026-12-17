@@ -241,7 +241,8 @@
       var link = e.target && e.target.closest ? e.target.closest('a[href]') : null;
       if (!link) return;
       var href = link.getAttribute('href') || '';
-      if (href.indexOf('apps.apple.com') !== -1) {
+      // Web game pages log their own store clicks (with the ct= tag) in webgame-analytics.js.
+      if (href.indexOf('apps.apple.com') !== -1 && !window.guidnicGame) {
         portal.logSiteEvent('appstore_click', slug);
       }
     });

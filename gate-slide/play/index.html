@@ -23,7 +23,7 @@
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3165209388120341"
      crossorigin="anonymous"></script>
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"VideoGame","name":"Gate Slide: Block Escape","url":"https://guidnic.com/gate-slide/play/","description":"Calm sliding block puzzle in your browser. Drag colored blocks out through matching gates with true optimal Par and zero timers.","genre":["Puzzle","Logic","Board game"],"gamePlatform":["Web browser","iPhone","iPad"],"applicationCategory":"Game","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"publisher":{"@type":"Organization","name":"Guidnic Gaming","url":"https://guidnic.com/"},"sameAs":["https://apps.apple.com/us/app/gate-slide-block-escape/id6844095977"]}
+{"@context":"https://schema.org","@type":"VideoGame","name":"Gate Slide: Block Escape","url":"https://guidnic.com/gate-slide/play/","description":"Calm sliding block puzzle in your browser. Drag colored blocks out through matching gates with true optimal Par and zero timers.","genre":["Puzzle","Logic","Board game"],"gamePlatform":["Web browser","iPhone","iPad"],"applicationCategory":"Game","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"publisher":{"@type":"Organization","name":"Guidnic Gaming","url":"https://guidnic.com/"},"sameAs":["https://apps.apple.com/us/app/gate-slide-block-escape/id6844095977?pt=129916758&ct=web_play&mt=8"]}
 </script>
 <style>
   :root {
@@ -569,6 +569,7 @@
   footer.play-footer a { color: var(--accent); text-decoration: none; }
   footer.play-footer a:hover { text-decoration: underline; }
 </style>
+<script src="/assets/webgame-analytics.js?v=20261217a" data-slug="gate-slide"></script>
 </head>
 <body>
   <header class="site-bar">
@@ -581,7 +582,7 @@
       <a href="/gate-slide/support.html">Support</a>
       <a href="/gate-slide/privacy.html">Privacy</a>
       <a href="/website-privacy.html">Site Privacy</a>
-      <a href="https://apps.apple.com/us/app/gate-slide-block-escape/id6844095977" target="_blank" rel="noopener" class="ios-pill">Download on App Store</a>
+      <a href="https://apps.apple.com/us/app/gate-slide-block-escape/id6844095977?pt=129916758&ct=web_play&mt=8" target="_blank" rel="noopener" class="ios-pill">Download on App Store</a>
     </nav>
   </header>
 
@@ -642,7 +643,7 @@
             </div>
           </div>
           <p>Solve all <strong>250 solver-checked boards</strong> across 10 handcrafted chapters, tackle the free <strong>Daily Gate</strong> with calendar streaks, and collect <strong>21 tactile board themes</strong>. Zero timers, free Undo, iCloud sync, optional one-time Pro ($4.99) &amp; No Ads ($4.99).</p>
-          <a class="btn-gold full" href="https://apps.apple.com/us/app/gate-slide-block-escape/id6844095977" target="_blank" rel="noopener">Download on the App Store</a>
+          <a class="btn-gold full" href="https://apps.apple.com/us/app/gate-slide-block-escape/id6844095977?pt=129916758&ct=web_play&mt=8" target="_blank" rel="noopener">Download on the App Store</a>
           <div class="locked-list">
             <div>🔒 <strong>Chapters 1–3 (75 boards):</strong> Free right away on iOS</div>
             <div>🔒 <strong>Chapters 6–10:</strong> Glacier Court (Ice), Prism Vault, Grand Clockwork (7×7) &amp; Crown Gate</div>
@@ -690,7 +691,7 @@
       </div>
       <div class="modal-actions">
         <button class="btn-gold" id="btnModalPrimary" type="button">Next Board →</button>
-        <a class="btn-ghost" id="btnModalStore" href="https://apps.apple.com/us/app/gate-slide-block-escape/id6844095977" target="_blank" rel="noopener">Get iOS App</a>
+        <a class="btn-ghost" id="btnModalStore" href="https://apps.apple.com/us/app/gate-slide-block-escape/id6844095977?pt=129916758&ct=web_play&mt=8" target="_blank" rel="noopener">Get iOS App</a>
         <button class="btn-ghost" id="btnModalClose" type="button">Close</button>
       </div>
     </div>
@@ -2034,6 +2035,7 @@
 
     if (app.board.blocks.length === 0) {
       app.won = true;
+      window.guidnicGame && window.guidnicGame.complete(app.mode);
       const stars = app.moves <= app.par ? 3 : app.moves <= app.par + 2 ? 2 : 1;
       app.solvedCount += 1;
       const key = app.mode === "daily" ? "daily-" + todayDateKey() : app.mode;
@@ -2127,6 +2129,7 @@
 
   function loadMode(modeId) {
     app.mode = modeId;
+    window.guidnicGame && window.guidnicGame.start(modeId);
     app.drag = null;
     app.exitAnims = [];
     app.hintMove = null;
@@ -2302,6 +2305,6 @@
   requestAnimationFrame(render);
 })();
 </script>
-<script src="/assets/nav.js?v=20261216b" defer></script>
+<script src="/assets/nav.js?v=20261217w" defer></script>
 </body>
 </html>

@@ -67,8 +67,14 @@
       if (!res || res.error || !res.data) return comingSoon();
       return res.data.text().then(function (html) {
         if (!/^\s*<!DOCTYPE html>/i.test(html)) return comingSoon();
+        html = prepareForSearch(html);
+        // Web game analytics (plays, play time, store clicks). The build can call
+        // window.guidnicGame.start(level) / .complete(level) for starts and completions.
+        var tag = '<script src="/assets/portal-config.js"><\/script>' +
+          '<script src="/assets/webgame-analytics.js?v=20261217a" data-slug="' + slug + '"><\/script>';
+        html = /<head[^>]*>/i.test(html) ? html.replace(/<head([^>]*)>/i, "<head$1>\n" + tag) : tag + html;
         document.open();
-        document.write(prepareForSearch(html));
+        document.write(html);
         document.close();
       });
     })

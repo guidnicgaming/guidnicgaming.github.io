@@ -86,6 +86,33 @@
       skus: ["Gate Slide Pro ($4.99)", "No Ads ($4.99)", "Pro + No Ads ($7.99)", "Everything Bundle ($19.99)", "Theme Packs ($7.99 / $14.99)", "Themes ($1.99)"]
     },
     {
+      slug: "tik-tak-twist",
+      name: "Tik Tak Twist",
+      bundleId: "com.guidnic.threefold",
+      category: "Game",
+      icon: "/assets/tiktaktwist-icon.png",
+      url: "/tiktaktwist/",
+      status: "Live",
+      appStoreId: "6844680604",
+      rating: 0,
+      reviews: 0,
+      crashFree: null,
+      skus: ["Pro Unlock ($4.99)", "No Ads ($4.99)", "Starter Pack ($7.99)", "Complete Collection ($14.99)", "Themes & Marks ($1.99)"]
+    },
+    {
+      slug: "sortside",
+      name: "Sortside",
+      bundleId: "com.guidnic.saltwick",
+      category: "Game",
+      icon: "/assets/sortside-icon.png",
+      url: "/sortside/",
+      status: "Coming Soon",
+      rating: 0,
+      reviews: 0,
+      crashFree: null,
+      skus: ["Sortside Pro ($4.99)", "No Ads ($4.99)", "Starter Pack ($7.99)", "Complete Collection ($14.99)"]
+    },
+    {
       slug: "dockside-harbor",
       name: "Dockside Harbor",
       bundleId: "com.guidnic.docksideharbor",
@@ -413,6 +440,8 @@
       "shade-book":       { dl: 29,  dau: 195,  adPerDau: 2.1, ecpm: 12.8, iapRate: 0.034, avgIap: 4.99, ret: [48, 26, 12], spend: 6,  revShare: 0.20 },
       "kingsmoor":        { dl: 41,  dau: 285,  adPerDau: 2.4, ecpm: 15.1, iapRate: 0.038, avgIap: 6.10, ret: [45, 23, 10], spend: 10, revShare: 0.22 },
       "gate-slide":       { dl: 68,  dau: 490,  adPerDau: 2.5, ecpm: 15.4, iapRate: 0.035, avgIap: 5.50, ret: [47, 25, 11], spend: 14, revShare: 0.26 },
+      "tik-tak-twist":    { dl: 74,  dau: 520,  adPerDau: 2.6, ecpm: 15.2, iapRate: 0.034, avgIap: 5.20, ret: [48, 26, 12], spend: 0,  revShare: 0.25 },
+      "sortside":         { dl: 18,  dau: 110,  adPerDau: 2.0, ecpm: 13.5, iapRate: 0.028, avgIap: 4.99, ret: [42, 20, 9],  spend: 0,  revShare: 0.14 },
       "dockside-harbor":  { dl: 8,   dau: 44,   adPerDau: 1.4, ecpm: 11.2, iapRate: 0.015, avgIap: 4.99, ret: [38, 16, 6],  spend: 0,  revShare: 0.10 },
       "mint-scout":       { dl: 26,  dau: 165,  adPerDau: 0.9, ecpm: 16.5, iapRate: 0.052, avgIap: 5.60, ret: [41, 22, 11], spend: 9,  revShare: 0.15 },
       "film-drop":        { dl: 19,  dau: 120,  adPerDau: 0.4, ecpm: 14.0, iapRate: 0.064, avgIap: 8.50, ret: [39, 20, 10], spend: 7,  revShare: 0.10 },

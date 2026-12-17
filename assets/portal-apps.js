@@ -79,9 +79,9 @@
           (group.crash.state === "ok" ? ("Crash-free " + ctx.P.fmtPct(group.crash.value)) : "Crash-free awaiting data") +
           (app.releaseCheckedAt ? (" · Status checked " + ctx.fmtWhen(app.releaseCheckedAt)) : "") +
           (app.ascState && app.ascState !== "REJECTED" ? (" · Apple " + ctx.esc(app.ascState)) : "") +
-          "</p></div>" + store + "</div>";
-        var tabs = ["summary", "revenue", "ads", "retention", "web", "reports"];
-        var labels = { summary: "Summary", revenue: "Revenue", ads: "Ads", retention: "Retention & quality", web: "Web & store", reports: "Reports" };
+          "</p></div>" + '<div class="app-hero-actions">' + store + '<span id="webGameBtn"></span></div></div>';
+        var tabs = ["summary", "revenue", "ads", "retention", "web", "game", "reports"];
+        var labels = { summary: "Summary", revenue: "Revenue", ads: "Ads", retention: "Retention & quality", web: "Web & store", game: "Web game", reports: "Reports" };
         var q = new URLSearchParams(window.location.search);
         var tabBar = '<div class="lens-tabs" id="appTabs">' + tabs.map(function (id) {
           q.set("tab", id);
@@ -90,6 +90,7 @@
         var body = renderTab(ctx, tab, app, rows, prev, t, group);
         ctx.root.innerHTML = head + tabBar + body;
         if (tab === "summary" || tab === "revenue" || tab === "ads") paint(ctx, tab, rows, t);
+        loadWebGame(ctx, app, tab === "game");
       }
     });
   }
@@ -218,6 +219,9 @@
         ctx.kpi({ label: "Session CTR", value: site.ctr == null ? "—" : P.fmtPct(site.ctr), sub: "Clicks divided by sessions" }) +
         "</div>");
     }
+    if (tab === "game") {
+      return '<div id="webGameStats"><p class="p-card-sub">Loading web game analytics…</p></div>';
+    }
     if (tab === "reports") {
       return '<div id="appReports">' + ctx.empty("Open reports", "Team reports for this app are on the Reports page.", "/portal/reports.html?app=" + encodeURIComponent(app.slug)) + "</div>";
     }
@@ -253,6 +257,106 @@
       '<div class="p-card col-6">' + reviewsCard(ctx, group) + "</div></div>";
     summary += ctx.card("Launch checklist", "", ctx.empty("Not connected", "A checklist table linked to release status does not exist yet, so this card stays empty instead of inventing tasks.", null));
     return summary;
+  }
+
+  /* ---------- Web game: play button + analytics (public.web_games, public.web_game_stats) ---------- */
+  function loadWebGame(ctx, app, withStats) {
+    var slot = document.getElementById("webGameBtn");
+    var statsBox = document.getElementById("webGameStats");
+    ctx.P.getClient().then(function (sb) {
+      if (!sb) throw new Error("Web games need the live database (preview mode has none).");
+      return sb.from("web_games").select("slug,name,path,is_public,hosting,build_uploaded_at").eq("app_slug", app.slug).limit(1).then(function (res) {
+        if (res.error) throw res.error;
+        var g = (res.data || [])[0] || null;
+        if (slot) slot.innerHTML = webGameButton(ctx, g);
+        if (!statsBox) return;
+        if (!g) {
+          statsBox.innerHTML = ctx.empty("No web game", app.name + " has no row in web_games, so there is no browser version to measure.", null);
+          return;
+        }
+        return renderWebGameStats(ctx, sb, g, statsBox);
+      });
+    }).catch(function (err) {
+      if (slot) slot.innerHTML = '<button type="button" class="p-btn p-btn-ghost p-btn-sm" disabled title="' + ctx.esc(err.message || "") + '">Web game unavailable</button>';
+      if (statsBox) statsBox.innerHTML = ctx.empty("Web game analytics could not load", err.message || "The database refused the request.", null);
+    });
+  }
+
+  function webGameButton(ctx, g) {
+    if (!g) return '<button type="button" class="p-btn p-btn-ghost p-btn-sm" disabled title="This app has no web game in web_games.">No web game</button>';
+    var open = g.hosting === "site" || g.is_public;
+    var ceo = ctx.P.isCEO(ctx.user);
+    var label = "▶ Play web game";
+    if (g.hosting === "storage" && !g.build_uploaded_at) {
+      return '<button type="button" class="p-btn p-btn-ghost p-btn-sm" disabled title="No build uploaded yet: Settings → Web games.">Web game: no build yet</button>';
+    }
+    if (!open && !ceo) {
+      return '<button type="button" class="p-btn p-btn-ghost p-btn-sm" disabled title="Admins only: the CEO account can open it until it is switched public in Settings → Web games.">▶ Web game (admins only)</button>';
+    }
+    if (!open) label = "▶ Play web game (admins only)";
+    return '<a class="p-btn p-btn-ghost p-btn-sm" href="' + ctx.esc(g.path) + '" target="_blank" rel="noopener" title="' + (open ? "Public" : "Admins only") + '">' + ctx.esc(label) + "</a>";
+  }
+
+  function fmtSecs(n) {
+    if (n == null) return "—";
+    n = Math.round(Number(n));
+    var m = Math.floor(n / 60), s = n % 60;
+    return m ? (m + "m " + (s < 10 ? "0" : "") + s + "s") : (s + "s");
+  }
+
+  function miniTable(ctx, head, rows) {
+    if (!rows || !rows.length) return '<p class="p-card-sub">Nothing recorded in this range.</p>';
+    return '<div class="table-scroll"><table class="p-table"><thead><tr><th>' + ctx.esc(head[0]) + '</th>' +
+      head.slice(1).map(function (h) { return '<th class="num">' + ctx.esc(h) + "</th>"; }).join("") + "</tr></thead><tbody>" +
+      rows.map(function (r) {
+        return "<tr><td>" + ctx.esc(r[0]) + "</td>" + r.slice(1).map(function (v) { return '<td class="num">' + ctx.P.fmtInt(v || 0) + "</td>"; }).join("") + "</tr>";
+      }).join("") + "</tbody></table></div>";
+  }
+
+  function renderWebGameStats(ctx, sb, g, box) {
+    var dates = (ctx.data.window && ctx.data.window.dates) || [];
+    if (!dates.length) { box.innerHTML = ctx.empty("No date range", "Pick a range above.", null); return; }
+    var from = dates[0], to = dates[dates.length - 1];
+    return sb.rpc("web_game_stats", { p_slug: g.slug, p_from: from, p_to: to }).then(function (res) {
+      if (res.error) throw res.error;
+      var d = res.data || {}, t = d.totals || {}, P = ctx.P;
+      var gate = g.hosting === "site" ? "Public (code on guidnic.com)" : (g.is_public ? "Public (private build, switch on)" : "Admins only (switch off)");
+      var compRate = t.starts ? (t.completes / t.starts) * 100 : null;
+      var ctr = t.plays ? (t.store_clicks / t.plays) * 100 : null;
+      var html = '<div class="kpi-grid">' +
+        ctx.kpi({ label: "Plays", value: P.fmtInt(t.plays || 0), sub: "Browser sessions that opened " + ctx.esc(g.path) }) +
+        ctx.kpi({ label: "Unique players", value: t.visitors ? P.fmtInt(t.visitors) : "—", sub: t.visitors ? "Distinct anonymous browser ids" : "Counted from 2026-12-17 on" }) +
+        ctx.kpi({ label: "Avg session", value: fmtSecs(t.avg_seconds), sub: t.timed_sessions ? ("Visible play time · " + P.fmtInt(t.timed_sessions) + " timed sessions") : "Counted from 2026-12-17 on" }) +
+        ctx.kpi({ label: "Starts → completions", value: P.fmtInt(t.starts || 0) + " → " + P.fmtInt(t.completes || 0), sub: compRate == null ? "Reported by the game" : (P.fmtPct(compRate) + " completion") }) +
+        ctx.kpi({ label: "App Store clicks", value: P.fmtInt(t.store_clicks || 0), sub: ctr == null ? "ct=web_* links" : (P.fmtPct(ctr) + " of plays") }) +
+        "</div>" +
+        ctx.card("Daily plays", "Eastern days. " + ctx.esc(g.name) + " · " + ctx.esc(gate) + ". Team devices are not counted.", ctx.chartBox("chWebGame")) +
+        '<div class="panel-grid">' +
+          '<div class="p-card col-6"><div class="p-card-head"><div><h2>Referrers</h2><p class="p-card-sub">Site that sent the player (sessions).</p></div></div>' +
+            miniTable(ctx, ["Referrer", "Sessions"], (d.referrers || []).map(function (r) { return [r.host, r.sessions]; })) + "</div>" +
+          '<div class="p-card col-6"><div class="p-card-head"><div><h2>Campaigns (utm_source)</h2><p class="p-card-sub">From ?utm_source= links.</p></div></div>' +
+            miniTable(ctx, ["Source", "Sessions"], (d.sources || []).map(function (r) { return [r.source, r.sessions]; })) + "</div>" +
+          '<div class="p-card col-6"><div class="p-card-head"><div><h2>Devices</h2></div></div>' +
+            miniTable(ctx, ["Device", "Sessions"], (d.devices || []).map(function (r) { return [r.device, r.sessions]; })) + "</div>" +
+          '<div class="p-card col-6"><div class="p-card-head"><div><h2>App Store clicks by ct=</h2><p class="p-card-sub">Campaign tag on the link that was clicked.</p></div></div>' +
+            miniTable(ctx, ["ct", "Clicks"], (d.clicks_by_ct || []).map(function (r) { return [r.ct, r.n]; })) + "</div>" +
+          '<div class="p-card col-6"><div class="p-card-head"><div><h2>Levels &amp; modes</h2><p class="p-card-sub">What the game reported on start and completion.</p></div></div>' +
+            miniTable(ctx, ["Level / mode", "Starts", "Completions"], (d.levels || []).map(function (r) { return [r.level, r.starts, r.completes]; })) + "</div>" +
+          '<div class="p-card col-6"><div class="p-card-head"><div><h2>Countries</h2></div></div>' +
+            miniTable(ctx, ["Country", "Sessions"], (d.countries || []).map(function (r) { return [r.country, r.sessions]; })) + "</div>" +
+        "</div>";
+      box.innerHTML = html;
+      var byDay = {};
+      (d.daily || []).forEach(function (r) { byDay[String(r.day).slice(0, 10)] = r; });
+      function col(k) { return dates.map(function (day) { return byDay[day] ? Number(byDay[day][k] || 0) : 0; }); }
+      ctx.lineOrBar("chWebGame", dates.map(function (x) { return x.slice(5); }), [
+        { label: "Plays", data: col("plays"), borderColor: "#14233a", backgroundColor: "rgba(20,35,58,.12)", fill: true },
+        { label: "Completions", data: col("completes"), borderColor: "#1d9b72", fill: false },
+        { label: "App Store clicks", data: col("store_clicks"), borderColor: "#e35d3f", fill: false }
+      ]);
+    }).catch(function (err) {
+      box.innerHTML = ctx.empty("Web game analytics could not load", err.message || "web_game_stats() refused the request.", null);
+    });
   }
 
   function paint(ctx, tab, rows, t) {
