@@ -884,6 +884,7 @@
           tiktokVideos: ttAllowed ? (demo.tiktokVideos || []).slice() : [],
           ytDaily: ytAllowed ? (demo.ytDaily || []) : [],
           ytVideos: ytAllowed ? (demo.ytVideos || []).slice() : [],
+          xDaily: st.x_daily_overrides || [],
           socialInsights: (demo.socialInsights || []).filter(function (i) {
             return (i.channel === "facebook-guidnic" && fbAllowed) || (i.channel === "tiktok-guidnic" && ttAllowed) || (i.channel === "youtube-guidnic" && ytAllowed);
           })
@@ -1021,11 +1022,17 @@
       if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) throw new Error("Please select a valid date (YYYY-MM-DD).");
       var isFb = channel === "facebook-guidnic";
       var isYt = channel === "youtube-guidnic";
+      var isX = channel === "x-guidnic";
+      if (isX && date > todayET()) throw new Error("Pick today or an earlier date.");
 
       if (!isLive) {
         var st = loadDemoState();
         if (entry.save_metrics) {
-          if (isFb) {
+          if (isX) {
+            var xOld = (st.x_daily_overrides || []).filter(function (r) { return r.metric_date === date; })[0];
+            st.x_daily_overrides = (st.x_daily_overrides || []).filter(function (r) { return r.metric_date !== date; });
+            st.x_daily_overrides.push(Object.assign({ followers: null, posts: null, views: null, engagement: null }, xOld, entry.metrics, { metric_date: date }));
+          } else if (isFb) {
             st.fb_daily_overrides = (st.fb_daily_overrides || []).filter(function (r) { return r.metric_date !== date; });
             st.fb_daily_overrides.push({
               metric_date: date, page_id: "840892329111457", page_name: "Guidnic",
@@ -1099,6 +1106,10 @@
           }, takeMetrics(["views", "reach", "page_visits", "engagements", "video_views", "followers_total", "new_follows", "unfollows", "link_clicks"], "int"), takeMetrics(["ad_spend"], "num"));
           var fbSave = await sb.from("fb_page_daily_metrics").upsert(fbRow, { onConflict: "metric_date,page_id" });
           if (fbSave.error) throw fbSave.error;
+        } else if (isX) {
+          var xRow = Object.assign({ metric_date: date, updated_at: nowIso }, takeMetrics(["followers", "posts", "views", "engagement"], "int"));
+          var xSave = await sb.from("x_account_daily_metrics").upsert(xRow, { onConflict: "metric_date" });
+          if (xSave.error) throw xSave.error;
         } else if (isYt) {
           var ytRow = Object.assign({
             metric_date: date,

@@ -260,8 +260,8 @@
     var followers = latestPresent(daily, spec.followers);
     var views = spec.views && !M.allEmpty(daily, function (r) { return r[spec.views]; }) ? M.sum(daily, spec.views) : null;
     var postTotal = spec.postsField ? latestPresent(daily, spec.postsField) : null;
-    // Instagram engagement is a daily count; Reddit's is a running total.
-    var engagement = !spec.engagement ? null : tab === "instagram" ? sumNullable(daily, spec.engagement) : latestPresent(daily, spec.engagement);
+    // Instagram and X engagement are counts per entry; Reddit's is a running total.
+    var engagement = !spec.engagement ? null : tab === "reddit" ? latestPresent(daily, spec.engagement) : sumNullable(daily, spec.engagement);
     var notes = [];
     if (tab === "youtube" && M.allEmpty(daily, function (r) { return r.watch_minutes; })) notes.push("Watch minutes need a YouTube Analytics sign-in. Views and subscribers still come from the channel sync.");
     if (tab === "youtube" && M.allEmpty(daily, function (r) { return r.subscribers_gained; })) notes.push("Subscribers gained and lost are empty until YouTube Analytics is connected.");
@@ -297,25 +297,28 @@
         ));
     var has = daily.length > 0 || posts.length > 0;
     var canSync = ctx.P.isCEO(ctx.user);
+    var canEnter = tab === "x" && ctx.P.canAdminSocialChannel(ctx.user, account.slug);
     ctx.root.innerHTML = tabBar(ctx, tab) +
       '<div class="app-hero"><div><p class="eyebrow">Social</p><h1>' + ctx.esc(account.label) + "</h1><p>" + ctx.esc(account.handle || "") +
       (account.url ? ' · <a href="' + ctx.esc(account.url) + '" target="_blank" rel="noopener">Open profile</a>' : "") + "</p></div>" +
       (canSync ? '<div style="margin-left:auto"><button type="button" class="p-btn p-btn-amber p-btn-sm" id="syncChannelBtn">Sync ' + ctx.esc(account.label) + " Now</button></div>" : "") +
       "</div>" +
       renderSyncMessage(ctx, tab) +
+      (canEnter ? '<div style="margin-bottom:18px">' + xEntryForm(ctx) + "</div>" : "") +
       (has
         ? '<div class="kpi-grid">' +
             ctx.kpi({ label: spec.followerLabel, value: followers == null ? "—" : ctx.P.fmtInt(followers), sub: "Latest stored total" }) +
             ctx.kpi({ label: "Views", value: views == null ? "—" : ctx.P.fmtInt(views), sub: viewsLabel(ctx.filters) }) +
             (spec.postsField
               ? ctx.kpi({ label: "Posts", value: postTotal == null ? "—" : ctx.P.fmtInt(postTotal), sub: "Latest stored total" }) +
-                ctx.kpi({ label: "Engagement", value: engagement == null ? "—" : ctx.P.fmtInt(engagement), sub: tab === "instagram" ? viewsLabel(ctx.filters).replace("Views", "Interactions") : "Latest stored total" })
+                ctx.kpi({ label: "Engagement", value: engagement == null ? "—" : ctx.P.fmtInt(engagement), sub: tab === "reddit" ? "Latest stored total" : viewsLabel(ctx.filters).replace("Views", "Interactions") })
               : ctx.kpi({ label: "Posts", value: ctx.P.fmtInt(ytThisYearCount), sub: tab === "youtube" ? ("This year · " + ctx.P.fmtInt(posts.length) + " total stored") : "Stored in this portal" })) +
           "</div>" +
-          ctx.card("Daily views and followers", "Views are the daily count. Followers are the running total. Days with no synced row are gaps.", ctx.chartBox("chChannel")) +
-          ctx.card(spec.posts ? "Posts and videos" : "Daily totals", !spec.posts ? "One row per synced day." : tab === "youtube" ? "Grouped by date posted so older uploads stay archived without interfering with this year's active tracking." : "Per-post metrics stored for this channel.", table) +
+          ctx.card("Daily views and followers", tab === "x" ? "Views are what you gained since your last entry. Followers are the running total. Days without an entry are gaps." : "Views are the daily count. Followers are the running total. Days with no synced row are gaps.", ctx.chartBox("chChannel")) +
+          ctx.card(spec.posts ? "Posts and videos" : "Daily totals", !spec.posts ? (tab === "x" ? "One row per day you saved numbers." : "One row per synced day.") : tab === "youtube" ? "Grouped by date posted so older uploads stay archived without interfering with this year's active tracking." : "Per-post metrics stored for this channel.", table) +
           (notes.length ? '<p class="p-card-sub">' + notes.map(function (n) { return ctx.esc(n); }).join(" ") + "</p>" : "")
-        : ctx.empty("No " + account.label + " numbers in this range", "Try a wider date range, or run a sync.", "/portal/settings.html#sync"));
+        : ctx.empty("No " + account.label + " numbers in this range", canEnter ? "Add today's numbers above to start your chart." : "Try a wider date range, or run a sync.", "/portal/settings.html#sync"));
+    if (canEnter) wireXEntry(ctx, account.slug);
     if (canSync) wireSyncButton("syncChannelBtn", "socialSyncMsg", ctx, tab, tab, account.label);
     var bucketWrap = document.getElementById("ytDateBuckets");
     if (bucketWrap) {
@@ -333,6 +336,49 @@
       { label: "Views", data: M.align(dates, daily, function (day) { return M.hasSignal(day, spec.views) ? M.sum(day, spec.views) : null; }), borderColor: "#14233a", backgroundColor: "rgba(20,35,58,.12)", fill: true },
       { label: spec.followerLabel, data: M.align(dates, daily, function (day) { return latestNumber(day, spec.followers); }), borderColor: "#f2a51f", fill: false }
     ]);
+  }
+
+  function xEntryForm(ctx) {
+    function field(name, label) {
+      return "<label>" + label + '<input class="p-input" name="' + name + '" type="number" min="0" max="2000000000" step="1" inputmode="numeric" placeholder="Optional"></label>';
+    }
+    var today = ctx.esc(ctx.P.todayET());
+    return ctx.card("Add today's numbers", "Copy these from your X profile. Views and engagement are what you gained since your last entry. Leave anything you don't know blank.",
+      '<form id="xEntryForm"><div class="form-grid-3">' +
+        '<label>Date<input class="p-input" name="metric_date" type="date" required max="' + today + '" value="' + today + '"></label>' +
+        field("followers", "Followers") + field("posts", "Total posts") + field("views", "New views") + field("engagement", "New engagement") +
+      '</div><button class="p-btn p-btn-primary" type="submit">Save numbers</button>' +
+      '<div id="xEntryMsg" class="form-msg" role="alert"></div></form>');
+  }
+
+  function wireXEntry(ctx, slug) {
+    var form = document.getElementById("xEntryForm");
+    if (!form) return;
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var msg = document.getElementById("xEntryMsg");
+      var btn = form.querySelector("button[type=submit]");
+      var metrics = {};
+      ["followers", "posts", "views", "engagement"].forEach(function (name) {
+        var value = form.elements[name].value;
+        if (value !== "") metrics[name] = Number(value);
+      });
+      if (!Object.keys(metrics).length) {
+        msg.className = "form-msg err";
+        msg.textContent = "Enter at least one number.";
+        return;
+      }
+      var date = form.elements.metric_date.value;
+      btn.disabled = true;
+      ctx.P.saveSocialDailyEntry(ctx.user, slug, { metric_date: date, save_metrics: true, metrics: metrics }).then(function () {
+        lastSyncNotice = { tab: "x", kind: "ok", text: "Saved your X numbers for " + date + "." };
+        ctx.reload();
+      }).catch(function (err) {
+        btn.disabled = false;
+        msg.className = "form-msg err";
+        msg.textContent = (err && err.message) || "Could not save your X numbers.";
+      });
+    });
   }
 
   function latestPresent(rows, key) {
