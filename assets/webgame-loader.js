@@ -8,6 +8,10 @@
   var me = document.currentScript;
   var slug = me && me.getAttribute("data-slug");
   var CFG = window.GUIDNIC_PORTAL_CONFIG || {};
+  // Read now: document.open() wipes the shell before the game is written.
+  var shellTitle = document.title;
+  var shellDescEl = document.querySelector('meta[name="description"]');
+  var shellDesc = shellDescEl ? shellDescEl.content : "";
 
   function comingSoon() {
     // Game switched off (or unreachable): keep this placeholder out of search results.
@@ -26,11 +30,9 @@
     var canonical = window.location.origin + window.location.pathname;
     html = html.replace(/<meta[^>]+name=["']robots["'][^>]*>\s*/ig, "");
     // Keep the shell page's search title and description (the build's own are longer).
-    var shellTitle = document.title;
-    var shellDesc = document.querySelector('meta[name="description"]');
     function attr(v) { return String(v).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;"); }
     if (shellTitle) html = html.replace(/<title>[\s\S]*?<\/title>/i, "<title>" + attr(shellTitle) + "</title>");
-    if (shellDesc) html = html.replace(/<meta[^>]+name=["']description["'][^>]*>/i, '<meta name="description" content="' + attr(shellDesc.content) + '">');
+    if (shellDesc) html = html.replace(/<meta[^>]+name=["']description["'][^>]*>/i, '<meta name="description" content="' + attr(shellDesc) + '">');
     if (!/<link[^>]+rel=["']canonical["']/i.test(html)) {
       html = html.replace(/<head([^>]*)>/i, '<head$1>\n<link rel="canonical" href="' + canonical + '">');
     }
