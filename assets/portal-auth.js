@@ -243,6 +243,10 @@
 
   function isInternalVisitor() {
     try {
+      // Open any page with ?notrack=1 once to stop counting this device; ?notrack=0 to count it again.
+      var nt = new URLSearchParams(window.location.search).get("notrack");
+      if (nt === "1") markInternal();
+      else if (nt === "0") clearInternal();
       if (localStorage.getItem("guidnic_internal") === "1") return true;
       for (var i = 0; i < localStorage.length; i++) {
         var key = localStorage.key(i) || "";
@@ -568,7 +572,7 @@
     },
 
     signOut: async function () {
-      clearInternal();
+      // Keep guidnic_internal: a team device stays excluded from site traffic after sign-out.
       if (!isLive) {
         localStorage.removeItem(SESSION_KEY);
         return;
@@ -1767,6 +1771,22 @@
       var syncLogs = [];
       var logRes = await sb.from("audit_logs_system").select("*").order("created_at", { ascending: false }).limit(40);
       if (!logRes.error) syncLogs = logRes.data || [];
+      // A source with no rows whose latest sync ran cleanly is connected, just waiting on data
+      // (AdSense returns 0 rows until Google approves the site).
+      sources.forEach(function (s) {
+        if (s.ok || s.id !== "adsense") return;
+        for (var j = 0; j < syncLogs.length; j++) {
+          var det = syncLogs[j].details;
+          if (typeof det === "string") { try { det = JSON.parse(det); } catch (e) { det = null; } }
+          var hit = det && Array.isArray(det.results) && det.results.find(function (r) { return r && r.source === s.id; });
+          if (!hit) continue;
+          if (!hit.error && !hit.skipped) {
+            s.waiting = true;
+            s.error = "Connected. Syncs run fine; no earnings until Google approves guidnic.com.";
+          }
+          break;
+        }
+      });
       return { sources: sources, pending: pending, syncLogs: syncLogs, checkedAt: new Date().toISOString(), fixture: false };
     },
 

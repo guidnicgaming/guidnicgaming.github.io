@@ -25,7 +25,7 @@
   function renderSync(ctx, body) {
     var sources = (ctx.health && ctx.health.sources) || [];
     var rows = sources.map(function (s) {
-      var state = !s.ok ? "Not connected" : s.stale ? "Stale" : "Fresh";
+      var state = s.waiting ? "Awaiting approval" : !s.ok ? "Not connected" : s.stale ? "Stale" : "Fresh";
       return "<tr><td>" + ctx.esc(s.label) + "</td><td>" + ctx.esc(state) + "</td><td>" + ctx.esc(s.at ? ctx.fmtWhen(s.at) : "—") + "</td><td>" + ctx.esc(s.error || "") + "</td></tr>";
     }).join("");
     var logs = (ctx.health && ctx.health.syncLogs) || [];

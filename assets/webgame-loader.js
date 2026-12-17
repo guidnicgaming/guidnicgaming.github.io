@@ -10,7 +10,25 @@
   var CFG = window.GUIDNIC_PORTAL_CONFIG || {};
 
   function comingSoon() {
+    // Game switched off (or unreachable): keep this placeholder out of search results.
+    if (!document.querySelector('meta[name="robots"]')) {
+      var m = document.createElement("meta");
+      m.name = "robots"; m.content = "noindex, nofollow";
+      document.head.appendChild(m);
+    }
     document.documentElement.classList.add("ready");
+  }
+
+  // The build ships with noindex so a preview never gets indexed. Storage only hands it to
+  // anonymous visitors (and search crawlers) once the game is public, so drop it here and
+  // point the canonical at this page.
+  function prepareForSearch(html) {
+    var canonical = window.location.origin + window.location.pathname;
+    html = html.replace(/<meta[^>]+name=["']robots["'][^>]*>\s*/ig, "");
+    if (!/<link[^>]+rel=["']canonical["']/i.test(html)) {
+      html = html.replace(/<head([^>]*)>/i, '<head$1>\n<link rel="canonical" href="' + canonical + '">');
+    }
+    return html;
   }
 
   function loadScript(src) {
@@ -42,7 +60,7 @@
       return res.data.text().then(function (html) {
         if (!/^\s*<!DOCTYPE html>/i.test(html)) return comingSoon();
         document.open();
-        document.write(html);
+        document.write(prepareForSearch(html));
         document.close();
       });
     })

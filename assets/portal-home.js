@@ -168,6 +168,7 @@
     (ctx.health && ctx.health.sources || []).forEach(function (s) {
       if (s.error === "Sample data" || (ctx.health && ctx.health.fixture)) return;
       if (s.stale) items.push({ title: s.label + " is older than 36 hours", detail: s.at ? ("Last update " + ctx.fmtWhen(s.at)) : "No fresh timestamp.", href: "/portal/settings.html#sync" });
+      else if (s.waiting) items.push({ title: s.label + " is waiting for Google approval", detail: s.error, href: "/portal/settings.html#sync" });
       else if (!s.ok && s.id !== "appstore") items.push({ title: s.label + " is not connected", detail: s.error || "No rows.", href: "/portal/settings.html#sync" });
     });
     if (data.ytDaily && data.ytDaily.length && window.GuidnicMetrics.allEmpty(data.ytDaily, function (r) { return r.watch_minutes; }) && window.GuidnicMetrics.allEmpty(data.ytDaily, function (r) { return r.subscribers_gained; })) {

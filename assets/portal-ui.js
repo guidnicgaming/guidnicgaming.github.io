@@ -192,8 +192,8 @@
     if (!sources.length) return "";
     return '<div class="source-chips" aria-label="Data freshness">' + sources.map(function (s) {
       var sample = s.error === "Sample data";
-      var cls = sample ? "chip-note" : (!s.ok ? "chip-bad" : s.stale ? "chip-warn" : "chip-ok");
-      var mark = sample ? "Sample" : (!s.ok ? "Not connected" : s.stale ? "Stale" : "Fresh");
+      var cls = sample ? "chip-note" : s.waiting ? "chip-warn" : (!s.ok ? "chip-bad" : s.stale ? "chip-warn" : "chip-ok");
+      var mark = sample ? "Sample" : s.waiting ? "Awaiting approval" : (!s.ok ? "Not connected" : s.stale ? "Stale" : "Fresh");
       var title = s.error ? s.error : (s.at ? ("Updated " + fmtWhen(s.at)) : mark);
       return '<span class="source-chip ' + cls + '" title="' + esc(title) + '">' + esc(s.label) + " · " + mark + "</span>";
     }).join("") + '<span class="source-chip chip-note">Dates in Eastern time</span></div>';
