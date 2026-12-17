@@ -13,7 +13,8 @@ const APPS = [
   { id: "6842313468", name: "Cubed Loose Ends", slug: "cubed-loose-ends" },
   { id: "6843211545", name: "Kingsmoor", slug: "kingsmoor" },
   { id: "6844095977", name: "Gate Slide", slug: "gate-slide" },
-  { id: "6844680604", name: "Tik Tak Twist", slug: "tik-tak-twist" }
+  { id: "6844680604", name: "Tik Tak Twist", slug: "tik-tak-twist" },
+  { id: "6843144353", name: "Tide Deck", slug: "tide-deck" }
 ];
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
