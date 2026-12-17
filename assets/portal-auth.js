@@ -791,11 +791,14 @@
         var xSplit = splitExtra(extra.xDaily);
         var igSplit = splitExtra(extra.instagramDaily);
         var rdSplit = splitExtra(extra.redditDaily);
+        var asSplit = splitExtra(extra.adsenseDaily);
         return {
           appDaily: appsSplit.current,
           appDailyPrev: appsSplit.previous,
           siteDaily: siteSplit.current,
           siteDailyPrev: siteSplit.previous,
+          adsenseDaily: asSplit.current,
+          adsenseDailyPrev: asSplit.previous,
           payouts: extra.payouts || [],
           fbDaily: fb.current,
           fbDailyPrev: fb.previous,
@@ -930,6 +933,7 @@
       var xDaily = await loadOptionalDaily("x_account_daily_metrics");
       var instagramDaily = await loadOptionalDaily("instagram_account_daily_metrics");
       var redditDaily = await loadOptionalDaily("reddit_account_daily_metrics");
+      var adsenseDaily = isExec(user) ? await loadOptionalDaily("adsense_daily_metrics") : [];
       if (fb.error) errors.push({ source: "Meta", message: fb.error });
       if (tt.error) errors.push({ source: "TikTok", message: tt.error });
       if (yt.error) errors.push({ source: "YouTube", message: yt.error });
@@ -975,6 +979,7 @@
 
       return finish(appRes.data || [], rolled.rows, {
         payouts: payoutRows,
+        adsenseDaily: adsenseDaily,
         fbDaily: fb.rows, fbPosts: fbPosts, fbError: fb.error,
         tiktokDaily: tt.rows, tiktokVideos: tiktokVideos, tiktokError: tt.error,
         ytDaily: yt.rows, ytVideos: ytVideos, ytError: yt.error,
@@ -1671,6 +1676,7 @@
           sources: [
             { id: "appstore", label: "App Store", at: null, ok: false, stale: false, error: "Sample data" },
             { id: "admob", label: "AdMob", at: null, ok: false, stale: false, error: "Sample data" },
+            { id: "adsense", label: "AdSense (Web)", at: null, ok: false, stale: false, error: "Sample data" },
             { id: "meta", label: "Meta", at: null, ok: false, stale: false, error: "Sample data" },
             { id: "tiktok", label: "TikTok", at: null, ok: false, stale: false, error: "Sample data" },
             { id: "youtube", label: "YouTube", at: null, ok: false, stale: false, error: "Sample data" },
@@ -1686,6 +1692,7 @@
       var specs = [
         { id: "appstore", label: "App Store", table: "app_daily_metrics" },
         { id: "admob", label: "AdMob", table: "app_daily_metrics" },
+        { id: "adsense", label: "AdSense (Web)", table: "adsense_daily_metrics" },
         { id: "meta", label: "Meta", table: "fb_page_daily_metrics" },
         { id: "tiktok", label: "TikTok", table: "tiktok_account_daily_metrics" },
         { id: "youtube", label: "YouTube", table: "yt_channel_daily_metrics" },
