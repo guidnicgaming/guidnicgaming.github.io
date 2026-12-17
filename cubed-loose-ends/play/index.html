@@ -1,0 +1,2050 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Play Free 3D Cube Line Puzzle Online · Cubed Loose Ends</title>
+<meta name="description" content="Try Cubed Loose Ends free in your browser: rotate the 3D cube, tap lines to slide them off without bumping, and clear every face. 150 levels on iPhone &amp; iPad.">
+<link rel="canonical" href="https://guidnic.com/cubed-loose-ends/play/">
+<meta name="apple-itunes-app" content="app-id=6842313468">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Guidnic Gaming">
+<meta property="og:title" content="Play Free 3D Cube Line Puzzle Online · Cubed Loose Ends">
+<meta property="og:description" content="Rotate the 3D cube, plan your order, and tap lines to slide them off without losing hearts. Try 5 levels + a Daily Cube free in your browser.">
+<meta property="og:url" content="https://guidnic.com/cubed-loose-ends/play/">
+<meta property="og:image" content="https://guidnic.com/assets/og/cubed-loose-ends.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://guidnic.com/assets/og/cubed-loose-ends.jpg">
+<link rel="icon" href="/assets/icons/cubed-loose-ends-264.jpg" type="image/jpeg">
+<link rel="apple-touch-icon" href="/assets/icons/cubed-loose-ends-264.jpg">
+<meta name="google-adsense-account" content="ca-pub-3165209388120341">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3165209388120341"
+     crossorigin="anonymous"></script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"VideoGame","name":"Cubed Loose Ends: 3D Puzzle","url":"https://guidnic.com/cubed-loose-ends/play/","description":"Tap lines to slide them off a rotating 3D cube. Clear all 6 faces without bumping into another line or stone.","genre":["Puzzle","Logic","3D"],"gamePlatform":["Web browser","iPhone","iPad"],"applicationCategory":"Game","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"publisher":{"@type":"Organization","name":"Guidnic Gaming","url":"https://guidnic.com/"},"sameAs":["https://apps.apple.com/us/app/cubed-loose-ends-3d-puzzle/id6842313468"]}
+</script>
+<style>
+  :root {
+    --navy: #14233a;
+    --bg-1: #10303A;
+    --bg-2: #081419;
+    --bg-3: #081419;
+    --accent: #f2a51f;
+    --ink: #fbf7f0;
+    --muted: rgba(251, 247, 240, 0.72);
+    --card-bg: rgba(10, 22, 34, 0.56);
+    --card-border: rgba(255, 255, 255, 0.14);
+    --font-ui: -apple-system, BlinkMacSystemFont, "SF Pro Rounded", "SF Pro Text", system-ui, "Segoe UI", sans-serif;
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: var(--font-ui);
+    color: var(--ink);
+    background: linear-gradient(180deg, var(--bg-1) 0%, var(--bg-2) 55%, var(--bg-3) 100%);
+    line-height: 1.5;
+    transition: background 0.4s ease;
+  }
+
+  /* Top Guidnic Brand Bar */
+  .site-bar {
+    width: 100%;
+    background: #14233a;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    color: #fbf7f0;
+    padding: 11px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    position: sticky;
+    top: 0;
+    z-index: 40;
+  }
+  .site-bar a { color: #fbf7f0; text-decoration: none; font-size: 0.86rem; opacity: 0.88; }
+  .site-bar a:hover { opacity: 1; text-decoration: underline; }
+  .site-brand {
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    opacity: 1 !important;
+    font-size: 0.96rem !important;
+  }
+  .site-brand img {
+    width: 28px;
+    height: 28px;
+    border-radius: 7px;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+  }
+  .site-links { display: flex; gap: 15px; align-items: center; flex-wrap: wrap; }
+  .ios-pill {
+    background: linear-gradient(135deg, #f5be4f, #e35d3f);
+    color: #14100d !important;
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-weight: 800;
+    font-size: 0.80rem !important;
+    opacity: 1 !important;
+    text-decoration: none !important;
+    box-shadow: 0 2px 10px rgba(242, 165, 31, 0.28);
+    transition: transform 0.12s ease;
+  }
+  .ios-pill:hover { transform: translateY(-1px); }
+
+  .container {
+    max-width: 1060px;
+    margin: 0 auto;
+    padding: 20px 16px 48px;
+  }
+
+  /* Hero */
+  .hero {
+    text-align: center;
+    max-width: 690px;
+    margin: 0 auto 20px;
+  }
+  .hero-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.74rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #f7c96a;
+    background: rgba(242, 165, 31, 0.14);
+    border: 1px solid rgba(242, 165, 31, 0.32);
+    padding: 4px 12px;
+    border-radius: 999px;
+    margin-bottom: 8px;
+  }
+  .hero h1 {
+    font-size: clamp(1.65rem, 3.8vw, 2.28rem);
+    margin: 0 0 6px;
+    line-height: 1.12;
+    letter-spacing: -0.02em;
+    color: #ffffff;
+  }
+  .hero p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.94rem;
+  }
+
+  /* 2-Column Layout */
+  .demo-grid {
+    display: grid;
+    grid-template-columns: minmax(310px, 550px) minmax(290px, 1fr);
+    gap: 22px;
+    align-items: start;
+    justify-content: center;
+  }
+  @media (max-width: 890px) {
+    .demo-grid { grid-template-columns: 1fr; max-width: 540px; margin: 0 auto; }
+  }
+
+  .panel {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 22px;
+    padding: 15px;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.36);
+    backdrop-filter: blur(10px);
+  }
+
+  /* Level & Mode Bar */
+  .level-strip {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+  .lvl-pill {
+    appearance: none;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    background: rgba(255, 255, 255, 0.06);
+    color: var(--ink);
+    border-radius: 11px;
+    padding: 6px 10px;
+    font-family: var(--font-ui);
+    font-size: 0.76rem;
+    font-weight: 800;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: background 0.14s ease, border-color 0.14s ease, transform 0.1s ease;
+  }
+  .lvl-pill:hover { transform: translateY(-1px); border-color: var(--accent); }
+  .lvl-pill.active {
+    background: linear-gradient(135deg, #f5be4f, #e35d3f);
+    border-color: transparent;
+    color: #14100d;
+    box-shadow: 0 3px 12px rgba(242, 165, 31, 0.3);
+  }
+  .lvl-pill.locked { border-style: dashed; color: #f7c96a; }
+  .lvl-pill .stars-mini { font-size: 0.72rem; letter-spacing: -1px; }
+
+  /* Top HUD */
+  .hud-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+  }
+  .lvl-meta { display: flex; flex-direction: column; gap: 1px; }
+  .lvl-title { font-size: 0.96rem; font-weight: 800; color: #fff; }
+  .lvl-sub { font-size: 0.74rem; color: var(--muted); font-weight: 700; }
+  .hud-right { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+  .stat-pill {
+    background: rgba(0, 0, 0, 0.28);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 999px;
+    padding: 4px 11px;
+    font-size: 0.79rem;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+  }
+  .stat-pill strong { color: #f7c96a; }
+  .hearts-pill {
+    background: rgba(0, 0, 0, 0.28);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 999px;
+    padding: 4px 10px;
+    font-size: 0.84rem;
+    letter-spacing: 2px;
+  }
+  .icon-btn {
+    appearance: none;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    background: rgba(0, 0, 0, 0.26);
+    color: var(--ink);
+    border-radius: 10px;
+    padding: 5px 9px;
+    font-family: var(--font-ui);
+    font-size: 0.76rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .icon-btn.active { border-color: var(--accent); color: #f7c96a; }
+
+  .coach-strip {
+    background: rgba(0, 0, 0, 0.24);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 12px;
+    padding: 8px 11px;
+    font-size: 0.79rem;
+    color: var(--muted);
+    margin-bottom: 10px;
+  }
+  .coach-strip strong { color: #fff; }
+
+  /* 3D Cube Canvas Stage */
+  .stage-wrap {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    max-width: 500px;
+    margin: 0 auto;
+    border-radius: 20px;
+    overflow: hidden;
+    background: radial-gradient(circle at 50% 42%, rgba(255, 255, 255, 0.08) 0%, rgba(0, 0, 0, 0.25) 100%);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+  }
+  canvas#cubeCanvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+  }
+  canvas#cubeCanvas.dragging { cursor: grabbing; }
+
+  .toast-banner {
+    position: absolute;
+    left: 50%;
+    top: 12px;
+    transform: translate(-50%, -8px) scale(0.94);
+    background: rgba(14, 24, 43, 0.92);
+    border: 1.5px solid #f2a51f;
+    color: #fff;
+    font-weight: 800;
+    font-size: 0.84rem;
+    padding: 6px 14px;
+    border-radius: 999px;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.18s ease, transform 0.2s ease;
+    white-space: nowrap;
+    z-index: 10;
+  }
+  .toast-banner.show {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+  }
+
+  /* Quick Face Turn Strip */
+  .turn-strip {
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-top: 10px;
+  }
+  .turn-btn {
+    appearance: none;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    background: rgba(255, 255, 255, 0.07);
+    color: var(--ink);
+    border-radius: 999px;
+    padding: 4px 10px;
+    font-family: var(--font-ui);
+    font-size: 0.72rem;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .turn-btn:hover { background: rgba(255, 255, 255, 0.15); border-color: var(--accent); }
+
+  /* Action Dock */
+  .action-dock {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .dock-btn {
+    appearance: none;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    background: rgba(255, 255, 255, 0.08);
+    color: var(--ink);
+    border-radius: 13px;
+    padding: 9px 6px;
+    font-family: var(--font-ui);
+    font-size: 0.77rem;
+    font-weight: 800;
+    cursor: pointer;
+    transition: transform 0.1s ease, border-color 0.14s ease;
+  }
+  .dock-btn:hover:not(:disabled) { border-color: var(--accent); transform: translateY(-1px); }
+  .dock-btn:disabled { opacity: 0.36; cursor: not-allowed; }
+  .dock-btn.active { border-color: var(--accent); color: #f7c96a; }
+
+  /* Out of hearts rescue bar */
+  .fail-strip {
+    margin-top: 10px;
+    background: rgba(227, 93, 63, 0.24);
+    border: 1.5px solid rgba(243, 182, 91, 0.65);
+    border-radius: 14px;
+    padding: 11px 14px;
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .fail-strip.show { display: flex; }
+  .fail-strip strong { color: #fff; font-size: 0.88rem; }
+  .fail-strip span { color: #f7c96a; font-size: 0.77rem; display: block; }
+
+  /* Right Sidebar */
+  .side-col { display: flex; flex-direction: column; gap: 14px; }
+  .side-kicker {
+    font-size: 0.70rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: #f7c96a;
+    margin-bottom: 9px;
+  }
+
+  /* Theme + Line Style Preview Picker */
+  .theme-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 7px;
+  }
+  .theme-btn {
+    appearance: none;
+    border: 1.5px solid rgba(255, 255, 255, 0.16);
+    background: rgba(255, 255, 255, 0.06);
+    color: var(--ink);
+    border-radius: 12px;
+    padding: 8px 9px;
+    font-family: var(--font-ui);
+    font-size: 0.74rem;
+    font-weight: 800;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    text-align: left;
+    transition: border-color 0.14s ease, transform 0.1s ease;
+  }
+  .theme-btn:hover { transform: translateY(-1px); border-color: var(--accent); }
+  .theme-btn.active {
+    border-color: var(--accent);
+    background: rgba(242, 165, 31, 0.16);
+    box-shadow: 0 0 0 2px rgba(242, 165, 31, 0.22);
+  }
+  .theme-btn.locked { opacity: 0.72; border-style: dashed; }
+  .theme-sub { font-size: 0.66rem; font-weight: 700; opacity: 0.72; }
+  .swatches { display: flex; gap: 4px; }
+  .swatch { width: 12px; height: 12px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.35); }
+
+  /* App Store Funnel Card */
+  .appstore-cta {
+    background: linear-gradient(160deg, #14233a 0%, #0b1628 100%);
+    border: 1.5px solid rgba(242, 165, 31, 0.44);
+    border-radius: 22px;
+    padding: 18px;
+    color: #fbf7f0;
+    box-shadow: 0 14px 32px rgba(0, 0, 0, 0.38);
+  }
+  .appstore-head {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    margin-bottom: 10px;
+  }
+  .appstore-head img {
+    width: 52px;
+    height: 52px;
+    border-radius: 13px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+    flex-shrink: 0;
+  }
+  .appstore-cta h2 {
+    margin: 0 0 2px;
+    font-size: 1.06rem;
+    color: #f7c96a;
+    line-height: 1.2;
+  }
+  .appstore-sub { font-size: 0.74rem; color: #a8bbd4; font-weight: 700; }
+  .appstore-cta p {
+    margin: 0 0 13px;
+    font-size: 0.83rem;
+    color: #d7e2f0;
+    line-height: 1.5;
+  }
+  .btn-gold {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 11px 18px;
+    border-radius: 13px;
+    font-family: var(--font-ui);
+    font-weight: 800;
+    font-size: 0.89rem;
+    color: #14100d;
+    text-decoration: none;
+    border: none;
+    cursor: pointer;
+    background: linear-gradient(135deg, #f7b93e, #e35d3f);
+    box-shadow: 0 4px 14px rgba(242, 165, 31, 0.3);
+    transition: transform 0.12s ease;
+  }
+  .btn-gold.full { width: 100%; }
+  .btn-gold:hover { transform: translateY(-1px); }
+  .btn-ghost {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 10px 14px;
+    border-radius: 12px;
+    font-family: var(--font-ui);
+    font-weight: 800;
+    font-size: 0.83rem;
+    color: #fbf7f0;
+    text-decoration: none;
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    cursor: pointer;
+  }
+  .btn-ghost:hover { background: rgba(255, 255, 255, 0.18); }
+
+  .locked-list {
+    margin: 12px 0 0;
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.06);
+    font-size: 0.78rem;
+    color: #d7e2f0;
+  }
+  .locked-list div { padding: 3px 0; }
+
+  .rules-mini { font-size: 0.80rem; color: var(--muted); margin: 0; padding-left: 16px; }
+  .rules-mini li { margin-bottom: 5px; }
+  .rules-mini strong { color: #fff; }
+
+  /* Quiet AdSense Containers */
+  .ad-slot-wrap {
+    display: none;
+    padding: 10px 10px 12px;
+    border-radius: 16px;
+    border: 1px solid var(--card-border);
+    background: var(--card-bg);
+    text-align: center;
+  }
+  .ad-slot-wrap.active { display: block; }
+  .ad-slot-label {
+    font-size: 0.62rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+  .modal-ad-wrap {
+    display: none;
+    margin: 14px 0 16px;
+    padding: 10px;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(8, 14, 26, 0.55);
+  }
+  .modal-ad-wrap.active { display: block; }
+
+  /* Modal */
+  .modal-bg {
+    position: fixed;
+    inset: 0;
+    background: rgba(5, 10, 20, 0.68);
+    backdrop-filter: blur(6px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 80;
+  }
+  .modal-bg.open { display: flex; }
+  .modal {
+    background: linear-gradient(170deg, #1b2d4a 0%, #0e192b 100%);
+    border: 1.5px solid #f2a51f;
+    border-radius: 22px;
+    max-width: 430px;
+    width: 100%;
+    padding: 24px 22px;
+    text-align: center;
+    color: #fbf7f0;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+  }
+  .modal-stars { font-size: 2rem; letter-spacing: 4px; color: #f5c758; margin-bottom: 4px; }
+  .modal-stats {
+    font-size: 0.76rem;
+    font-weight: 800;
+    color: #f7c96a;
+    background: rgba(242, 165, 31, 0.14);
+    border: 1px solid rgba(242, 165, 31, 0.34);
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 999px;
+    margin-bottom: 8px;
+  }
+  .modal h2 { margin: 4px 0 8px; font-size: 1.36rem; }
+  .modal p { margin: 0 0 15px; font-size: 0.87rem; color: #c7d6ea; }
+  .modal-actions { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+
+  footer.play-footer {
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.81rem;
+    margin-top: 34px;
+  }
+  footer.play-footer a { color: #f7c96a; text-decoration: none; }
+  footer.play-footer a:hover { text-decoration: underline; }
+</style>
+</head>
+<body>
+  <header class="site-bar">
+    <a class="site-brand" href="/cubed-loose-ends/">
+      <img src="/assets/icons/cubed-loose-ends-264.jpg" alt="Cubed Loose Ends app icon" width="28" height="28">
+      <span>Cubed: Loose Ends <span style="opacity:0.65;font-weight:500;">· Guidnic Gaming</span></span>
+    </a>
+    <nav class="site-links">
+      <a href="/cubed-loose-ends/">About</a>
+      <a href="/cubed-loose-ends/support.html">Support</a>
+      <a href="/cubed-loose-ends/privacy.html">Privacy</a>
+      <a href="/website-privacy.html">Site Privacy</a>
+      <a href="https://apps.apple.com/us/app/cubed-loose-ends-3d-puzzle/id6842313468" target="_blank" rel="noopener" class="ios-pill">Download on App Store</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <span class="hero-kicker">Free 3D Web Demo · 5 Cube Levels + Daily Puzzle</span>
+      <h1>Turn the Cube. Slide Every Loose End Free.</h1>
+      <p>Drag to spin the 3D cube and tap any line whose arrowhead has a clear path off the edge — watch out for wrap-around tails, stones &amp; turn tiles! Then play all <strong>150 levels</strong> on iPhone &amp; iPad.</p>
+    </section>
+
+    <div class="demo-grid">
+      <!-- LEFT: Interactive 3D Cube Stage -->
+      <section class="panel">
+        <div class="level-strip" id="levelStrip" aria-label="Demo levels"></div>
+
+        <div class="hud-top">
+          <div class="lvl-meta">
+            <span class="lvl-title" id="lvlTitle">Level 1 · Easy</span>
+            <span class="lvl-sub" id="lvlSub">4×4 Cube · Tap free lines to clear</span>
+          </div>
+          <div class="hud-right">
+            <span class="stat-pill">Lines <strong id="linesLeft">0</strong></span>
+            <span class="hearts-pill" id="heartsPill" aria-label="Remaining hearts">❤️❤️❤️</span>
+            <button class="icon-btn active" id="btnSound" type="button" title="Toggle sound">🔊</button>
+          </div>
+        </div>
+
+        <div class="coach-strip" id="coachText">
+          <strong>Drag</strong> to rotate the 3D cube. <strong>Tap</strong> a line to slide it off its face — if another line is in the way, it bumps back and costs a heart!
+        </div>
+
+        <div class="stage-wrap">
+          <div class="toast-banner" id="toastBanner">Cleared!</div>
+          <canvas id="cubeCanvas" width="900" height="900" aria-label="Interactive 3D Cubed Loose Ends puzzle"></canvas>
+        </div>
+
+        <div class="turn-strip" aria-label="Quick cube rotations">
+          <button class="turn-btn" data-rot="left" type="button">↺ Left</button>
+          <button class="turn-btn" data-rot="right" type="button">↻ Right</button>
+          <button class="turn-btn" data-rot="up" type="button">↑ Top</button>
+          <button class="turn-btn" data-rot="down" type="button">↓ Bottom</button>
+          <button class="turn-btn" data-rot="reset" type="button">⌖ Center</button>
+        </div>
+
+        <div class="action-dock">
+          <button class="dock-btn" id="btnHint" type="button">💡 Hint</button>
+          <button class="dock-btn" id="btnGrid" type="button">⊞ Grid</button>
+          <button class="dock-btn" id="btnCB" type="button" title="Okabe-Ito colorblind palette">🎨 Palette</button>
+          <button class="dock-btn" id="btnReset" type="button">↻ Reset</button>
+        </div>
+
+        <div class="fail-strip" id="failStrip">
+          <div>
+            <strong>Out of hearts!</strong>
+            <span>Take another look around the cube and try a different clearing order.</span>
+          </div>
+          <button class="btn-gold" id="btnFailRetry" type="button">Try Again</button>
+        </div>
+      </section>
+
+      <!-- RIGHT: Look Switcher, App Store Funnel & Quiet AdSense Slot -->
+      <aside class="side-col">
+        <section class="panel">
+          <div class="side-kicker">Preview Backdrops &amp; Line Styles (3 Free)</div>
+          <div class="theme-grid" id="themeGrid"></div>
+        </section>
+
+        <section class="appstore-cta" id="download-ios">
+          <div class="appstore-head">
+            <img src="/assets/icons/cubed-loose-ends-264.jpg" alt="Cubed Loose Ends app icon" width="52" height="52">
+            <div>
+              <h2>Get Full Cubed: Loose Ends on iOS</h2>
+              <div class="appstore-sub">Free on iPhone &amp; iPad · 70 free levels</div>
+            </div>
+          </div>
+          <p>Climb through <strong>150 3D levels</strong> from 4×4 up to massive 14×14 cubes, unlock <strong>new carved block shapes</strong> every 10th level, race the global <strong>Daily Puzzle</strong> leaderboard, and customize with <strong>26 backdrops &amp; 6 line styles</strong> (Rope, Wood, Water, Lava, Lightning — each with custom SFX).</p>
+          <a class="btn-gold full" href="https://apps.apple.com/us/app/cubed-loose-ends-3d-puzzle/id6842313468" target="_blank" rel="noopener">Download on the App Store</a>
+          <div class="locked-list">
+            <div>🔒 <strong>Levels 1–70:</strong> Free in the iOS App (150 total with Pro)</div>
+            <div>🔒 <strong>Carved Shapes:</strong> Side Notch, L-Block, Arch &amp; more every 10th level</div>
+            <div>🔒 <strong>Line Styles &amp; SFX:</strong> Rope, Wood, Water, Lava &amp; Lightning</div>
+            <div>🔒 <strong>Game Center:</strong> 25 achievements &amp; per-level speed leaderboards</div>
+          </div>
+        </section>
+
+        <!-- Quiet Sidebar AdSense Display Slot -->
+        <div class="ad-slot-wrap" id="sidebarAdWrap" aria-label="Advertisement">
+          <div class="ad-slot-label">Advertisement</div>
+          <div id="sidebarAdMount"></div>
+        </div>
+
+        <section class="panel">
+          <div class="side-kicker">Quick Cube Rules</div>
+          <ul class="rules-mini">
+            <li><strong>Spin &amp; Tap:</strong> Drag to rotate all 6 faces; tap any line to launch it in its arrow's direction.</li>
+            <li><strong>Edge Wraps:</strong> Some lines wrap over the cube's rim — clear them from their arrowhead face to free the face behind!</li>
+            <li><strong>Hard Mode:</strong> <strong>Blue arrow tiles</strong> turn moving lines 90°; dark <strong>stone blocks</strong> stop lines cold.</li>
+          </ul>
+        </section>
+      </aside>
+    </div>
+
+    <footer class="play-footer">
+      <strong>Cubed: Loose Ends</strong> · Guidnic LLC · <em>"Small games, made with care."</em> ·
+      <a href="/cubed-loose-ends/">About Cubed: Loose Ends</a> ·
+      <a href="/cubed-loose-ends/support.html">Support</a> ·
+      <a href="/cubed-loose-ends/privacy.html">App Privacy</a> ·
+      <a href="/website-privacy.html">Website Privacy</a>
+    </footer>
+  </main>
+
+  <!-- Level Cleared / Demo Complete / Locked Feature Modal -->
+  <div class="modal-bg" id="gameModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal">
+      <div class="modal-stars" id="modalStars">★ ★ ★</div>
+      <div class="modal-stats" id="modalStats"></div>
+      <h2 id="modalTitle">Cube Cleared!</h2>
+      <p id="modalCopy"></p>
+      <div class="modal-ad-wrap" id="modalAdWrap" aria-label="Advertisement">
+        <div class="ad-slot-label">Advertisement</div>
+        <div id="modalAdMount"></div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn-gold" id="btnModalPrimary" type="button">Next Cube →</button>
+        <a class="btn-ghost" id="btnModalStore" href="https://apps.apple.com/us/app/cubed-loose-ends-3d-puzzle/id6842313468" target="_blank" rel="noopener">Get iOS App</a>
+        <button class="btn-ghost" id="btnModalClose" type="button">Close</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+(() => {
+  "use strict";
+
+  // =========================================================================
+  // 1. 3-Layer Web Ads Manager (Mirrors Brass Bookmark, Tide Deck, Gate Slide & TTT)
+  // =========================================================================
+  const WEB_ADS = {
+    publisherId: "ca-pub-3165209388120341",
+    enabled: true,
+    h5GamesEnabled: false,
+    sidebarSlotId: "",
+    betweenGamesSlotId: "",
+    firstInterstitialAfterLevels: 2, // Level 1 is 100% ad-free honeymoon
+    interstitialCooldownMs: 180000   // 3-minute minimum cooldown
+  };
+
+  const WebAds = (() => {
+    let initialized = false, sidebarMounted = false, modalSlotMounted = false;
+    function init() {
+      if (!WEB_ADS.enabled || initialized) return;
+      initialized = true;
+      window.adsbygoogle = window.adsbygoogle || [];
+      window.adBreak = window.adConfig = function (o) { window.adsbygoogle.push(o); };
+      if (WEB_ADS.h5GamesEnabled) {
+        try { window.adConfig({ preloadAdBreaks: "on", sound: "on" }); } catch {}
+      }
+      mountSidebarAd();
+    }
+    function mountAdUnit(mountId, wrapId, slotId) {
+      if (!WEB_ADS.enabled || !slotId) return;
+      const wrap = document.getElementById(wrapId), mount = document.getElementById(mountId);
+      if (!wrap || !mount) return;
+      wrap.classList.add("active");
+      mount.innerHTML = "";
+      const ins = document.createElement("ins");
+      ins.className = "adsbygoogle";
+      ins.style.display = "block";
+      ins.setAttribute("data-ad-client", WEB_ADS.publisherId);
+      ins.setAttribute("data-ad-slot", slotId);
+      ins.setAttribute("data-ad-format", "auto");
+      ins.setAttribute("data-full-width-responsive", "true");
+      mount.appendChild(ins);
+      try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch {}
+    }
+    function mountSidebarAd() {
+      if (sidebarMounted || !WEB_ADS.enabled || !WEB_ADS.sidebarSlotId) return;
+      sidebarMounted = true;
+      mountAdUnit("sidebarAdMount", "sidebarAdWrap", WEB_ADS.sidebarSlotId);
+    }
+    function showModalAdIfEligible(wins) {
+      const wrap = document.getElementById("modalAdWrap");
+      if (!wrap) return;
+      if (!WEB_ADS.enabled || WEB_ADS.h5GamesEnabled || !WEB_ADS.betweenGamesSlotId || wins < WEB_ADS.firstInterstitialAfterLevels) {
+        wrap.classList.remove("active");
+        return;
+      }
+      if (!modalSlotMounted) {
+        modalSlotMounted = true;
+        mountAdUnit("modalAdMount", "modalAdWrap", WEB_ADS.betweenGamesSlotId);
+      } else {
+        wrap.classList.add("active");
+      }
+    }
+    function runInterstitialThen(wins, lastAdAt, onMarkAd, nextFn) {
+      if (!WEB_ADS.enabled || !WEB_ADS.h5GamesEnabled || wins < WEB_ADS.firstInterstitialAfterLevels || (Date.now() - lastAdAt) < WEB_ADS.interstitialCooldownMs || typeof window.adBreak !== "function" || app.adBusy) {
+        nextFn();
+        return;
+      }
+      app.adBusy = true;
+      let done = false;
+      const finish = (shown) => {
+        if (done) return;
+        done = true; app.adBusy = false;
+        if (shown) onMarkAd();
+        nextFn();
+      };
+      const safety = setTimeout(() => finish(false), 3500);
+      try {
+        window.adBreak({
+          type: "next", name: "between-cubes",
+          beforeAd: () => clearTimeout(safety),
+          afterAd: () => { clearTimeout(safety); finish(true); },
+          adBreakDone: (info) => { clearTimeout(safety); finish(Boolean(info && info.breakStatus === "viewed")); }
+        });
+      } catch { clearTimeout(safety); finish(false); }
+    }
+    return { init, showModalAdIfEligible, runInterstitialThen };
+  })();
+
+  // =========================================================================
+  // 2. Authentic Backdrops, Line Styles & Palettes (From Backdrops.swift & Geometry.swift)
+  // =========================================================================
+  const PALETTE_CLASSIC = ["#E3572E", "#17998F", "#ED9E0D", "#6B4AB5", "#2E78D1", "#D1336B"];
+  const PALETTE_CB      = ["#D65E00", "#0072B2", "#009E73", "#CC79A7", "#E69F00", "#33333D"];
+
+  const LOOKS = [
+    {
+      id: "tealClassic", name: "Deep Teal", sub: "Classic lines", locked: false,
+      style: "classic", bg: ["#10303A", "#0B222A", "#081419"], swatch: ["#10303A", "#E3572E", "#17998F"]
+    },
+    {
+      id: "synthLightning", name: "Synthwave", sub: "Lightning style", locked: false,
+      style: "lightning", bg: ["#140A2E", "#3A0F55", "#7A1C6B"], swatch: ["#3A0F55", "#FF4FD8", "#4DE8FF"]
+    },
+    {
+      id: "emberLava", name: "Ember Glow", sub: "Lava style", locked: false,
+      style: "lava", bg: ["#140A0A", "#2B110D", "#4A1A0E"], swatch: ["#4A1A0E", "#FF6A2B", "#FFD25A"]
+    },
+    { id: "oceanWater", name: "Ocean Waves", sub: "Water style", locked: true, swatch: ["#125A7E", "#48D1C4", "#86EDE1"] },
+    { id: "pineWood", name: "Pine Forest", sub: "Wood style", locked: true, swatch: ["#2F5446", "#B57B45", "#E8C48A"] },
+    { id: "moreLooks", name: "+23 Backdrops", sub: "Rope & more", locked: true, swatch: ["#2A2F62", "#F2A51F", "#E35D3F"] }
+  ];
+
+  // =========================================================================
+  // 3. Procedural Web Audio
+  // =========================================================================
+  const AudioFX = (() => {
+    let ctx = null;
+    function getCtx() {
+      if (!app.soundOn) return null;
+      if (!ctx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) ctx = new AC();
+      }
+      if (ctx && ctx.state === "suspended") ctx.resume().catch(() => {});
+      return ctx;
+    }
+    function tone(freq, dur, type = "sine", vol = 0.08, delay = 0) {
+      const c = getCtx();
+      if (!c) return;
+      const t = c.currentTime + delay;
+      const osc = c.createOscillator(), g = c.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, t);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(vol, t + 0.01);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      osc.connect(g); g.connect(c.destination);
+      osc.start(t); osc.stop(t + dur + 0.02);
+    }
+    return {
+      slide(style) {
+        if (style === "lightning") {
+          tone(740, 0.08, "sawtooth", 0.05); tone(1180, 0.12, "triangle", 0.06, 0.03);
+        } else if (style === "lava") {
+          tone(210, 0.14, "triangle", 0.08); tone(320, 0.16, "sine", 0.06, 0.04);
+        } else {
+          tone(440, 0.1, "triangle", 0.08); tone(660, 0.13, "sine", 0.06, 0.04);
+        }
+      },
+      bump() { tone(165, 0.13, "sawtooth", 0.065); tone(120, 0.15, "triangle", 0.06, 0.05); },
+      win() { [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone(f, 0.28, "triangle", 0.09, i * 0.08)); }
+    };
+  })();
+
+  // =========================================================================
+  // 4. Exact 3D Cube Surface Geometry & Guaranteed-Solvable Generator
+  // =========================================================================
+  // Directions on any face: 0=up(+y), 1=down(-y), 2=left(-x), 3=right(+x)
+  const DIRS = [
+    { id: 0, dx: 0, dy: 1 },
+    { id: 1, dx: 0, dy: -1 },
+    { id: 2, dx: -1, dy: 0 },
+    { id: 3, dx: 1, dy: 0 }
+  ];
+
+  function dirBetween(a, b) {
+    if (b.x > a.x) return 3;
+    if (b.x < a.x) return 2;
+    if (b.y > a.y) return 0;
+    return 1;
+  }
+
+  // Right-handed orthonormal basis (N, U, V) for each of the 6 cube faces
+  const FACES = [
+    { id: 0, name: "Front",  n: [0, 0, 1],  u: [1, 0, 0],  v: [0, 1, 0] },
+    { id: 1, name: "Back",   n: [0, 0, -1], u: [-1, 0, 0], v: [0, 1, 0] },
+    { id: 2, name: "Right",  n: [1, 0, 0],  u: [0, 0, -1], v: [0, 1, 0] },
+    { id: 3, name: "Left",   n: [-1, 0, 0], u: [0, 0, 1],  v: [0, 1, 0] },
+    { id: 4, name: "Top",    n: [0, 1, 0],  u: [1, 0, 0],  v: [0, 0, -1] },
+    { id: 5, name: "Bottom", n: [0, -1, 0], u: [1, 0, 0],  v: [0, 0, 1] }
+  ];
+
+  function dot3(a, b) { return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]; }
+
+  function facePoint3D(faceId, fx, fy, S, lift = 0) {
+    const f = FACES[faceId];
+    const u = ((fx + 0.5) / S) * 2 - 1;
+    const v = ((fy + 0.5) / S) * 2 - 1;
+    const k = 1 + lift;
+    return [
+      f.n[0] * k + f.u[0] * u + f.v[0] * v,
+      f.n[1] * k + f.u[1] * u + f.v[1] * v,
+      f.n[2] * k + f.u[2] * u + f.v[2] * v
+    ];
+  }
+
+  // Exact geometric neighbor across a cube edge when stepping `dir` off (faceId, x, y)
+  function crossEdge(faceId, x, y, dirId, S) {
+    const f = FACES[faceId];
+    const d = DIRS[dirId];
+    const stepVec = [f.u[0] * d.dx + f.v[0] * d.dy, f.u[1] * d.dx + f.v[1] * d.dy, f.u[2] * d.dx + f.v[2] * d.dy];
+    const targetFace = FACES.find(ff => dot3(ff.n, stepVec) > 0.9);
+    const edgePt = facePoint3D(faceId, x + d.dx * 0.5, y + d.dy * 0.5, S, 0);
+    // Nudge slightly inward on targetFace along -f.n
+    const eps = 1 / S;
+    const insidePt = [edgePt[0] - f.n[0] * eps, edgePt[1] - f.n[1] * eps, edgePt[2] - f.n[2] * eps];
+    const u2 = dot3(insidePt, targetFace.u);
+    const v2 = dot3(insidePt, targetFace.v);
+    const nx = Math.max(0, Math.min(S - 1, Math.floor(((u2 + 1) / 2) * S)));
+    const ny = Math.max(0, Math.min(S - 1, Math.floor(((v2 + 1) / 2) * S)));
+    // Direction pointing away from the shared edge onto targetFace is -f.n
+    const inVec = [-f.n[0], -f.n[1], -f.n[2]];
+    const uDot = dot3(inVec, targetFace.u), vDot = dot3(inVec, targetFace.v);
+    const inDir = uDot > 0.5 ? 3 : uDot < -0.5 ? 2 : vDot > 0.5 ? 0 : 1;
+    return { face: targetFace.id, x: nx, y: ny, inDir, edgePt };
+  }
+
+  function cellKey(x, y) { return `${x},${y}`; }
+
+  // Trace exit route on a face (matching Model.swift traceRoute)
+  function traceRoute(S, tilesMap, startX, startY, dirId, isBlockedFn) {
+    const cells = [];
+    let x = startX, y = startY, d = dirId;
+    const seen = new Set();
+    while (true) {
+      const nx = x + DIRS[d].dx, ny = y + DIRS[d].dy;
+      if (nx < 0 || ny < 0 || nx >= S || ny >= S) {
+        return { kind: "exits", cells, finalDir: d };
+      }
+      const k = cellKey(nx, ny);
+      const tile = tilesMap[k];
+      if ((tile && tile.type === "stone") || isBlockedFn(nx, ny)) {
+        return { kind: "blocked", cells, at: { x: nx, y: ny } };
+      }
+      const sk = `${nx},${ny},${d}`;
+      if (seen.has(sk)) return { kind: "loops", cells };
+      seen.add(sk);
+      cells.push({ x: nx, y: ny });
+      if (tile && tile.type === "turn") d = tile.dir;
+      x = nx; y = ny;
+    }
+  }
+
+  function mulberry32(seed) {
+    let a = seed >>> 0;
+    return function () {
+      a |= 0; a = (a + 0x6D2B79F5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function hashString(str) {
+    let h = 2166136261 >>> 0;
+    for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
+    return h >>> 0;
+  }
+
+  function todayDateKey() {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  }
+
+  // Reverse-clearing-order cube generator (100% mathematically guaranteed solvable!)
+  function generateCubeLevel(cfg) {
+    const S = cfg.size;
+    const rand = mulberry32(cfg.seed >>> 0);
+    const pick = (arr) => arr[Math.floor(rand() * arr.length)];
+    const shuffle = (arr) => {
+      const a = arr.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(rand() * (i + 1));
+        const t = a[i]; a[i] = a[j]; a[j] = t;
+      }
+      return a;
+    };
+
+    const tiles = Array.from({ length: 6 }, () => ({}));
+    const occupied = Array.from({ length: 6 }, () => new Set());
+    const lines = [];
+    let nextId = 1;
+
+    // Place stones & turn tiles first on Hard Mode cubes
+    if (cfg.hardMode) {
+      for (let f = 0; f < 6; f++) {
+        // 1 stone near interior on alternating faces
+        if (f % 2 === 0) {
+          const sx = 1 + Math.floor(rand() * (S - 2));
+          const sy = 1 + Math.floor(rand() * (S - 2));
+          tiles[f][cellKey(sx, sy)] = { type: "stone" };
+          occupied[f].add(cellKey(sx, sy));
+        }
+        // 1 turn tile per face
+        for (let t = 0; t < 12; t++) {
+          const tx = 1 + Math.floor(rand() * (S - 2));
+          const ty = 1 + Math.floor(rand() * (S - 2));
+          const tk = cellKey(tx, ty);
+          if (!tiles[f][tk]) {
+            tiles[f][tk] = { type: "turn", dir: Math.floor(rand() * 4) };
+            break;
+          }
+        }
+      }
+    }
+
+    // Build faces in randomized order; reserve wrap-around tail cells on earlier faces
+    const faceOrder = shuffle([0, 1, 2, 3, 4, 5]);
+    const wrapPlans = [];
+    const reserved = Array.from({ length: 6 }, () => new Set());
+
+    if (cfg.wraps > 0) {
+      for (let tries = 0; tries < 60 && wrapPlans.length < cfg.wraps; tries++) {
+        const idxA = Math.floor(rand() * 5);
+        const idxB = idxA + 1 + Math.floor(rand() * (5 - idxA));
+        const tailFace = faceOrder[idxA];
+        const headFace = faceOrder[idxB];
+        // Find shared edge direction from headFace -> tailFace
+        const fh = FACES[headFace], ft = FACES[tailFace];
+        let edgeDir = -1;
+        for (let d = 0; d < 4; d++) {
+          const sv = [fh.u[0] * DIRS[d].dx + fh.v[0] * DIRS[d].dy, fh.u[1] * DIRS[d].dx + fh.v[1] * DIRS[d].dy, fh.u[2] * DIRS[d].dx + fh.v[2] * DIRS[d].dy];
+          if (dot3(sv, ft.n) > 0.9) { edgeDir = d; break; }
+        }
+        if (edgeDir < 0) continue;
+
+        // Pick an edge cell on headFace bordering tailFace
+        let hx, hy;
+        if (edgeDir === 0) { hx = Math.floor(rand() * S); hy = S - 1; }
+        else if (edgeDir === 1) { hx = Math.floor(rand() * S); hy = 0; }
+        else if (edgeDir === 2) { hx = 0; hy = Math.floor(rand() * S); }
+        else { hx = S - 1; hy = Math.floor(rand() * S); }
+
+        const hk = cellKey(hx, hy);
+        if (reserved[headFace].has(hk) || tiles[headFace][hk]) continue;
+
+        const cross = crossEdge(headFace, hx, hy, edgeDir, S);
+        if (cross.face !== tailFace) continue;
+        const tk0 = cellKey(cross.x, cross.y);
+        if (reserved[tailFace].has(tk0) || tiles[tailFace][tk0]) continue;
+
+        // Tail goes 2 cells onto tailFace (ending at the shared edge)
+        const tx2 = cross.x + DIRS[cross.inDir].dx;
+        const ty2 = cross.y + DIRS[cross.inDir].dy;
+        const tailCells = [];
+        if (tx2 >= 0 && ty2 >= 0 && tx2 < S && ty2 < S && !reserved[tailFace].has(cellKey(tx2, ty2)) && !tiles[tailFace][cellKey(tx2, ty2)]) {
+          tailCells.push({ x: tx2, y: ty2 });
+          reserved[tailFace].add(cellKey(tx2, ty2));
+        }
+        tailCells.push({ x: cross.x, y: cross.y });
+        reserved[tailFace].add(tk0);
+        reserved[headFace].add(hk);
+
+        wrapPlans.push({
+          headFace, tailFace,
+          entry: { x: hx, y: hy },
+          tailCells,
+          edgePt: cross.edgePt
+        });
+      }
+    }
+
+    // Helper: lay a line on `f` in reverse clearing order (must exit cleanly past existing lines on `f`!)
+    function tryAddLine(f, startCell, maxLen, wrapInfo = null) {
+      const lenTarget = cfg.minLen + Math.floor(rand() * (maxLen - cfg.minLen + 1));
+      const path = [startCell];
+      const pathSet = new Set([cellKey(startCell.x, startCell.y)]);
+      let prevDir = -1;
+
+      for (let step = 1; step < lenTarget; step++) {
+        const cur = path[path.length - 1];
+        const cands = [];
+        for (let d = 0; d < 4; d++) {
+          const nx = cur.x + DIRS[d].dx, ny = cur.y + DIRS[d].dy;
+          if (nx < 0 || ny < 0 || nx >= S || ny >= S) continue;
+          const nk = cellKey(nx, ny);
+          if (occupied[f].has(nk) || reserved[f].has(nk) || pathSet.has(nk)) continue;
+          if (tiles[f][nk]) continue; // don't park line body on turn/stone tiles
+          cands.push({ x: nx, y: ny, d });
+        }
+        if (!cands.length) break;
+        let chosen = cands.find(c => c.d === prevDir);
+        if (!chosen || rand() > cfg.straightBias) chosen = pick(cands);
+        path.push({ x: chosen.x, y: chosen.y });
+        pathSet.add(cellKey(chosen.x, chosen.y));
+        prevDir = chosen.d;
+      }
+
+      if (path.length < 2) return false;
+      const head = path[path.length - 1];
+      const headDir = dirBetween(path[path.length - 2], head);
+      // Verify exit route does not hit any ALREADY-LAID line on face `f` or itself!
+      const route = traceRoute(S, tiles[f], head.x, head.y, headDir, (x, y) => {
+        const k = cellKey(x, y);
+        return occupied[f].has(k) || pathSet.has(k);
+      });
+      if (route.kind !== "exits") return false;
+
+      // Accept! Mark cells occupied (including wrap tail on tailFace)
+      path.forEach(p => occupied[f].add(cellKey(p.x, p.y)));
+      if (wrapInfo) {
+        wrapInfo.tailCells.forEach(p => occupied[wrapInfo.tailFace].add(cellKey(p.x, p.y)));
+      }
+      lines.push({
+        id: nextId++,
+        face: f,
+        cells: path,
+        color: (lines.length + f) % 6,
+        wrapFace: wrapInfo ? wrapInfo.tailFace : null,
+        wrapCells: wrapInfo ? wrapInfo.tailCells : [],
+        wrapEdgePt: wrapInfo ? wrapInfo.edgePt : null,
+        dir: headDir
+      });
+      return true;
+    }
+
+    // Build each face in order: wrap lines first (so they sit cleanly on reserved cells), then fill face
+    for (const f of faceOrder) {
+      const faceWraps = wrapPlans.filter(w => w.headFace === f);
+      for (const w of faceWraps) {
+        reserved[f].delete(cellKey(w.entry.x, w.entry.y));
+        for (let attempt = 0; attempt < 24; attempt++) {
+          if (tryAddLine(f, w.entry, cfg.maxLen, w)) break;
+        }
+      }
+
+      const maxLinesPerFace = cfg.linesPerFace;
+      let added = faceWraps.length;
+      for (let attempt = 0; attempt < 110 && added < maxLinesPerFace; attempt++) {
+        const sx = Math.floor(rand() * S), sy = Math.floor(rand() * S);
+        const sk = cellKey(sx, sy);
+        if (occupied[f].has(sk) || reserved[f].has(sk) || tiles[f][sk]) continue;
+        if (tryAddLine(f, { x: sx, y: sy }, cfg.maxLen, null)) added++;
+      }
+    }
+
+    return {
+      size: S,
+      heartsMax: cfg.hearts,
+      lines,
+      tiles
+    };
+  }
+
+  function verifySolvable(level) {
+    const remaining = new Map(level.lines.map(l => [l.id, l]));
+    while (remaining.size > 0) {
+      let clearedAny = false;
+      for (const line of remaining.values()) {
+        const occ = new Set();
+        for (const other of remaining.values()) {
+          if (other.id === line.id) continue;
+          if (other.face === line.face) other.cells.forEach(p => occ.add(cellKey(p.x, p.y)));
+          if (other.wrapFace === line.face) other.wrapCells.forEach(p => occ.add(cellKey(p.x, p.y)));
+        }
+        line.cells.forEach(p => occ.add(cellKey(p.x, p.y)));
+        const head = line.cells[line.cells.length - 1];
+        const r = traceRoute(level.size, level.tiles[line.face], head.x, head.y, line.dir, (x, y) => occ.has(cellKey(x, y)));
+        if (r.kind === "exits") {
+          remaining.delete(line.id);
+          clearedAny = true;
+          break;
+        }
+      }
+      if (!clearedAny) return false;
+    }
+    return true;
+  }
+
+  // 5 Curated Demo Levels (matching iOS progression: 4x4 -> Edge Wraps -> 5x5 -> Hard Mode!)
+  const DEMO_SPECS = [
+    { id: "lv1", label: "Lv 1", title: "Level 1 · Easy", sub: "4×4 Cube · Warm-up", size: 4, minLen: 2, maxLen: 3, straightBias: 0.78, linesPerFace: 3, wraps: 0, hardMode: false, hearts: 3, seed: 104729 },
+    { id: "lv2", label: "Lv 2", title: "Level 2 · Tricky", sub: "4×4 Cube · Order matters", size: 4, minLen: 2, maxLen: 4, straightBias: 0.62, linesPerFace: 4, wraps: 0, hardMode: false, hearts: 3, seed: 229937 },
+    { id: "lv3", label: "Lv 3", title: "Level 3 · Edge Wraps", sub: "4×4 Cube · Lines bend over edges!", size: 4, minLen: 2, maxLen: 3, straightBias: 0.65, linesPerFace: 3, wraps: 3, hardMode: false, hearts: 3, seed: 334913 },
+    { id: "lv4", label: "Lv 4", title: "Level 4 · Bigger Cube", sub: "5×5 Cube · Wrapped lines", size: 5, minLen: 2, maxLen: 4, straightBias: 0.58, linesPerFace: 4, wraps: 4, hardMode: false, hearts: 3, seed: 448811 },
+    { id: "lv5", label: "Lv 5", title: "Level 5 · Hard Mode", sub: "5×5 Cube · Stones & Turn Tiles!", size: 5, minLen: 2, maxLen: 4, straightBias: 0.54, linesPerFace: 4, wraps: 3, hardMode: true, hearts: 4, seed: 551179 }
+  ];
+
+  // =========================================================================
+  // 5. App State & Persistence
+  // =========================================================================
+  const STORAGE_KEY = "cubed_web_demo_v1";
+  const saved = (() => {
+    try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}"); } catch { return {}; }
+  })();
+
+  const app = {
+    mode: "lv1",
+    endlessRun: 0,
+    stars: saved.stars || {},
+    winsCount: Number(saved.winsCount || 0),
+    lastAdAt: Number(saved.lastAdAt || 0),
+    lookId: saved.lookId || "tealClassic",
+    soundOn: saved.soundOn !== false,
+    gridOn: Boolean(saved.gridOn),
+    cbOn: Boolean(saved.cbOn),
+    adBusy: false,
+    // 3D rotation state (yaw around Y, pitch around X)
+    yaw: 0.52,
+    pitch: -0.44,
+    targetYaw: null,
+    targetPitch: null,
+    velYaw: 0,
+    velPitch: 0,
+    // Level state
+    level: null,
+    activeLines: [],
+    hearts: 3,
+    bumps: 0,
+    phase: "playing", // playing | won | failed
+    hintLineId: null,
+    // Animations & hit regions
+    slideAnims: [], // { line, routeCells, finalDir, t0, dur }
+    bumpAnims: [],  // { lineId, t0, dur }
+    particles: [],
+    hitPolys: [],   // [{ lineId, pts2D, depth }]
+    toastTimer: null
+  };
+
+  function persist() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        stars: app.stars,
+        winsCount: app.winsCount,
+        lastAdAt: app.lastAdAt,
+        lookId: app.lookId,
+        soundOn: app.soundOn,
+        gridOn: app.gridOn,
+        cbOn: app.cbOn
+      }));
+    } catch {}
+  }
+
+  function activeLook() {
+    return LOOKS.find(l => l.id === app.lookId && !l.locked) || LOOKS[0];
+  }
+
+  function currentPalette() {
+    return app.cbOn ? PALETTE_CB : PALETTE_CLASSIC;
+  }
+
+  function applyLook(look) {
+    app.lookId = look.id;
+    persist();
+    const r = document.documentElement.style;
+    r.setProperty("--bg-1", look.bg[0]);
+    r.setProperty("--bg-2", look.bg[1]);
+    r.setProperty("--bg-3", look.bg[2]);
+    renderThemeGrid();
+  }
+
+  function showToast(text) {
+    const el = document.getElementById("toastBanner");
+    el.textContent = text;
+    el.classList.add("show");
+    clearTimeout(app.toastTimer);
+    app.toastTimer = setTimeout(() => el.classList.remove("show"), 1300);
+  }
+
+  // =========================================================================
+  // 6. Real-Time 3D Projection & Crisp Retina Canvas Renderer
+  // =========================================================================
+  const canvas = document.getElementById("cubeCanvas");
+  const ctx = canvas.getContext("2d");
+
+  function syncCanvasResolution() {
+    const rect = canvas.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 2, 3);
+    const target = Math.max(760, Math.round((rect.width || 480) * dpr));
+    if (canvas.width !== target || canvas.height !== target) {
+      canvas.width = target;
+      canvas.height = target;
+    }
+  }
+
+  function rotPoint(p, yaw, pitch) {
+    const cy = Math.cos(yaw), sy = Math.sin(yaw);
+    const cx = Math.cos(pitch), sx = Math.sin(pitch);
+    // Rotate around Y (yaw)
+    const x1 = p[0] * cy + p[2] * sy;
+    const z1 = -p[0] * sy + p[2] * cy;
+    const y1 = p[1];
+    // Rotate around X (pitch)
+    const y2 = y1 * cx - z1 * sx;
+    const z2 = y1 * sx + z1 * cx;
+    return [x1, y2, z2];
+  }
+
+  function project3D(p3, W) {
+    const r = rotPoint(p3, app.yaw, app.pitch);
+    const camDist = 4.65;
+    const fov = W * 1.12;
+    const scale = fov / (camDist - r[2]);
+    return {
+      x: W * 0.5 + r[0] * scale,
+      y: W * 0.5 - r[1] * scale,
+      z: r[2],
+      scale
+    };
+  }
+
+  function shadeColor(hex, factor) {
+    const num = parseInt(hex.slice(1), 16);
+    const r = Math.max(0, Math.min(255, Math.round(((num >> 16) & 255) * factor)));
+    const g = Math.max(0, Math.min(255, Math.round(((num >> 8) & 255) * factor)));
+    const b = Math.max(0, Math.min(255, Math.round((num & 255) * factor)));
+    return `rgb(${r},${g},${b})`;
+  }
+
+  function buildArrowhead2D(faceId, hx, hy, dirId, S, W, lift = 0.028) {
+    const d = DIRS[dirId];
+    const px = -d.dy, py = d.dx;
+    return {
+      tip:   project3D(facePoint3D(faceId, hx + d.dx * 0.40, hy + d.dy * 0.40, S, lift), W),
+      left:  project3D(facePoint3D(faceId, hx - d.dx * 0.05 + px * 0.27, hy - d.dy * 0.05 + py * 0.27, S, lift), W),
+      right: project3D(facePoint3D(faceId, hx - d.dx * 0.05 - px * 0.27, hy - d.dy * 0.05 - py * 0.27, S, lift), W),
+      core:  project3D(facePoint3D(faceId, hx + d.dx * 0.14, hy + d.dy * 0.14, S, lift), W)
+    };
+  }
+
+  function traceSmoothArrow(arrow, roundStrokeW) {
+    ctx.beginPath();
+    ctx.moveTo(arrow.tip.x, arrow.tip.y);
+    ctx.lineTo(arrow.left.x, arrow.left.y);
+    ctx.lineTo(arrow.right.x, arrow.right.y);
+    ctx.closePath();
+    ctx.fill();
+    if (roundStrokeW > 0) {
+      ctx.lineWidth = roundStrokeW;
+      ctx.lineJoin = "round";
+      ctx.stroke();
+    }
+  }
+
+  // Draws the line shaft + optional arrowhead as ONE seamless, continuous color piece (zero hard breaks!)
+  function drawSeamlessLine(pts, arrow, width, strokeColor, style, isHint, isBumping, now) {
+    if (pts.length < 2) return;
+    const mainColor = isBumping ? "#F21F1F" : (isHint ? "#FFDB40" : strokeColor);
+    const arrowCorner = Math.max(2.5, width * 0.26);
+
+    ctx.save();
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+
+    // 1. Unified soft drop shadow beneath BOTH shaft and arrowhead first (so arrow never shadows shaft)
+    ctx.save();
+    ctx.translate(0, width * 0.13);
+    ctx.strokeStyle = "rgba(25, 20, 15, 0.20)";
+    ctx.fillStyle = "rgba(25, 20, 15, 0.20)";
+    ctx.lineWidth = width * 1.06;
+    ctx.beginPath();
+    ctx.moveTo(pts[0].x, pts[0].y);
+    for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
+    ctx.stroke();
+    if (arrow) traceSmoothArrow(arrow, arrowCorner * 1.15);
+    ctx.restore();
+
+    // 2. Unified main body fill for BOTH shaft and smoothly rounded arrowhead in one continuous color
+    if (style === "lightning" || isHint) {
+      ctx.shadowColor = isHint ? "#FFDB40" : mainColor;
+      ctx.shadowBlur = isHint ? 16 : 12;
+    } else if (style === "lava") {
+      ctx.shadowColor = "rgba(255, 110, 30, 0.65)";
+      ctx.shadowBlur = 11;
+    }
+
+    ctx.strokeStyle = mainColor;
+    ctx.fillStyle = mainColor;
+    ctx.lineWidth = width;
+    ctx.beginPath();
+    ctx.moveTo(pts[0].x, pts[0].y);
+    for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
+    ctx.stroke();
+    if (arrow) traceSmoothArrow(arrow, arrowCorner);
+    ctx.shadowBlur = 0;
+
+    // 3. Soft continuous inner highlight flowing smoothly from shaft into arrowhead (no hard seams or borders)
+    const sheenPts = arrow ? pts.concat([arrow.core]) : pts;
+    const lastP = sheenPts[sheenPts.length - 1];
+    const sheenGrad = ctx.createLinearGradient(sheenPts[0].x, sheenPts[0].y, lastP.x, lastP.y);
+    if (style === "lightning") {
+      const flick = 0.58 + 0.30 * Math.sin(now / 75);
+      sheenGrad.addColorStop(0, `rgba(255, 255, 255, ${flick * 0.7})`);
+      sheenGrad.addColorStop(0.5, `rgba(255, 255, 255, ${flick})`);
+      sheenGrad.addColorStop(1, `rgba(255, 255, 255, ${flick * 0.85})`);
+      ctx.strokeStyle = sheenGrad;
+      ctx.lineWidth = width * 0.28;
+      ctx.shadowColor = "rgba(255, 255, 255, 0.75)";
+      ctx.shadowBlur = 6;
+    } else if (style === "lava") {
+      const glow = 0.36 + 0.16 * Math.sin(now / 260);
+      sheenGrad.addColorStop(0, `rgba(255, 214, 102, ${glow * 0.55})`);
+      sheenGrad.addColorStop(0.55, `rgba(255, 232, 145, ${glow})`);
+      sheenGrad.addColorStop(1, `rgba(255, 196, 84, ${glow * 0.75})`);
+      ctx.strokeStyle = sheenGrad;
+      ctx.lineWidth = width * 0.32;
+      ctx.shadowColor = "rgba(255, 200, 90, 0.5)";
+      ctx.shadowBlur = 5;
+    } else {
+      sheenGrad.addColorStop(0, "rgba(255, 255, 255, 0.14)");
+      sheenGrad.addColorStop(0.5, "rgba(255, 255, 255, 0.24)");
+      sheenGrad.addColorStop(1, "rgba(255, 255, 255, 0.12)");
+      ctx.strokeStyle = sheenGrad;
+      ctx.lineWidth = width * 0.26;
+    }
+    ctx.beginPath();
+    ctx.moveTo(sheenPts[0].x, sheenPts[0].y);
+    for (let i = 1; i < sheenPts.length; i++) ctx.lineTo(sheenPts[i].x, sheenPts[i].y);
+    ctx.stroke();
+
+    ctx.restore();
+  }
+
+  function drawTurnTileArrow(faceId, x, y, dirId, S, W, width) {
+    const d = DIRS[dirId];
+    const arrow = buildArrowhead2D(faceId, x - d.dx * 0.14, y - d.dy * 0.14, dirId, S, W, 0.022);
+    ctx.save();
+    ctx.fillStyle = "#FFFFFF";
+    ctx.strokeStyle = "#FFFFFF";
+    traceSmoothArrow(arrow, Math.max(1.8, width * 0.16));
+    ctx.restore();
+  }
+
+  function render() {
+    const W = canvas.width;
+    const now = performance.now();
+    ctx.clearRect(0, 0, W, W);
+
+    // Smooth inertia & target rotation animation
+    if (app.targetYaw !== null && app.targetPitch !== null) {
+      let dy = app.targetYaw - app.yaw;
+      while (dy > Math.PI) dy -= Math.PI * 2;
+      while (dy < -Math.PI) dy += Math.PI * 2;
+      const dp = app.targetPitch - app.pitch;
+      app.yaw += dy * 0.16;
+      app.pitch += dp * 0.16;
+      if (Math.abs(dy) < 0.004 && Math.abs(dp) < 0.004) {
+        app.yaw = app.targetYaw;
+        app.pitch = app.targetPitch;
+        app.targetYaw = null;
+        app.targetPitch = null;
+      }
+    } else if (!dragState.active) {
+      app.yaw += app.velYaw;
+      app.pitch = Math.max(-1.35, Math.min(1.35, app.pitch + app.velPitch));
+      app.velYaw *= 0.91;
+      app.velPitch *= 0.91;
+    }
+
+    if (!app.level) { requestAnimationFrame(render); return; }
+    const S = app.level.size;
+    const pal = currentPalette();
+    const look = activeLook();
+    app.hitPolys = [];
+
+    // Determine visible front-facing cube faces (sorted back-to-front by center Z)
+    const lightDir = [0.42, 0.65, 0.63];
+    const visibleFaces = [];
+    for (let f = 0; f < 6; f++) {
+      const rn = rotPoint(FACES[f].n, app.yaw, app.pitch);
+      // Perspective back-face culling: check dot(N_rot, viewDir = camPos - center)
+      // Since center is rn and camPos is (0, 0, 4.65): dot = rn.z * 4.65 - |rn|^2
+      if (rn[2] * 4.65 - 1.0 > 0.04) {
+        const lit = Math.max(0, dot3(rn, lightDir));
+        visibleFaces.push({ id: f, z: rn[2], shade: 0.80 + lit * 0.22 });
+      }
+    }
+    visibleFaces.sort((a, b) => a.z - b.z);
+
+    // Draw each visible face + its tiles + its lines
+    for (const vf of visibleFaces) {
+      const f = FACES[vf.id];
+      const corners = [
+        project3D([f.n[0] - f.u[0] - f.v[0], f.n[1] - f.u[1] - f.v[1], f.n[2] - f.u[2] - f.v[2]], W),
+        project3D([f.n[0] + f.u[0] - f.v[0], f.n[1] + f.u[1] - f.v[1], f.n[2] + f.u[2] - f.v[2]], W),
+        project3D([f.n[0] + f.u[0] + f.v[0], f.n[1] + f.u[1] + f.v[1], f.n[2] + f.u[2] + f.v[2]], W),
+        project3D([f.n[0] - f.u[0] + f.v[0], f.n[1] - f.u[1] + f.v[1], f.n[2] - f.u[2] + f.v[2]], W)
+      ];
+
+      // Cream cube face polygon
+      ctx.save();
+      ctx.fillStyle = shadeColor("#F6F1E7", vf.shade);
+      ctx.beginPath();
+      ctx.moveTo(corners[0].x, corners[0].y);
+      for (let i = 1; i < 4; i++) ctx.lineTo(corners[i].x, corners[i].y);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = "rgba(45, 38, 30, 0.24)";
+      ctx.lineWidth = Math.max(1.8, W * 0.0028);
+      ctx.stroke();
+      ctx.restore();
+
+      // Optional grid lines
+      if (app.gridOn) {
+        ctx.save();
+        ctx.strokeStyle = "rgba(90, 78, 62, 0.16)";
+        ctx.lineWidth = Math.max(1, W * 0.0015);
+        for (let i = 1; i < S; i++) {
+          const pA = project3D(facePoint3D(vf.id, i - 0.5, -0.5, S, 0.004), W);
+          const pB = project3D(facePoint3D(vf.id, i - 0.5, S - 0.5, S, 0.004), W);
+          ctx.beginPath(); ctx.moveTo(pA.x, pA.y); ctx.lineTo(pB.x, pB.y); ctx.stroke();
+          const qA = project3D(facePoint3D(vf.id, -0.5, i - 0.5, S, 0.004), W);
+          const qB = project3D(facePoint3D(vf.id, S - 0.5, i - 0.5, S, 0.004), W);
+          ctx.beginPath(); ctx.moveTo(qA.x, qA.y); ctx.lineTo(qB.x, qB.y); ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      // Peg dots & Hard Mode tiles
+      const faceTiles = app.level.tiles[vf.id];
+      for (let x = 0; x < S; x++) {
+        for (let y = 0; y < S; y++) {
+          const tile = faceTiles[cellKey(x, y)];
+          const c2 = project3D(facePoint3D(vf.id, x, y, S, 0.006), W);
+          const cellPx = (c2.scale * 2) / S;
+
+          if (tile && tile.type === "stone") {
+            const p0 = project3D(facePoint3D(vf.id, x - 0.38, y - 0.38, S, 0.04), W);
+            const p1 = project3D(facePoint3D(vf.id, x + 0.38, y - 0.38, S, 0.04), W);
+            const p2 = project3D(facePoint3D(vf.id, x + 0.38, y + 0.38, S, 0.04), W);
+            const p3 = project3D(facePoint3D(vf.id, x - 0.38, y + 0.38, S, 0.04), W);
+            ctx.save();
+            ctx.fillStyle = shadeColor("#4D4F5C", vf.shade);
+            ctx.beginPath();
+            ctx.moveTo(p0.x, p0.y); ctx.lineTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.lineTo(p3.x, p3.y);
+            ctx.closePath(); ctx.fill();
+            ctx.strokeStyle = "rgba(255,255,255,0.22)";
+            ctx.lineWidth = 2; ctx.stroke();
+            ctx.restore();
+          } else if (tile && tile.type === "turn") {
+            const p0 = project3D(facePoint3D(vf.id, x - 0.36, y - 0.36, S, 0.015), W);
+            const p1 = project3D(facePoint3D(vf.id, x + 0.36, y - 0.36, S, 0.015), W);
+            const p2 = project3D(facePoint3D(vf.id, x + 0.36, y + 0.36, S, 0.015), W);
+            const p3 = project3D(facePoint3D(vf.id, x - 0.36, y + 0.36, S, 0.015), W);
+            ctx.save();
+            ctx.fillStyle = "#2BB3DB";
+            ctx.beginPath();
+            ctx.moveTo(p0.x, p0.y); ctx.lineTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.lineTo(p3.x, p3.y);
+            ctx.closePath(); ctx.fill();
+            ctx.restore();
+            drawTurnTileArrow(vf.id, x, y, tile.dir, S, W, cellPx * 0.25);
+          } else {
+            ctx.fillStyle = shadeColor("#DBD1BF", vf.shade);
+            ctx.beginPath();
+            ctx.arc(c2.x, c2.y, Math.max(2, cellPx * 0.075), 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+      }
+
+      // Draw active lines belonging to this face (and wrap tails residing on this face)
+      for (const line of app.activeLines) {
+        const baseColor = pal[line.color % pal.length];
+        const isHint = app.hintLineId === line.id;
+        const bump = app.bumpAnims.find(b => b.lineId === line.id);
+        let bumpOffset = 0, isBumping = false;
+        if (bump) {
+          const bt = (now - bump.t0) / bump.dur;
+          if (bt < 1) {
+            isBumping = true;
+            bumpOffset = Math.sin(bt * Math.PI) * 0.34;
+          }
+        }
+
+        // Wrap tail on this face
+        if (line.wrapFace === vf.id && line.wrapCells.length > 0) {
+          const pts2D = line.wrapCells.map(c => project3D(facePoint3D(vf.id, c.x, c.y, S, 0.026), W));
+          if (line.wrapEdgePt) pts2D.push(project3D(line.wrapEdgePt.map(v => v * 1.022), W));
+          const wPx = Math.max(6, (pts2D[0].scale * 2 / S) * 0.27);
+          drawSeamlessLine(pts2D, null, wPx, baseColor, look.style, isHint, isBumping, now);
+          app.hitPolys.push({ lineId: line.id, pts2D, width: wPx * 1.35, z: vf.z });
+        }
+
+        // Main line body + unified arrowhead on this face
+        if (line.face === vf.id) {
+          const d = DIRS[line.dir];
+          const pts2D = [];
+          if (line.wrapEdgePt) pts2D.push(project3D(line.wrapEdgePt.map(v => v * 1.022), W));
+          for (let i = 0; i < line.cells.length; i++) {
+            const c = line.cells[i];
+            const isHead = i === line.cells.length - 1;
+            const ox = isHead ? d.dx * (bumpOffset - 0.04) : 0;
+            const oy = isHead ? d.dy * (bumpOffset - 0.04) : 0;
+            pts2D.push(project3D(facePoint3D(vf.id, c.x + ox, c.y + oy, S, 0.028), W));
+          }
+          const wPx = Math.max(6, (pts2D[pts2D.length - 1].scale * 2 / S) * 0.28);
+          const head = line.cells[line.cells.length - 1];
+          const arrow = buildArrowhead2D(vf.id, head.x + d.dx * bumpOffset, head.y + d.dy * bumpOffset, line.dir, S, W, 0.028);
+          drawSeamlessLine(pts2D, arrow, wPx, baseColor, look.style, isHint, isBumping, now);
+          app.hitPolys.push({ lineId: line.id, pts2D: pts2D.concat([arrow.tip]), width: wPx * 1.45, z: vf.z + 0.01 });
+        }
+      }
+
+      // Draw active slide-off animations on this face
+      for (let i = app.slideAnims.length - 1; i >= 0; i--) {
+        const a = app.slideAnims[i];
+        if (a.line.face !== vf.id) continue;
+        const t = Math.min(1, (now - a.t0) / a.dur);
+        const ease = t * t;
+        const fullPath = a.line.cells.concat(a.routeCells);
+        const fd = DIRS[a.finalDir];
+        const last = fullPath[fullPath.length - 1];
+        // Extend 3 cells off the edge
+        for (let k = 1; k <= 3; k++) fullPath.push({ x: last.x + fd.dx * k, y: last.y + fd.dy * k });
+        const segLen = a.line.cells.length;
+        const maxShift = fullPath.length - segLen;
+        const shift = ease * maxShift;
+        const i0 = Math.min(fullPath.length - 2, Math.floor(shift));
+        const frac = shift - i0;
+        const slicePts = [];
+        let headX = 0, headY = 0;
+        for (let s = 0; s < segLen && i0 + s < fullPath.length; s++) {
+          const pA = fullPath[i0 + s];
+          const pB = fullPath[Math.min(fullPath.length - 1, i0 + s + 1)];
+          headX = pA.x + (pB.x - pA.x) * frac;
+          headY = pA.y + (pB.y - pA.y) * frac;
+          slicePts.push(project3D(facePoint3D(vf.id, headX, headY, S, 0.032), W));
+        }
+        if (slicePts.length >= 2) {
+          ctx.save();
+          ctx.globalAlpha = 1 - Math.max(0, (t - 0.55) / 0.45);
+          const col = pal[a.line.color % pal.length];
+          const wPx = Math.max(6, (slicePts[0].scale * 2 / S) * 0.28);
+          const slideDir = i0 + segLen - 1 < fullPath.length - 1 ? dirBetween(fullPath[Math.max(0, i0 + segLen - 2)], fullPath[Math.min(fullPath.length - 1, i0 + segLen - 1)]) : a.finalDir;
+          const slideArrow = buildArrowhead2D(vf.id, headX, headY, slideDir, S, W, 0.032);
+          drawSeamlessLine(slicePts, slideArrow, wPx, col, look.style, false, false, now);
+          ctx.restore();
+        }
+      }
+    }
+
+    // Cleanup finished animations
+    app.bumpAnims = app.bumpAnims.filter(b => now - b.t0 < b.dur);
+    app.slideAnims = app.slideAnims.filter(a => now - a.t0 < a.dur);
+
+    // Update & draw celebration particles
+    for (let i = app.particles.length - 1; i >= 0; i--) {
+      const p = app.particles[i];
+      p.x += p.vx; p.y += p.vy; p.vx *= 0.94; p.vy *= 0.94; p.life++;
+      const a = 1 - p.life / p.maxLife;
+      if (a <= 0) { app.particles.splice(i, 1); continue; }
+      ctx.save();
+      ctx.globalAlpha = a;
+      ctx.fillStyle = p.color;
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.r * a, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+
+    requestAnimationFrame(render);
+  }
+
+  // =========================================================================
+  // 7. Pointer Drag (Rotate 3D Cube) + Tap (Launch Line)
+  // =========================================================================
+  const dragState = { active: false, moved: false, id: -1, startX: 0, startY: 0, lastX: 0, lastY: 0 };
+
+  function distToSegment(px, py, ax, ay, bx, by) {
+    const dx = bx - ax, dy = by - ay;
+    const l2 = dx * dx + dy * dy;
+    if (l2 === 0) return Math.hypot(px - ax, py - ay);
+    let t = ((px - ax) * dx + (py - ay) * dy) / l2;
+    t = Math.max(0, Math.min(1, t));
+    return Math.hypot(px - (ax + t * dx), py - (ay + t * dy));
+  }
+
+  function hitTestLine(px, py) {
+    let best = null, bestScore = Infinity;
+    for (const h of app.hitPolys) {
+      let minD = Infinity;
+      for (let i = 0; i < h.pts2D.length - 1; i++) {
+        const d = distToSegment(px, py, h.pts2D[i].x, h.pts2D[i].y, h.pts2D[i + 1].x, h.pts2D[i + 1].y);
+        if (d < minD) minD = d;
+      }
+      if (minD <= Math.max(20, h.width * 1.15) && minD < bestScore) {
+        bestScore = minD;
+        best = h.lineId;
+      }
+    }
+    return best;
+  }
+
+  canvas.addEventListener("pointerdown", (e) => {
+    dragState.active = true;
+    dragState.moved = false;
+    dragState.id = e.pointerId;
+    dragState.startX = dragState.lastX = e.clientX;
+    dragState.startY = dragState.lastY = e.clientY;
+    app.targetYaw = null;
+    app.targetPitch = null;
+    app.velYaw = 0;
+    app.velPitch = 0;
+    canvas.setPointerCapture(e.pointerId);
+    canvas.classList.add("dragging");
+  });
+
+  canvas.addEventListener("pointermove", (e) => {
+    if (!dragState.active || e.pointerId !== dragState.id) return;
+    const dx = e.clientX - dragState.lastX;
+    const dy = e.clientY - dragState.lastY;
+    dragState.lastX = e.clientX;
+    dragState.lastY = e.clientY;
+    if (Math.hypot(e.clientX - dragState.startX, e.clientY - dragState.startY) > 6) {
+      dragState.moved = true;
+    }
+    if (dragState.moved) {
+      const sens = 0.0085;
+      app.yaw += dx * sens;
+      app.pitch = Math.max(-1.35, Math.min(1.35, app.pitch + dy * sens));
+      app.velYaw = dx * sens * 0.5;
+      app.velPitch = dy * sens * 0.5;
+    }
+  });
+
+  function onPointerEnd(e) {
+    if (!dragState.active || e.pointerId !== dragState.id) return;
+    dragState.active = false;
+    canvas.classList.remove("dragging");
+    if (!dragState.moved && app.phase === "playing") {
+      const rect = canvas.getBoundingClientRect();
+      const px = (e.clientX - rect.left) * (canvas.width / rect.width);
+      const py = (e.clientY - rect.top) * (canvas.height / rect.height);
+      const lineId = hitTestLine(px, py);
+      if (lineId !== null) tryClearLine(lineId, px, py);
+    }
+  }
+
+  canvas.addEventListener("pointerup", onPointerEnd);
+  canvas.addEventListener("pointercancel", onPointerEnd);
+
+  function evaluateLine(line) {
+    const occ = new Set();
+    for (const other of app.activeLines) {
+      if (other.id === line.id) continue;
+      if (other.face === line.face) other.cells.forEach(p => occ.add(cellKey(p.x, p.y)));
+      if (other.wrapFace === line.face) other.wrapCells.forEach(p => occ.add(cellKey(p.x, p.y)));
+    }
+    line.cells.forEach(p => occ.add(cellKey(p.x, p.y)));
+    const head = line.cells[line.cells.length - 1];
+    return traceRoute(app.level.size, app.level.tiles[line.face], head.x, head.y, line.dir, (x, y) => occ.has(cellKey(x, y)));
+  }
+
+  function tryClearLine(lineId, clickPx, clickPy) {
+    const idx = app.activeLines.findIndex(l => l.id === lineId);
+    if (idx < 0) return;
+    const line = app.activeLines[idx];
+    const route = evaluateLine(line);
+    const pal = currentPalette();
+
+    if (route.kind === "exits") {
+      app.activeLines.splice(idx, 1);
+      app.hintLineId = null;
+      app.slideAnims.push({ line, routeCells: route.cells, finalDir: route.finalDir, t0: performance.now(), dur: 280 });
+      AudioFX.slide(activeLook().style);
+      const col = pal[line.color % pal.length];
+      for (let i = 0; i < 14; i++) {
+        const a = Math.random() * Math.PI * 2, sp = 1.6 + Math.random() * 3.2;
+        app.particles.push({ x: clickPx, y: clickPy, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, r: 3 + Math.random() * 4, life: 0, maxLife: 24, color: col });
+      }
+      updateHUD();
+      if (app.activeLines.length === 0) {
+        app.phase = "won";
+        const stars = app.bumps === 0 ? 3 : app.bumps === 1 ? 2 : 1;
+        app.winsCount += 1;
+        const key = app.mode === "daily" ? "daily-" + todayDateKey() : app.mode;
+        if (app.mode !== "endless") app.stars[key] = Math.max(app.stars[key] || 0, stars);
+        persist();
+        renderLevelStrip();
+        AudioFX.win();
+        setTimeout(() => openWinModal(stars), 380);
+      }
+    } else {
+      // Blocked! Bounce back & lose 1 heart
+      app.bumps += 1;
+      app.hearts = Math.max(0, app.hearts - 1);
+      app.bumpAnims.push({ lineId: line.id, t0: performance.now(), dur: 260 });
+      AudioFX.bump();
+      showToast("Blocked! Clear what's ahead first (-1 ❤️)");
+      updateHUD();
+      if (app.hearts <= 0) {
+        app.phase = "failed";
+        document.getElementById("failStrip").classList.add("show");
+      }
+    }
+  }
+
+  // Rotate cube smoothly to face a given faceId (used by Hint!)
+  function faceRotation(faceId) {
+    if (faceId === 0) return { yaw: 0.22, pitch: -0.22 };
+    if (faceId === 1) return { yaw: Math.PI + 0.22, pitch: -0.22 };
+    if (faceId === 2) return { yaw: -Math.PI / 2 + 0.22, pitch: -0.22 };
+    if (faceId === 3) return { yaw: Math.PI / 2 + 0.22, pitch: -0.22 };
+    if (faceId === 4) return { yaw: 0.22, pitch: 1.15 };
+    return { yaw: 0.22, pitch: -1.15 };
+  }
+
+  // =========================================================================
+  // 8. UI Controls, Level Loading & Modals
+  // =========================================================================
+  function renderLevelStrip() {
+    const wrap = document.getElementById("levelStrip");
+    wrap.innerHTML = "";
+    DEMO_SPECS.forEach(s => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "lvl-pill" + (app.mode === s.id ? " active" : "");
+      const st = app.stars[s.id] || 0;
+      btn.innerHTML = `${s.label}${st ? `<span class="stars-mini">${"★".repeat(st)}</span>` : ""}`;
+      btn.onclick = () => switchMode(s.id);
+      wrap.appendChild(btn);
+    });
+
+    const dBtn = document.createElement("button");
+    dBtn.type = "button";
+    dBtn.className = "lvl-pill" + (app.mode === "daily" ? " active" : "");
+    const dst = app.stars["daily-" + todayDateKey()] || 0;
+    dBtn.innerHTML = `📅 Daily${dst ? `<span class="stars-mini">${"★".repeat(dst)}</span>` : ""}`;
+    dBtn.onclick = () => switchMode("daily");
+    wrap.appendChild(dBtn);
+
+    const eBtn = document.createElement("button");
+    eBtn.type = "button";
+    eBtn.className = "lvl-pill" + (app.mode === "endless" ? " active" : "");
+    eBtn.textContent = "🎲 Endless";
+    eBtn.onclick = () => switchMode("endless");
+    wrap.appendChild(eBtn);
+
+    const lockBtn = document.createElement("button");
+    lockBtn.type = "button";
+    lockBtn.className = "lvl-pill locked";
+    lockBtn.textContent = "Lv 6–150 🔒";
+    lockBtn.onclick = () => openLockedModal(
+      "Unlock All 150 3D Levels on iOS",
+      "You're trying our 5-level web demo! Download Cubed: Loose Ends free on the App Store for 70 free levels right away, scaling up to massive 14×14 cubes and special carved shapes."
+    );
+    wrap.appendChild(lockBtn);
+  }
+
+  function renderThemeGrid() {
+    const wrap = document.getElementById("themeGrid");
+    wrap.innerHTML = "";
+    LOOKS.forEach(l => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "theme-btn" + (l.id === app.lookId ? " active" : "") + (l.locked ? " locked" : "");
+      btn.innerHTML = `<div class="swatches">
+        <span class="swatch" style="background:${l.swatch[0]}"></span>
+        <span class="swatch" style="background:${l.swatch[1]}"></span>
+        <span class="swatch" style="background:${l.swatch[2]}"></span>
+      </div><span>${l.name}${l.locked ? " 🔒" : ""}</span><span class="theme-sub">${l.sub}</span>`;
+      btn.onclick = () => {
+        if (l.locked) {
+          openLockedModal(
+            `${l.name} & 26 Backdrops on iOS`,
+            "Preview 3 backdrop & line-style combos free here on the web — download Cubed: Loose Ends on the App Store to unlock Water, Wood, Rope, Lava, Lightning, and 26 handcrafted backdrops!"
+          );
+          return;
+        }
+        applyLook(l);
+      };
+      wrap.appendChild(btn);
+    });
+  }
+
+  function updateHUD() {
+    document.getElementById("linesLeft").textContent = app.activeLines.length;
+    const hMax = app.level ? app.level.heartsMax : 3;
+    document.getElementById("heartsPill").textContent = "❤️".repeat(app.hearts) + "🖤".repeat(Math.max(0, hMax - app.hearts));
+    document.getElementById("btnSound").classList.toggle("active", app.soundOn);
+    document.getElementById("btnSound").textContent = app.soundOn ? "🔊" : "🔇";
+    document.getElementById("btnGrid").classList.toggle("active", app.gridOn);
+    document.getElementById("btnCB").classList.toggle("active", app.cbOn);
+    document.getElementById("btnHint").disabled = app.phase !== "playing";
+  }
+
+  function loadMode(modeId) {
+    app.mode = modeId;
+    let cfg;
+    if (modeId === "daily") {
+      const key = todayDateKey();
+      cfg = { size: 4, minLen: 2, maxLen: 4, straightBias: 0.62, linesPerFace: 4, wraps: 3, hardMode: false, hearts: 3, seed: hashString("cubed-daily-" + key) };
+      document.getElementById("lvlTitle").textContent = `Daily Puzzle · ${key}`;
+      document.getElementById("lvlSub").textContent = "4×4 Wrapped Cube · Shared daily puzzle";
+    } else if (modeId === "endless") {
+      app.endlessRun += 1;
+      const isHard = app.endlessRun % 3 === 0;
+      const sz = app.endlessRun % 2 === 0 ? 5 : 4;
+      cfg = { size: sz, minLen: 2, maxLen: 4, straightBias: 0.6, linesPerFace: sz === 5 ? 4 : 3, wraps: 3, hardMode: isHard, hearts: isHard ? 4 : 3, seed: (Date.now() ^ (app.endlessRun * 8191)) >>> 0 };
+      document.getElementById("lvlTitle").textContent = `Endless Cube #${app.endlessRun}`;
+      document.getElementById("lvlSub").textContent = `${sz}×${sz} Cube${isHard ? " · Hard Mode" : " · Edge Wraps"}`;
+    } else {
+      const spec = DEMO_SPECS.find(s => s.id === modeId) || DEMO_SPECS[0];
+      cfg = spec;
+      document.getElementById("lvlTitle").textContent = spec.title;
+      document.getElementById("lvlSub").textContent = spec.sub;
+    }
+
+    app.level = generateCubeLevel(cfg);
+    app.activeLines = app.level.lines.slice();
+    app.hearts = app.level.heartsMax;
+    app.bumps = 0;
+    app.phase = "playing";
+    app.hintLineId = null;
+    app.slideAnims = [];
+    app.bumpAnims = [];
+    document.getElementById("failStrip").classList.remove("show");
+    renderLevelStrip();
+    updateHUD();
+  }
+
+  function switchMode(modeId) {
+    document.getElementById("gameModal").classList.remove("open");
+    if (app.phase === "won") {
+      WebAds.runInterstitialThen(
+        app.winsCount,
+        app.lastAdAt,
+        () => { app.lastAdAt = Date.now(); persist(); },
+        () => loadMode(modeId)
+      );
+    } else {
+      loadMode(modeId);
+    }
+  }
+
+  let modalPrimaryFn = null;
+
+  function openWinModal(stars) {
+    const idx = DEMO_SPECS.findIndex(s => s.id === app.mode);
+    const isFinalDemo = app.mode === "lv5";
+    const hasNext = idx >= 0 && idx < DEMO_SPECS.length - 1;
+
+    document.getElementById("modalStars").textContent = "★ ".repeat(stars).trim() + (stars < 3 ? " " + "☆ ".repeat(3 - stars).trim() : "");
+    document.getElementById("modalStats").textContent = app.bumps === 0 ? "Flawless · Zero bumps!" : `${app.bumps} ${app.bumps === 1 ? "bump" : "bumps"} · ${app.hearts} hearts left`;
+
+    const pBtn = document.getElementById("btnModalPrimary");
+    const sBtn = document.getElementById("btnModalStore");
+
+    if (isFinalDemo) {
+      document.getElementById("modalTitle").textContent = "You Cleared All 5 Demo Cubes!";
+      document.getElementById("modalCopy").innerHTML = "Ready for <strong>150 3D levels</strong> scaling up to 14×14 cubes, carved block shapes, and global Daily leaderboards? Grab <strong>Cubed: Loose Ends</strong> free on the App Store.";
+      pBtn.textContent = "🎲 Play Endless Cube";
+      modalPrimaryFn = () => switchMode("endless");
+      sBtn.className = "btn-gold";
+      sBtn.textContent = "📱 Download on App Store";
+    } else if (hasNext) {
+      const next = DEMO_SPECS[idx + 1];
+      document.getElementById("modalTitle").textContent = `${DEMO_SPECS[idx].label} Cleared!`;
+      document.getElementById("modalCopy").textContent = `Next up: ${next.title} (${next.sub}) — or download Cubed: Loose Ends for 70 free levels on iOS.`;
+      pBtn.textContent = `Play ${next.label} →`;
+      modalPrimaryFn = () => switchMode(next.id);
+      sBtn.className = "btn-ghost";
+      sBtn.textContent = "📱 Get iOS App";
+    } else {
+      document.getElementById("modalTitle").textContent = app.mode === "daily" ? "Daily Cube Cleared!" : "Endless Cube Cleared!";
+      document.getElementById("modalCopy").textContent = "Keep spinning endless cubes here, or download Cubed: Loose Ends on the App Store for 150 levels, carved shapes & 26 backdrops.";
+      pBtn.textContent = "🎲 Next Endless Cube";
+      modalPrimaryFn = () => switchMode("endless");
+      sBtn.className = "btn-ghost";
+      sBtn.textContent = "📱 Get iOS App";
+    }
+
+    pBtn.style.display = "inline-flex";
+    WebAds.showModalAdIfEligible(app.winsCount);
+    document.getElementById("gameModal").classList.add("open");
+  }
+
+  function openLockedModal(title, copy) {
+    document.getElementById("modalStars").textContent = "🧊 ⚡ 🔥";
+    document.getElementById("modalStats").textContent = "Cubed: Loose Ends · Free on iPhone & iPad";
+    document.getElementById("modalTitle").textContent = title;
+    document.getElementById("modalCopy").textContent = copy;
+    document.getElementById("btnModalPrimary").style.display = "none";
+    const sBtn = document.getElementById("btnModalStore");
+    sBtn.className = "btn-gold";
+    sBtn.textContent = "Download on the App Store";
+    document.getElementById("modalAdWrap").classList.remove("active");
+    document.getElementById("gameModal").classList.add("open");
+  }
+
+  // Wire buttons
+  document.querySelectorAll(".turn-btn").forEach(btn => {
+    btn.onclick = () => {
+      const r = btn.dataset.rot;
+      app.velYaw = 0; app.velPitch = 0;
+      if (r === "left") { app.targetYaw = app.yaw - Math.PI / 2; app.targetPitch = app.pitch; }
+      else if (r === "right") { app.targetYaw = app.yaw + Math.PI / 2; app.targetPitch = app.pitch; }
+      else if (r === "up") { app.targetYaw = app.yaw; app.targetPitch = Math.min(1.22, app.pitch + 0.85); }
+      else if (r === "down") { app.targetYaw = app.yaw; app.targetPitch = Math.max(-1.22, app.pitch - 0.85); }
+      else { app.targetYaw = 0.52; app.targetPitch = -0.44; }
+    };
+  });
+
+  document.getElementById("btnHint").onclick = () => {
+    if (app.phase !== "playing") return;
+    const freeLine = app.activeLines.find(l => evaluateLine(l).kind === "exits");
+    if (freeLine) {
+      app.hintLineId = freeLine.id;
+      const rot = faceRotation(freeLine.face);
+      app.targetYaw = rot.yaw;
+      app.targetPitch = rot.pitch;
+      showToast("💡 Tap the glowing gold line!");
+    }
+  };
+
+  document.getElementById("btnGrid").onclick = () => { app.gridOn = !app.gridOn; persist(); updateHUD(); };
+  document.getElementById("btnCB").onclick = () => { app.cbOn = !app.cbOn; persist(); updateHUD(); };
+  document.getElementById("btnSound").onclick = () => { app.soundOn = !app.soundOn; persist(); updateHUD(); };
+  document.getElementById("btnReset").onclick = () => loadMode(app.mode);
+  document.getElementById("btnFailRetry").onclick = () => loadMode(app.mode);
+  document.getElementById("btnModalPrimary").onclick = () => { if (modalPrimaryFn) modalPrimaryFn(); };
+  document.getElementById("btnModalClose").onclick = () => document.getElementById("gameModal").classList.remove("open");
+  document.getElementById("gameModal").onclick = (e) => { if (e.target === e.currentTarget) e.currentTarget.classList.remove("open"); };
+
+  window.addEventListener("keydown", (e) => {
+    if (document.getElementById("gameModal").classList.contains("open")) {
+      if (e.key === "Escape") document.getElementById("gameModal").classList.remove("open");
+      return;
+    }
+    if (e.key === "ArrowLeft") { app.targetYaw = app.yaw - Math.PI / 2; app.targetPitch = app.pitch; }
+    else if (e.key === "ArrowRight") { app.targetYaw = app.yaw + Math.PI / 2; app.targetPitch = app.pitch; }
+    else if (e.key === "ArrowUp") { app.targetYaw = app.yaw; app.targetPitch = Math.min(1.22, app.pitch + 0.75); }
+    else if (e.key === "ArrowDown") { app.targetYaw = app.yaw; app.targetPitch = Math.max(-1.22, app.pitch - 0.75); }
+    else if (e.key === "h" || e.key === "H") document.getElementById("btnHint").click();
+    else if (e.key === "r" || e.key === "R") loadMode(app.mode);
+  });
+
+  WebAds.init();
+  syncCanvasResolution();
+  window.addEventListener("resize", syncCanvasResolution);
+  applyLook(activeLook());
+  loadMode("lv1");
+  requestAnimationFrame(render);
+})();
+</script>
+<script src="/assets/nav.js?v=20261216b" defer></script>
+</body>
+</html>

@@ -1,0 +1,2307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Play Free Sliding Block Puzzle Online · Gate Slide</title>
+<meta name="description" content="Try Gate Slide free in your browser: slide colored blocks out through matching gates, unlock sealed doors, and peel frosted shells. 250 boards on iPhone &amp; iPad.">
+<link rel="canonical" href="https://guidnic.com/gate-slide/play/">
+<meta name="apple-itunes-app" content="app-id=6844095977">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Guidnic Gaming">
+<meta property="og:title" content="Play Free Sliding Block Puzzle Online · Gate Slide">
+<meta property="og:description" content="Drag colored blocks across the board and out through matching gates. Try 5 solver-checked boards + a Daily Gate free in your browser.">
+<meta property="og:url" content="https://guidnic.com/gate-slide/play/">
+<meta property="og:image" content="https://guidnic.com/assets/og/gate-slide.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://guidnic.com/assets/og/gate-slide.jpg">
+<link rel="icon" href="/assets/icons/gate-slide-264.jpg" type="image/jpeg">
+<link rel="apple-touch-icon" href="/assets/icons/gate-slide-264.jpg">
+<meta name="google-adsense-account" content="ca-pub-3165209388120341">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3165209388120341"
+     crossorigin="anonymous"></script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"VideoGame","name":"Gate Slide: Block Escape","url":"https://guidnic.com/gate-slide/play/","description":"Calm sliding block puzzle in your browser. Drag colored blocks out through matching gates with true optimal Par and zero timers.","genre":["Puzzle","Logic","Board game"],"gamePlatform":["Web browser","iPhone","iPad"],"applicationCategory":"Game","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"publisher":{"@type":"Organization","name":"Guidnic Gaming","url":"https://guidnic.com/"},"sameAs":["https://apps.apple.com/us/app/gate-slide-block-escape/id6844095977"]}
+</script>
+<style>
+  :root {
+    --navy: #14233a;
+    --bg-top: #162640;
+    --bg-bot: #0B1322;
+    --frame: #223656;
+    --well: #0E182B;
+    --grid-line: #243A5E;
+    --accent: #F2A51F;
+    --ink: #FBF7F0;
+    --muted: rgba(251, 247, 240, 0.68);
+    --card-bg: rgba(255, 255, 255, 0.07);
+    --card-border: rgba(255, 255, 255, 0.14);
+    --font-ui: -apple-system, BlinkMacSystemFont, "SF Pro Rounded", "SF Pro Text", system-ui, "Segoe UI", sans-serif;
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: var(--font-ui);
+    color: var(--ink);
+    background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bot) 100%);
+    line-height: 1.5;
+    transition: background 0.35s ease, color 0.25s ease;
+  }
+
+  /* Top Guidnic Brand Bar (matches Brass Bookmark, Tide Deck & Tik Tak Twist) */
+  .site-bar {
+    width: 100%;
+    background: #14233a;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    color: #fbf7f0;
+    padding: 11px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    position: sticky;
+    top: 0;
+    z-index: 40;
+  }
+  .site-bar a { color: #fbf7f0; text-decoration: none; font-size: 0.86rem; opacity: 0.88; }
+  .site-bar a:hover { opacity: 1; text-decoration: underline; }
+  .site-brand {
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    opacity: 1 !important;
+    font-size: 0.96rem !important;
+  }
+  .site-brand img {
+    width: 28px;
+    height: 28px;
+    border-radius: 7px;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+  }
+  .site-links { display: flex; gap: 15px; align-items: center; flex-wrap: wrap; }
+  .ios-pill {
+    background: linear-gradient(135deg, #f5be4f, #e35d3f);
+    color: #14100d !important;
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-weight: 800;
+    font-size: 0.80rem !important;
+    opacity: 1 !important;
+    text-decoration: none !important;
+    box-shadow: 0 2px 10px rgba(242, 165, 31, 0.28);
+    transition: transform 0.12s ease;
+  }
+  .ios-pill:hover { transform: translateY(-1px); }
+
+  .container {
+    max-width: 1040px;
+    margin: 0 auto;
+    padding: 20px 16px 48px;
+  }
+
+  /* Compact Hero */
+  .hero {
+    text-align: center;
+    max-width: 690px;
+    margin: 0 auto 20px;
+  }
+  .hero-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.74rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--accent);
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    padding: 4px 12px;
+    border-radius: 999px;
+    margin-bottom: 8px;
+  }
+  .hero h1 {
+    font-size: clamp(1.65rem, 3.8vw, 2.28rem);
+    margin: 0 0 6px;
+    line-height: 1.12;
+    letter-spacing: -0.02em;
+  }
+  .hero p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.94rem;
+  }
+
+  /* Main 2-Column Layout */
+  .demo-grid {
+    display: grid;
+    grid-template-columns: minmax(310px, 530px) minmax(290px, 1fr);
+    gap: 22px;
+    align-items: start;
+    justify-content: center;
+  }
+  @media (max-width: 880px) {
+    .demo-grid { grid-template-columns: 1fr; max-width: 520px; margin: 0 auto; }
+  }
+
+  .panel {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 22px;
+    padding: 15px;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.24);
+    backdrop-filter: blur(10px);
+  }
+
+  /* Level & Mode Pills */
+  .level-strip {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+  .lvl-pill {
+    appearance: none;
+    border: 1px solid var(--card-border);
+    background: var(--card-bg);
+    color: var(--ink);
+    border-radius: 11px;
+    padding: 6px 10px;
+    font-family: var(--font-ui);
+    font-size: 0.76rem;
+    font-weight: 800;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: background 0.14s ease, border-color 0.14s ease, transform 0.1s ease;
+  }
+  .lvl-pill:hover { transform: translateY(-1px); border-color: var(--accent); }
+  .lvl-pill.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #14100d;
+    box-shadow: 0 3px 12px rgba(242, 165, 31, 0.3);
+  }
+  .lvl-pill.locked {
+    border-style: dashed;
+    opacity: 0.78;
+  }
+  .lvl-pill .stars-mini {
+    font-size: 0.72rem;
+    letter-spacing: -1px;
+  }
+
+  /* Top Game HUD */
+  .hud-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+  }
+  .chapter-info {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+  }
+  .chapter-name {
+    font-size: 0.96rem;
+    font-weight: 800;
+  }
+  .chapter-sub {
+    font-size: 0.74rem;
+    color: var(--muted);
+    font-weight: 700;
+  }
+  .hud-stats {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .stat-pill {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 999px;
+    padding: 4px 11px;
+    font-size: 0.78rem;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+  }
+  .stat-pill strong { color: var(--accent); }
+  .icon-btn {
+    appearance: none;
+    border: 1px solid var(--card-border);
+    background: var(--card-bg);
+    color: var(--ink);
+    border-radius: 10px;
+    padding: 5px 9px;
+    font-family: var(--font-ui);
+    font-size: 0.76rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .icon-btn.active {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  /* Coach strip */
+  .coach-strip {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 12px;
+    padding: 8px 11px;
+    font-size: 0.79rem;
+    color: var(--muted);
+    margin-bottom: 11px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .coach-strip strong { color: var(--ink); }
+
+  /* Canvas Board Container */
+  .board-wrap {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    max-width: 480px;
+    margin: 0 auto;
+    border-radius: 22px;
+    overflow: hidden;
+    box-shadow: 0 18px 36px rgba(0, 0, 0, 0.34);
+  }
+  canvas#board {
+    width: 100%;
+    height: 100%;
+    display: block;
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+  }
+  canvas#board.dragging { cursor: grabbing; }
+
+  .toast-banner {
+    position: absolute;
+    left: 50%;
+    top: 12px;
+    transform: translate(-50%, -8px) scale(0.94);
+    background: rgba(14, 24, 43, 0.92);
+    border: 1.5px solid var(--accent);
+    color: #fff;
+    font-weight: 800;
+    font-size: 0.84rem;
+    padding: 6px 14px;
+    border-radius: 999px;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.18s ease, transform 0.2s ease;
+    white-space: nowrap;
+    z-index: 10;
+  }
+  .toast-banner.show {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+  }
+
+  /* Action Dock */
+  .action-dock {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin-top: 12px;
+  }
+  .dock-btn {
+    appearance: none;
+    border: 1px solid var(--card-border);
+    background: var(--card-bg);
+    color: var(--ink);
+    border-radius: 13px;
+    padding: 9px 6px;
+    font-family: var(--font-ui);
+    font-size: 0.78rem;
+    font-weight: 800;
+    cursor: pointer;
+    transition: transform 0.1s ease, border-color 0.14s ease;
+  }
+  .dock-btn:hover:not(:disabled) { border-color: var(--accent); transform: translateY(-1px); }
+  .dock-btn:disabled { opacity: 0.38; cursor: not-allowed; }
+  .dock-btn.active { border-color: var(--accent); color: var(--accent); }
+
+  /* Right Sidebar */
+  .side-col {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .side-kicker {
+    font-size: 0.70rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: var(--accent);
+    margin-bottom: 9px;
+  }
+
+  /* Theme Preview Picker (3 Free + 3 Locked Teasers) */
+  .theme-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 7px;
+  }
+  .theme-btn {
+    appearance: none;
+    border: 1.5px solid var(--card-border);
+    background: var(--card-bg);
+    color: var(--ink);
+    border-radius: 12px;
+    padding: 8px 9px;
+    font-family: var(--font-ui);
+    font-size: 0.75rem;
+    font-weight: 800;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 5px;
+    transition: border-color 0.14s ease, transform 0.1s ease;
+  }
+  .theme-btn:hover { transform: translateY(-1px); border-color: var(--accent); }
+  .theme-btn.active {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px rgba(242, 165, 31, 0.24);
+  }
+  .theme-btn.locked { opacity: 0.72; border-style: dashed; }
+  .swatches { display: flex; gap: 4px; }
+  .swatch { width: 13px; height: 13px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.35); }
+
+  /* App Store Funnel Card */
+  .appstore-cta {
+    background: linear-gradient(160deg, #14233a 0%, #0b1628 100%);
+    border: 1.5px solid rgba(242, 165, 31, 0.44);
+    border-radius: 22px;
+    padding: 18px;
+    color: #fbf7f0;
+    box-shadow: 0 14px 32px rgba(0, 0, 0, 0.34);
+  }
+  .appstore-head {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    margin-bottom: 10px;
+  }
+  .appstore-head img {
+    width: 52px;
+    height: 52px;
+    border-radius: 13px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+    flex-shrink: 0;
+  }
+  .appstore-cta h2 {
+    margin: 0 0 2px;
+    font-size: 1.08rem;
+    color: #f7c96a;
+    line-height: 1.2;
+  }
+  .appstore-sub {
+    font-size: 0.74rem;
+    color: #a8bbd4;
+    font-weight: 700;
+  }
+  .appstore-cta p {
+    margin: 0 0 13px;
+    font-size: 0.83rem;
+    color: #d7e2f0;
+    line-height: 1.5;
+  }
+  .btn-gold {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 11px 18px;
+    border-radius: 13px;
+    font-family: var(--font-ui);
+    font-weight: 800;
+    font-size: 0.89rem;
+    color: #14100d;
+    text-decoration: none;
+    border: none;
+    cursor: pointer;
+    background: linear-gradient(135deg, #f7b93e, #e35d3f);
+    box-shadow: 0 4px 14px rgba(242, 165, 31, 0.3);
+    transition: transform 0.12s ease;
+  }
+  .btn-gold.full { width: 100%; }
+  .btn-gold:hover { transform: translateY(-1px); }
+  .btn-ghost {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 10px 14px;
+    border-radius: 12px;
+    font-family: var(--font-ui);
+    font-weight: 800;
+    font-size: 0.83rem;
+    color: #fbf7f0;
+    text-decoration: none;
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    cursor: pointer;
+  }
+  .btn-ghost:hover { background: rgba(255, 255, 255, 0.18); }
+
+  .locked-list {
+    margin: 12px 0 0;
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.06);
+    font-size: 0.78rem;
+    color: #d7e2f0;
+  }
+  .locked-list div { padding: 3px 0; }
+
+  .rules-mini {
+    font-size: 0.80rem;
+    color: var(--muted);
+    margin: 0;
+    padding-left: 16px;
+  }
+  .rules-mini li { margin-bottom: 5px; }
+  .rules-mini strong { color: var(--ink); }
+
+  /* Quiet AdSense Containers (Brass Bookmark / Tide Deck / Tik Tak Twist 3-Layer Pattern) */
+  .ad-slot-wrap {
+    display: none;
+    padding: 10px 10px 12px;
+    border-radius: 16px;
+    border: 1px solid var(--card-border);
+    background: var(--card-bg);
+    text-align: center;
+  }
+  .ad-slot-wrap.active { display: block; }
+  .ad-slot-label {
+    font-size: 0.62rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+  .modal-ad-wrap {
+    display: none;
+    margin: 14px 0 16px;
+    padding: 10px;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(8, 14, 26, 0.55);
+  }
+  .modal-ad-wrap.active { display: block; }
+
+  /* Modal */
+  .modal-bg {
+    position: fixed;
+    inset: 0;
+    background: rgba(5, 10, 20, 0.68);
+    backdrop-filter: blur(6px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 80;
+  }
+  .modal-bg.open { display: flex; }
+  .modal {
+    background: linear-gradient(170deg, #1b2d4a 0%, #0e192b 100%);
+    border: 1.5px solid #f2a51f;
+    border-radius: 22px;
+    max-width: 430px;
+    width: 100%;
+    padding: 24px 22px;
+    text-align: center;
+    color: #fbf7f0;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+  }
+  .modal-stars {
+    font-size: 2rem;
+    letter-spacing: 4px;
+    color: #f5c758;
+    margin-bottom: 4px;
+  }
+  .modal-stats {
+    font-size: 0.76rem;
+    font-weight: 800;
+    color: #f7c96a;
+    background: rgba(242, 165, 31, 0.14);
+    border: 1px solid rgba(242, 165, 31, 0.34);
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 999px;
+    margin-bottom: 8px;
+  }
+  .modal h2 { margin: 4px 0 8px; font-size: 1.36rem; }
+  .modal p { margin: 0 0 15px; font-size: 0.87rem; color: #c7d6ea; }
+  .modal-actions {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  footer.play-footer {
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.81rem;
+    margin-top: 34px;
+  }
+  footer.play-footer a { color: var(--accent); text-decoration: none; }
+  footer.play-footer a:hover { text-decoration: underline; }
+</style>
+</head>
+<body>
+  <header class="site-bar">
+    <a class="site-brand" href="/gate-slide/">
+      <img src="/assets/icons/gate-slide-264.jpg" alt="Gate Slide app icon" width="28" height="28">
+      <span>Gate Slide <span style="opacity:0.65;font-weight:500;">· Guidnic Gaming</span></span>
+    </a>
+    <nav class="site-links">
+      <a href="/gate-slide/">About</a>
+      <a href="/gate-slide/support.html">Support</a>
+      <a href="/gate-slide/privacy.html">Privacy</a>
+      <a href="/website-privacy.html">Site Privacy</a>
+      <a href="https://apps.apple.com/us/app/gate-slide-block-escape/id6844095977" target="_blank" rel="noopener" class="ios-pill">Download on App Store</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <span class="hero-kicker">Free Web Demo · 5 Solver-Checked Boards + Daily Gate</span>
+      <h1>Slide Every Colored Block Out Its Matching Gate.</h1>
+      <p>Drag blocks across the board, unlock sealed doors with keys, and peel frosted shells — no timers, no lives, true optimal Par. Then play all <strong>250 boards</strong> on iPhone &amp; iPad.</p>
+    </section>
+
+    <div class="demo-grid">
+      <!-- LEFT: Playable Gate Slide Board -->
+      <section class="panel">
+        <div class="level-strip" id="levelStrip" aria-label="Demo boards"></div>
+
+        <div class="hud-top">
+          <div class="chapter-info">
+            <span class="chapter-name" id="chapterName">Timber Yard · Board 1</span>
+            <span class="chapter-sub" id="chapterSub">Classic Gates · Clear every block</span>
+          </div>
+          <div class="hud-stats">
+            <span class="stat-pill">Moves <strong id="movesVal">0</strong></span>
+            <span class="stat-pill">Par <strong id="parVal">4</strong></span>
+            <button class="icon-btn active" id="btnSound" type="button" title="Toggle sound">🔊</button>
+          </div>
+        </div>
+
+        <div class="coach-strip" id="coachStrip">
+          <span id="coachText"><strong>Drag a block</strong> along open lanes and push it straight out through its matching colored gate!</span>
+        </div>
+
+        <div class="board-wrap">
+          <div class="toast-banner" id="toastBanner">Gate Unlocked!</div>
+          <canvas id="board" width="760" height="760" aria-label="Gate Slide puzzle board"></canvas>
+        </div>
+
+        <div class="action-dock">
+          <button class="dock-btn" id="btnUndo" type="button">↩ Undo</button>
+          <button class="dock-btn" id="btnHint" type="button">💡 Hint</button>
+          <button class="dock-btn" id="btnSymbols" type="button" title="Toggle colorblind shape emblems">◆ Symbols</button>
+          <button class="dock-btn" id="btnReset" type="button">↻ Reset</button>
+        </div>
+      </section>
+
+      <!-- RIGHT: Theme Preview, App Store Funnel & Quiet AdSense Slot -->
+      <aside class="side-col">
+        <section class="panel">
+          <div class="side-kicker">Preview Board Themes (3 of 21)</div>
+          <div class="theme-grid" id="themeGrid"></div>
+        </section>
+
+        <section class="appstore-cta" id="download-ios">
+          <div class="appstore-head">
+            <img src="/assets/icons/gate-slide-264.jpg" alt="Gate Slide app icon" width="52" height="52">
+            <div>
+              <h2>Get Full Gate Slide on iOS</h2>
+              <div class="appstore-sub">Free on iPhone &amp; iPad · 75 free boards</div>
+            </div>
+          </div>
+          <p>Solve all <strong>250 solver-checked boards</strong> across 10 handcrafted chapters, tackle the free <strong>Daily Gate</strong> with calendar streaks, and collect <strong>21 tactile board themes</strong>. Zero timers, free Undo, iCloud sync, optional one-time Pro ($4.99) &amp; No Ads ($4.99).</p>
+          <a class="btn-gold full" href="https://apps.apple.com/us/app/gate-slide-block-escape/id6844095977" target="_blank" rel="noopener">Download on the App Store</a>
+          <div class="locked-list">
+            <div>🔒 <strong>Chapters 1–3 (75 boards):</strong> Free right away on iOS</div>
+            <div>🔒 <strong>Chapters 6–10:</strong> Glacier Court (Ice), Prism Vault, Grand Clockwork (7×7) &amp; Crown Gate</div>
+            <div>🔒 <strong>18 More Themes:</strong> Walnut &amp; Brass, Neon Arcade, Kyoto Hinoki &amp; Gatekeeper Gold</div>
+            <div>🔒 <strong>Daily Gate &amp; Game Center:</strong> Streaks, leaderboards &amp; offline play</div>
+          </div>
+        </section>
+
+        <!-- Quiet Sidebar AdSense Display Slot (hidden until WEB_ADS.sidebarSlotId is configured) -->
+        <div class="ad-slot-wrap" id="sidebarAdWrap" aria-label="Advertisement">
+          <div class="ad-slot-label">Advertisement</div>
+          <div id="sidebarAdMount"></div>
+        </div>
+
+        <section class="panel">
+          <div class="side-kicker">How Gate Slide Works</div>
+          <ul class="rules-mini">
+            <li><strong>Drag to slide:</strong> Grab any block and slide it through open cells; push it onto its matching colored edge gate to exit.</li>
+            <li><strong>Rails, Keys &amp; Frost:</strong> Rail blocks only slide along their groove (`⇄`/`⇅`). Exit a <strong>🔑 Key</strong> block to unbolt sealed gates. Slide a <strong>Frosted</strong> block to its outer color gate to peel its shell!</li>
+            <li><strong>Match Par for ★★★:</strong> Free Undo always — press <code>Z</code> to undo or <code>R</code> to reset.</li>
+          </ul>
+        </section>
+      </aside>
+    </div>
+
+    <footer class="play-footer">
+      <strong>Gate Slide</strong> · Guidnic LLC · <em>"Small games, made with care."</em> ·
+      <a href="/gate-slide/">About Gate Slide</a> ·
+      <a href="/gate-slide/support.html">Support</a> ·
+      <a href="/gate-slide/privacy.html">App Privacy</a> ·
+      <a href="/website-privacy.html">Website Privacy</a>
+    </footer>
+  </main>
+
+  <!-- Board Cleared / Demo Complete / Locked Feature Modal -->
+  <div class="modal-bg" id="gameModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal">
+      <div class="modal-stars" id="modalStars">★ ★ ★</div>
+      <div class="modal-stats" id="modalStats"></div>
+      <h2 id="modalTitle">Board Cleared!</h2>
+      <p id="modalCopy"></p>
+      <div class="modal-ad-wrap" id="modalAdWrap" aria-label="Advertisement">
+        <div class="ad-slot-label">Advertisement</div>
+        <div id="modalAdMount"></div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn-gold" id="btnModalPrimary" type="button">Next Board →</button>
+        <a class="btn-ghost" id="btnModalStore" href="https://apps.apple.com/us/app/gate-slide-block-escape/id6844095977" target="_blank" rel="noopener">Get iOS App</a>
+        <button class="btn-ghost" id="btnModalClose" type="button">Close</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+(() => {
+  "use strict";
+
+  // =========================================================================
+  // 1. 3-Layer Web Ads Manager (Mirrors Brass Bookmark, Tide Deck & Tik Tak Twist)
+  // =========================================================================
+  const WEB_ADS = {
+    publisherId: "ca-pub-3165209388120341",
+    enabled: true,
+    h5GamesEnabled: false,
+    sidebarSlotId: "",
+    betweenGamesSlotId: "",
+    firstInterstitialAfterBoards: 2, // Board 1 is 100% ad-free honeymoon
+    interstitialCooldownMs: 180000   // 3-minute minimum cooldown
+  };
+
+  const WebAds = (() => {
+    let initialized = false;
+    let sidebarMounted = false;
+    let modalSlotMounted = false;
+
+    function init() {
+      if (!WEB_ADS.enabled || initialized) return;
+      initialized = true;
+      window.adsbygoogle = window.adsbygoogle || [];
+      window.adBreak = window.adConfig = function (o) { window.adsbygoogle.push(o); };
+      if (WEB_ADS.h5GamesEnabled) {
+        try { window.adConfig({ preloadAdBreaks: "on", sound: "on" }); } catch {}
+      }
+      mountSidebarAd();
+    }
+
+    function mountAdUnit(mountId, wrapId, slotId) {
+      if (!WEB_ADS.enabled || !slotId) return;
+      const wrap = document.getElementById(wrapId);
+      const mount = document.getElementById(mountId);
+      if (!wrap || !mount) return;
+      wrap.classList.add("active");
+      mount.innerHTML = "";
+      const ins = document.createElement("ins");
+      ins.className = "adsbygoogle";
+      ins.style.display = "block";
+      ins.setAttribute("data-ad-client", WEB_ADS.publisherId);
+      ins.setAttribute("data-ad-slot", slotId);
+      ins.setAttribute("data-ad-format", "auto");
+      ins.setAttribute("data-full-width-responsive", "true");
+      mount.appendChild(ins);
+      try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch {}
+    }
+
+    function mountSidebarAd() {
+      if (sidebarMounted || !WEB_ADS.enabled || !WEB_ADS.sidebarSlotId) return;
+      sidebarMounted = true;
+      mountAdUnit("sidebarAdMount", "sidebarAdWrap", WEB_ADS.sidebarSlotId);
+    }
+
+    function showModalAdIfEligible(solvedCount) {
+      const wrap = document.getElementById("modalAdWrap");
+      if (!wrap) return;
+      if (!WEB_ADS.enabled || WEB_ADS.h5GamesEnabled || !WEB_ADS.betweenGamesSlotId || solvedCount < WEB_ADS.firstInterstitialAfterBoards) {
+        wrap.classList.remove("active");
+        return;
+      }
+      if (!modalSlotMounted) {
+        modalSlotMounted = true;
+        mountAdUnit("modalAdMount", "modalAdWrap", WEB_ADS.betweenGamesSlotId);
+      } else {
+        wrap.classList.add("active");
+      }
+    }
+
+    function runInterstitialThen(solvedCount, lastAdAt, onMarkAd, nextFn) {
+      if (!WEB_ADS.enabled || !WEB_ADS.h5GamesEnabled || solvedCount < WEB_ADS.firstInterstitialAfterBoards || (Date.now() - lastAdAt) < WEB_ADS.interstitialCooldownMs || typeof window.adBreak !== "function" || app.adBusy) {
+        nextFn();
+        return;
+      }
+      app.adBusy = true;
+      let done = false;
+      const finish = (shown) => {
+        if (done) return;
+        done = true;
+        app.adBusy = false;
+        if (shown) onMarkAd();
+        nextFn();
+      };
+      const safety = setTimeout(() => finish(false), 3500);
+      try {
+        window.adBreak({
+          type: "next",
+          name: "between-boards",
+          beforeAd: () => clearTimeout(safety),
+          afterAd: () => { clearTimeout(safety); finish(true); },
+          adBreakDone: (info) => { clearTimeout(safety); finish(Boolean(info && info.breakStatus === "viewed")); }
+        });
+      } catch {
+        clearTimeout(safety);
+        finish(false);
+      }
+    }
+
+    return { init, showModalAdIfEligible, runInterstitialThen };
+  })();
+
+  // =========================================================================
+  // 2. Procedural Board Themes (Exact hex palettes from ios/GateSlide/Theme.swift)
+  // =========================================================================
+  const THEMES = [
+    {
+      id: "workshopSlate", name: "Workshop Slate", locked: false, isLight: false,
+      bgTop: "#162640", bgBot: "#0B1322", frame: "#223656", well: "#0E182B",
+      gridLine: "#243A5E", accent: "#F2A51F", ink: "#FBF7F0",
+      palette: ["#E35D3F", "#F2A51F", "#2EC4B6", "#4D8BFF", "#B370F7", "#62C370"]
+    },
+    {
+      id: "seaGlass", name: "Harbor Sea Glass", locked: false, isLight: false,
+      bgTop: "#0F2B38", bgBot: "#081822", frame: "#1B4354", well: "#0B202C",
+      gridLine: "#214F63", accent: "#66E0D0", ink: "#F2FBF9",
+      palette: ["#F27D63", "#F4C95D", "#48D1C4", "#58A6FF", "#C490F0", "#7FD68A"]
+    },
+    {
+      id: "kintsugi", name: "Porcelain Kintsugi", locked: false, isLight: true,
+      bgTop: "#F9F5EE", bgBot: "#ECE3D3", frame: "#C8A55C", well: "#F3ECE0",
+      gridLine: "#D9C8A6", accent: "#B88B2E", ink: "#26201A",
+      palette: ["#C94F42", "#D99D2B", "#2B948C", "#3A6AB0", "#8F5699", "#5A9660"]
+    },
+    {
+      id: "walnutBrass", name: "Walnut & Brass", locked: true,
+      frame: "#4A3122", palette: ["#D9593D", "#E6AD45", "#3BA699"]
+    },
+    {
+      id: "neonArcade", name: "Neon Arcade", locked: true,
+      frame: "#261B4A", palette: ["#FF4D6D", "#FFB703", "#00F5D4"]
+    },
+    {
+      id: "gatekeeperGold", name: "Gatekeeper Gold", locked: true,
+      frame: "#4A3A17", palette: ["#E0475A", "#F2C14E", "#2FBF8F"]
+    }
+  ];
+
+  // =========================================================================
+  // 3. Procedural Web Audio (Tactile Wooden Slide, Gate Chime & Unlock SFX)
+  // =========================================================================
+  const AudioFX = (() => {
+    let ctx = null;
+    function getCtx() {
+      if (!app.soundOn) return null;
+      if (!ctx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) ctx = new AC();
+      }
+      if (ctx && ctx.state === "suspended") ctx.resume().catch(() => {});
+      return ctx;
+    }
+    function tone(freq, dur, type = "sine", vol = 0.08, delay = 0) {
+      const c = getCtx();
+      if (!c) return;
+      const t = c.currentTime + delay;
+      const osc = c.createOscillator();
+      const g = c.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, t);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(vol, t + 0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      osc.connect(g); g.connect(c.destination);
+      osc.start(t); osc.stop(t + dur + 0.02);
+    }
+    return {
+      slide() { tone(260, 0.07, "triangle", 0.06); },
+      exit() { tone(523.25, 0.14, "triangle", 0.09); tone(783.99, 0.16, "sine", 0.07, 0.05); },
+      peel() { tone(660, 0.12, "sine", 0.08); tone(987.77, 0.14, "triangle", 0.06, 0.04); },
+      unlock() { [440, 554.37, 659.25, 880].forEach((f, i) => tone(f, 0.16, "triangle", 0.07, i * 0.045)); },
+      win() { [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone(f, 0.28, "triangle", 0.09, i * 0.08)); }
+    };
+  })();
+
+  // =========================================================================
+  // 4. Gate Slide Engine + Exact Optimal A* Solver (Ported from Engine.swift)
+  // =========================================================================
+  const SHAPES = {
+    single: [[0,0]],
+    h2: [[0,0],[1,0]],
+    v2: [[0,0],[0,1]],
+    h3: [[0,0],[1,0],[2,0]],
+    v3: [[0,0],[0,1],[0,2]],
+    sq2: [[0,0],[1,0],[0,1],[1,1]],
+    lNE: [[0,0],[0,1],[1,1]],
+    lNW: [[1,0],[0,1],[1,1]],
+    lSE: [[0,0],[1,0],[0,1]],
+    lSW: [[0,0],[1,0],[1,1]]
+  };
+
+  // Edge sides: 0=top, 1=right, 2=bottom, 3=left
+  const SIDE_DX = [0, 1, 0, -1];
+  const SIDE_DY = [-1, 0, 1, 0];
+
+  function cloneBoard(b) {
+    return {
+      width: b.width,
+      height: b.height,
+      pillars: b.pillars.slice(),
+      gates: b.gates,
+      blocks: b.blocks.map(bl => ({ ...bl })),
+      keysUnlocked: b.keysUnlocked
+    };
+  }
+
+  function blockCells(bl, ox, oy) {
+    const x0 = ox === undefined ? bl.x : ox;
+    const y0 = oy === undefined ? bl.y : oy;
+    const offs = SHAPES[bl.shape];
+    const out = new Array(offs.length);
+    for (let i = 0; i < offs.length; i++) out[i] = [x0 + offs[i][0], y0 + offs[i][1]];
+    return out;
+  }
+
+  function occupiedSet(b, excludeId) {
+    const occ = new Uint8Array(b.width * b.height);
+    for (let i = 0; i < b.pillars.length; i++) {
+      occ[b.pillars[i][1] * b.width + b.pillars[i][0]] = 1;
+    }
+    for (let i = 0; i < b.blocks.length; i++) {
+      const bl = b.blocks[i];
+      if (bl.id === excludeId) continue;
+      const offs = SHAPES[bl.shape];
+      for (let j = 0; j < offs.length; j++) {
+        occ[(bl.y + offs[j][1]) * b.width + (bl.x + offs[j][0])] = 1;
+      }
+    }
+    return occ;
+  }
+
+  function canPlace(b, bl, ox, oy, occ) {
+    const offs = SHAPES[bl.shape];
+    for (let i = 0; i < offs.length; i++) {
+      const x = ox + offs[i][0], y = oy + offs[i][1];
+      if (x < 0 || y < 0 || x >= b.width || y >= b.height) return false;
+      if (occ[y * b.width + x]) return false;
+    }
+    return true;
+  }
+
+  function isPathClearToEdge(b, cells, side, occ) {
+    const dx = SIDE_DX[side], dy = SIDE_DY[side];
+    for (let i = 0; i < cells.length; i++) {
+      let x = cells[i][0] + dx, y = cells[i][1] + dy;
+      while (x >= 0 && y >= 0 && x < b.width && y < b.height) {
+        if (occ[y * b.width + x]) return false;
+        x += dx; y += dy;
+      }
+    }
+    return true;
+  }
+
+  function matchingExitGate(b, bl, ox, oy, occ) {
+    const cells = blockCells(bl, ox, oy);
+    for (let i = 0; i < b.gates.length; i++) {
+      const g = b.gates[i];
+      if (g.color !== bl.color) continue;
+      if (g.locked && !b.keysUnlocked) continue;
+      const isHorizEdge = g.side === 0 || g.side === 2;
+      if (bl.rail === "h" && isHorizEdge) continue;
+      if (bl.rail === "v" && !isHorizEdge) continue;
+
+      if (g.side === 0) {
+        if (!cells.some(c => c[1] === 0)) continue;
+        if (!cells.every(c => c[0] >= g.start && c[0] < g.start + g.span)) continue;
+        if (isPathClearToEdge(b, cells, 0, occ)) return g;
+      } else if (g.side === 2) {
+        if (!cells.some(c => c[1] === b.height - 1)) continue;
+        if (!cells.every(c => c[0] >= g.start && c[0] < g.start + g.span)) continue;
+        if (isPathClearToEdge(b, cells, 2, occ)) return g;
+      } else if (g.side === 3) {
+        if (!cells.some(c => c[0] === 0)) continue;
+        if (!cells.every(c => c[1] >= g.start && c[1] < g.start + g.span)) continue;
+        if (isPathClearToEdge(b, cells, 3, occ)) return g;
+      } else {
+        if (!cells.some(c => c[0] === b.width - 1)) continue;
+        if (!cells.every(c => c[1] >= g.start && c[1] < g.start + g.span)) continue;
+        if (isPathClearToEdge(b, cells, 1, occ)) return g;
+      }
+    }
+    return null;
+  }
+
+  function blockDirs(bl) {
+    if (bl.rail === "h") return [[1,0],[-1,0]];
+    if (bl.rail === "v") return [[0,1],[0,-1]];
+    return [[1,0],[-1,0],[0,1],[0,-1]];
+  }
+
+  function reachableMap(b, bl) {
+    const occ = occupiedSet(b, bl.id);
+    const dirs = blockDirs(bl);
+    const visited = new Map();
+    const key = (x, y) => y * b.width + x;
+    visited.set(key(bl.x, bl.y), [bl.x, bl.y]);
+    const q = [[bl.x, bl.y]];
+    let head = 0;
+    while (head < q.length) {
+      const [cx, cy] = q[head++];
+      for (let i = 0; i < dirs.length; i++) {
+        const nx = cx + dirs[i][0], ny = cy + dirs[i][1];
+        const k = key(nx, ny);
+        if (!visited.has(k) && canPlace(b, bl, nx, ny, occ)) {
+          visited.set(k, [nx, ny]);
+          q.push([nx, ny]);
+        }
+      }
+    }
+    return { visited, occ };
+  }
+
+  function validMovesFor(b, bl) {
+    const { visited, occ } = reachableMap(b, bl);
+    const results = [];
+    let exitMove = null;
+    for (const [cx, cy] of visited.values()) {
+      if (!exitMove) {
+        const g = matchingExitGate(b, bl, cx, cy, occ);
+        if (g) exitMove = { blockId: bl.id, x: cx, y: cy, exitGateId: g.id };
+      }
+      if (cx !== bl.x || cy !== bl.y) {
+        results.push({ blockId: bl.id, x: cx, y: cy, exitGateId: null });
+      }
+    }
+    if (exitMove) results.unshift(exitMove);
+    return results;
+  }
+
+  function applyMove(b, mv) {
+    const idx = b.blocks.findIndex(x => x.id === mv.blockId);
+    if (idx < 0) return null;
+    const next = cloneBoard(b);
+    const bl = next.blocks[idx];
+    let exitedBlock = null, peeledBlock = null, unlockedGates = false, exitGate = null;
+
+    if (mv.exitGateId !== null && mv.exitGateId !== undefined) {
+      exitGate = next.gates.find(g => g.id === mv.exitGateId) || null;
+      if (bl.innerColor !== null && bl.innerColor !== undefined) {
+        bl.x = mv.x; bl.y = mv.y;
+        bl.color = bl.innerColor;
+        bl.innerColor = null;
+        peeledBlock = { ...bl };
+      } else {
+        const wasKey = Boolean(bl.isKey);
+        exitedBlock = { ...bl, x: mv.x, y: mv.y };
+        next.blocks.splice(idx, 1);
+        if (wasKey && !next.keysUnlocked) {
+          next.keysUnlocked = true;
+          unlockedGates = true;
+        }
+      }
+    } else {
+      bl.x = mv.x; bl.y = mv.y;
+    }
+
+    return { board: next, exitedBlock, peeledBlock, unlockedGates, exitGate };
+  }
+
+  // Exact optimal A* solver (with weighted option for instant hints)
+  function boardKey(b) {
+    let s = b.keysUnlocked ? "1|" : "0|";
+    for (let i = 0; i < b.blocks.length; i++) {
+      const bl = b.blocks[i];
+      s += `${bl.id}:${bl.x},${bl.y},${bl.innerColor !== null && bl.innerColor !== undefined ? 1 : 0};`;
+    }
+    return s;
+  }
+
+  function heuristic(b) {
+    let h = b.blocks.length;
+    for (let i = 0; i < b.blocks.length; i++) {
+      if (b.blocks[i].innerColor !== null && b.blocks[i].innerColor !== undefined) h++;
+    }
+    return h;
+  }
+
+  function solveBoard(start, maxStates = 4500, weight = 1) {
+    if (start.blocks.length === 0) return { solvable: true, moves: [] };
+    // Min-heap by f = g + weight * h
+    const heap = [];
+    const push = (node) => {
+      heap.push(node);
+      let i = heap.length - 1;
+      while (i > 0) {
+        const p = (i - 1) >> 1;
+        if (heap[p].f <= heap[i].f) break;
+        const t = heap[p]; heap[p] = heap[i]; heap[i] = t;
+        i = p;
+      }
+    };
+    const pop = () => {
+      const top = heap[0];
+      const last = heap.pop();
+      if (heap.length) {
+        heap[0] = last;
+        let i = 0;
+        while (true) {
+          let l = i * 2 + 1, r = l + 1, s = i;
+          if (l < heap.length && heap[l].f < heap[s].f) s = l;
+          if (r < heap.length && heap[r].f < heap[s].f) s = r;
+          if (s === i) break;
+          const t = heap[i]; heap[i] = heap[s]; heap[s] = t;
+          i = s;
+        }
+      }
+      return top;
+    };
+
+    const bestG = new Map();
+    const startKey = boardKey(start);
+    bestG.set(startKey, 0);
+    push({ board: start, g: 0, f: weight * heuristic(start), moves: [] });
+
+    let visited = 0;
+    while (heap.length && visited < maxStates) {
+      const cur = pop();
+      if (cur.board.blocks.length === 0) return { solvable: true, moves: cur.moves };
+      visited++;
+      if (cur.g >= 20) continue;
+
+      for (let i = 0; i < cur.board.blocks.length; i++) {
+        const mvs = validMovesFor(cur.board, cur.board.blocks[i]);
+        for (let j = 0; j < mvs.length; j++) {
+          const mv = mvs[j];
+          const res = applyMove(cur.board, mv);
+          if (!res) continue;
+          const ng = cur.g + 1;
+          const nk = boardKey(res.board);
+          const prevG = bestG.get(nk);
+          if (prevG !== undefined && prevG <= ng) continue;
+          bestG.set(nk, ng);
+          push({
+            board: res.board,
+            g: ng,
+            f: ng + weight * heuristic(res.board),
+            moves: cur.moves.concat(mv)
+          });
+        }
+      }
+    }
+    return { solvable: false, moves: [] };
+  }
+
+  // =========================================================================
+  // 5. Handcrafted Demo Boards + Solver-Verified Daily & Endless Generator
+  // =========================================================================
+  function mkBoard(width, height, gates, blocks, pillars = []) {
+    return {
+      width, height, pillars,
+      gates: gates.map((g, i) => ({ id: i + 1, locked: false, ...g })),
+      blocks: blocks.map((b, i) => ({ id: i + 1, rail: "none", isKey: false, innerColor: null, ...b })),
+      keysUnlocked: !blocks.some(b => b.isKey)
+    };
+  }
+
+  // 5 curated boards spanning Chapters 1-5 (all solver-verified optimal Par!)
+  const DEMO_BOARDS = [
+    {
+      id: "b1", label: "Board 1", chapter: "Timber Yard", tag: "Classic Gates",
+      coach: "<strong>Warm-up:</strong> Drag each colored block out through the matching gate on the rim. Clear the lane first!",
+      board: mkBoard(5, 5, [
+        { side: 1, start: 1, span: 2, color: 0 }, // Coral right
+        { side: 2, start: 1, span: 2, color: 1 }, // Amber bottom
+        { side: 0, start: 2, span: 2, color: 2 }, // Teal top
+        { side: 3, start: 2, span: 2, color: 3 }  // Cobalt left
+      ], [
+        { x: 0, y: 1, shape: "h2", color: 0 },
+        { x: 2, y: 1, shape: "v2", color: 1 },
+        { x: 3, y: 2, shape: "v2", color: 2 },
+        { x: 1, y: 3, shape: "h2", color: 3 }
+      ])
+    },
+    {
+      id: "b2", label: "Board 2", chapter: "Brass Foundry", tag: "L-Blocks & 2×2s",
+      coach: "<strong>Interlocking shapes:</strong> L-blocks and 2×2 blocks need wider gates and clever clearance order!",
+      board: mkBoard(5, 5, [
+        { side: 1, start: 0, span: 2, color: 0 }, // Coral right
+        { side: 2, start: 2, span: 2, color: 1 }, // Amber bottom
+        { side: 3, start: 2, span: 2, color: 2 }, // Teal left
+        { side: 0, start: 0, span: 2, color: 3 }  // Cobalt top
+      ], [
+        { x: 0, y: 0, shape: "sq2", color: 0 },
+        { x: 2, y: 0, shape: "lSW", color: 1 },
+        { x: 3, y: 2, shape: "lNW", color: 2 },
+        { x: 0, y: 3, shape: "h2", color: 3 },
+        { x: 2, y: 2, shape: "single", color: 3 }
+      ])
+    },
+    {
+      id: "b3", label: "Board 3", chapter: "Rail Depot", tag: "Rail Tracks",
+      coach: "<strong>Rail tracks:</strong> Blocks with ⇄ or ⇅ grooves only slide along their track — tuck them aside to let others pass!",
+      board: mkBoard(6, 6, [
+        { side: 1, start: 1, span: 2, color: 0 }, // Coral right
+        { side: 2, start: 2, span: 2, color: 1 }, // Amber bottom
+        { side: 3, start: 3, span: 2, color: 2 }, // Teal left
+        { side: 0, start: 1, span: 2, color: 3 }  // Cobalt top
+      ], [
+        { x: 1, y: 1, shape: "h2", color: 0, rail: "h" },
+        { x: 3, y: 0, shape: "v3", color: 1, rail: "v" },
+        { x: 2, y: 4, shape: "h2", color: 2, rail: "h" },
+        { x: 1, y: 2, shape: "v2", color: 3, rail: "v" },
+        { x: 4, y: 3, shape: "sq2", color: 0 }
+      ])
+    },
+    {
+      id: "b4", label: "Board 4", chapter: "Locksmith Hall", tag: "Keyed Gates",
+      coach: "<strong>Sealed gates:</strong> Slide the golden <strong>🔑 Key</strong> block out its gate first to unbolt every sealed gate!",
+      board: mkBoard(6, 6, [
+        { side: 0, start: 1, span: 2, color: 1 },                // Amber top (Key exit!)
+        { side: 1, start: 2, span: 2, color: 0, locked: true },  // Coral right SEALED
+        { side: 2, start: 1, span: 2, color: 2, locked: true },  // Teal bottom SEALED
+        { side: 3, start: 1, span: 2, color: 3 }                 // Cobalt left
+      ], [
+        { x: 1, y: 3, shape: "v2", color: 1, isKey: true },
+        { x: 0, y: 1, shape: "h3", color: 3, rail: "h" },
+        { x: 3, y: 2, shape: "sq2", color: 0 },
+        { x: 2, y: 4, shape: "h2", color: 2 },
+        { x: 4, y: 0, shape: "v2", color: 3 }
+      ])
+    },
+    {
+      id: "b5", label: "Board 5", chapter: "Frost Atelier", tag: "Frosted Shells & Pillar",
+      coach: "<strong>Frosted shells:</strong> Push the icy-rimmed block into its outer color's gate to peel the shell and reveal its inner color!",
+      board: mkBoard(6, 6, [
+        { side: 1, start: 1, span: 2, color: 0 }, // Coral right
+        { side: 0, start: 2, span: 2, color: 2 }, // Teal top
+        { side: 2, start: 1, span: 2, color: 3 }, // Cobalt bottom
+        { side: 3, start: 2, span: 2, color: 4 }  // Plum left
+      ], [
+        { x: 1, y: 1, shape: "h2", color: 0, innerColor: 4 }, // Outer Coral -> Inner Plum!
+        { x: 3, y: 1, shape: "v2", color: 2, rail: "v" },
+        { x: 1, y: 3, shape: "lNE", color: 3 },
+        { x: 4, y: 3, shape: "v2", color: 0 },
+        { x: 0, y: 0, shape: "single", color: 4 }
+      ], [[2, 2]])
+    }
+  ];
+
+  // Deterministic PRNG for Daily Gate & Endless boards
+  function mulberry32(seed) {
+    let a = seed >>> 0;
+    return function () {
+      a |= 0; a = (a + 0x6D2B79F5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function hashString(str) {
+    let h = 2166136261 >>> 0;
+    for (let i = 0; i < str.length; i++) {
+      h ^= str.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return h >>> 0;
+  }
+
+  function todayDateKey() {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  }
+
+  function generateVerifiedPuzzle(seedBase, gridSize, blockTarget, withRail, withKey, withPillar) {
+    const shapesPool = gridSize === 5
+      ? ["h2", "v2", "sq2", "lNE", "lNW", "lSE", "lSW", "single"]
+      : ["h2", "v2", "h3", "v3", "sq2", "lNE", "lNW", "lSE", "lSW"];
+
+    for (let attempt = 0; attempt < 90; attempt++) {
+      const rand = mulberry32((seedBase + attempt * 7919) >>> 0);
+      const pick = (arr) => arr[Math.floor(rand() * arr.length)];
+      const nColors = 4;
+      const gates = [];
+      // Place 1 gate on each of the 4 edges so every color has a clear home
+      const colorOrder = [0, 1, 2, 3].sort(() => rand() - 0.5);
+      for (let side = 0; side < 4; side++) {
+        const span = 2;
+        const start = Math.floor(rand() * (gridSize - span + 1));
+        gates.push({ side, start, span, color: colorOrder[side], locked: withKey && side === 1 });
+      }
+      const pillars = [];
+      if (withPillar) {
+        const px = 1 + Math.floor(rand() * (gridSize - 2));
+        const py = 1 + Math.floor(rand() * (gridSize - 2));
+        pillars.push([px, py]);
+      }
+
+      const occ = new Uint8Array(gridSize * gridSize);
+      pillars.forEach(([px, py]) => { occ[py * gridSize + px] = 1; });
+
+      const blocks = [];
+      let placedKey = false;
+      for (let tries = 0; tries < 60 && blocks.length < blockTarget; tries++) {
+        const shape = pick(shapesPool);
+        const offs = SHAPES[shape];
+        const maxX = Math.max(...offs.map(o => o[0]));
+        const maxY = Math.max(...offs.map(o => o[1]));
+        const x = Math.floor(rand() * (gridSize - maxX));
+        const y = Math.floor(rand() * (gridSize - maxY));
+        let ok = true;
+        for (const [dx, dy] of offs) {
+          if (occ[(y + dy) * gridSize + (x + dx)]) { ok = false; break; }
+        }
+        if (!ok) continue;
+        for (const [dx, dy] of offs) occ[(y + dy) * gridSize + (x + dx)] = 1;
+
+        const color = blocks.length < nColors ? colorOrder[blocks.length] : pick(colorOrder);
+        let rail = "none";
+        if (withRail && blocks.length === 1 && (shape === "h2" || shape === "h3")) {
+          const g = gates.find(gt => gt.color === color);
+          if (g && (g.side === 1 || g.side === 3)) rail = "h";
+        }
+        let isKey = false;
+        if (withKey && !placedKey && color === colorOrder[0]) {
+          isKey = true;
+          placedKey = true;
+        }
+        blocks.push({ x, y, shape, color, rail, isKey, innerColor: null });
+      }
+      if (blocks.length < blockTarget) continue;
+      if (withKey && !placedKey) continue;
+
+      const board = mkBoard(gridSize, gridSize, gates, blocks, pillars);
+      const sol = solveBoard(board, 2500, 1);
+      // Want genuinely interesting puzzles (at least blockTarget + 1 moves so there's real blocking!)
+      if (sol.solvable && sol.moves.length >= blockTarget + 1 && sol.moves.length <= 13) {
+        return { board, par: sol.moves.length };
+      }
+    }
+    // Safe fallback to Board 2
+    const fb = cloneBoard(DEMO_BOARDS[1].board);
+    return { board: fb, par: solveBoard(fb, 3000, 1).moves.length || 6 };
+  }
+
+  // Precompute optimal Par for all 5 Demo Boards once
+  const DEMO_PARS = {};
+  DEMO_BOARDS.forEach(d => {
+    const res = solveBoard(d.board, 5000, 1);
+    DEMO_PARS[d.id] = res.solvable ? res.moves.length : d.board.blocks.length;
+  });
+
+  // =========================================================================
+  // 6. Persistent App State
+  // =========================================================================
+  const STORAGE_KEY = "gateslide_web_demo_v1";
+  const saved = (() => {
+    try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}"); } catch { return {}; }
+  })();
+
+  const app = {
+    mode: "b1",
+    endlessRun: 0,
+    stars: saved.stars || {},
+    solvedCount: Number(saved.solvedCount || 0),
+    lastAdAt: Number(saved.lastAdAt || 0),
+    themeId: saved.themeId || "workshopSlate",
+    soundOn: saved.soundOn !== false,
+    symbolsOn: Boolean(saved.symbolsOn),
+    adBusy: false,
+    initialBoard: null,
+    board: null,
+    par: 4,
+    moves: 0,
+    history: [],
+    won: false,
+    hintMove: null,
+    toastTimer: null,
+    // Interactive drag & VFX state
+    drag: null, // { blockId, startPx, startPy, origX, origY, curX, curY, floatX, floatY, reachable, occ, exitGate }
+    exitAnims: [], // { block, gate, t0, dur }
+    particles: []
+  };
+
+  function persist() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        stars: app.stars,
+        solvedCount: app.solvedCount,
+        lastAdAt: app.lastAdAt,
+        themeId: app.themeId,
+        soundOn: app.soundOn,
+        symbolsOn: app.symbolsOn
+      }));
+    } catch {}
+  }
+
+  function activeTheme() {
+    return THEMES.find(t => t.id === app.themeId && !t.locked) || THEMES[0];
+  }
+
+  function applyTheme(t) {
+    app.themeId = t.id;
+    persist();
+    const r = document.documentElement.style;
+    r.setProperty("--bg-top", t.bgTop);
+    r.setProperty("--bg-bot", t.bgBot);
+    r.setProperty("--frame", t.frame);
+    r.setProperty("--well", t.well);
+    r.setProperty("--grid-line", t.gridLine);
+    r.setProperty("--accent", t.accent);
+    r.setProperty("--ink", t.ink);
+    r.setProperty("--muted", t.isLight ? "rgba(38, 32, 26, 0.65)" : "rgba(251, 247, 240, 0.68)");
+    r.setProperty("--card-bg", t.isLight ? "rgba(0, 0, 0, 0.05)" : "rgba(255, 255, 255, 0.07)");
+    r.setProperty("--card-border", t.isLight ? "rgba(0, 0, 0, 0.13)" : "rgba(255, 255, 255, 0.14)");
+    renderThemeGrid();
+  }
+
+  function showToast(text) {
+    const el = document.getElementById("toastBanner");
+    el.textContent = text;
+    el.classList.add("show");
+    clearTimeout(app.toastTimer);
+    app.toastTimer = setTimeout(() => el.classList.remove("show"), 1300);
+  }
+
+  // =========================================================================
+  // 7. Canvas Board Renderer & Smooth Pointer-Drag Controller
+  // =========================================================================
+  const canvas = document.getElementById("board");
+  const ctx = canvas.getContext("2d");
+
+  function syncCanvasResolution() {
+    const rect = canvas.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 2, 3);
+    const target = Math.max(760, Math.round((rect.width || 480) * dpr));
+    if (canvas.width !== target || canvas.height !== target) {
+      canvas.width = target;
+      canvas.height = target;
+    }
+  }
+
+  function boardMetrics() {
+    const W = canvas.width;
+    const rim = Math.round(W * 0.088);
+    const inner = W - rim * 2;
+    const cell = inner / app.board.width;
+    return { W, rim, inner, cell };
+  }
+
+  function roundRect(x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  function shadeHex(hex, amt) {
+    const num = parseInt(hex.slice(1), 16);
+    const r = Math.max(0, Math.min(255, ((num >> 16) & 255) + amt));
+    const g = Math.max(0, Math.min(255, ((num >> 8) & 255) + amt));
+    const b = Math.max(0, Math.min(255, (num & 255) + amt));
+    return `rgb(${r},${g},${b})`;
+  }
+
+  // Builds ONE seamless, mathematically uniform Path2D for any polyomino shape
+  function buildBlockPath(shape, baseX, baseY, cell, pad, rad) {
+    const p = new Path2D();
+    const x0 = baseX + pad;
+    const y0 = baseY + pad;
+
+    const traceRoundedPoly = (pts, innerCornerIdx) => {
+      const n = pts.length;
+      const startX = (pts[n - 1][0] + pts[0][0]) / 2;
+      const startY = (pts[n - 1][1] + pts[0][1]) / 2;
+      p.moveTo(startX, startY);
+      for (let i = 0; i < n; i++) {
+        const cur = pts[i];
+        const nxt = pts[(i + 1) % n];
+        const r = i === innerCornerIdx ? rad * 0.62 : rad;
+        p.arcTo(cur[0], cur[1], nxt[0], nxt[1], r);
+      }
+      p.closePath();
+    };
+
+    const rectPath = (cols, rows) => {
+      const w = cols * cell - pad * 2;
+      const h = rows * cell - pad * 2;
+      traceRoundedPoly([[x0, y0], [x0 + w, y0], [x0 + w, y0 + h], [x0, y0 + h]], -1);
+      return { path: p, minX: x0, minY: y0, maxX: x0 + w, maxY: y0 + h, cx: x0 + w / 2, cy: y0 + h / 2 };
+    };
+
+    if (shape === "single") return rectPath(1, 1);
+    if (shape === "h2") return rectPath(2, 1);
+    if (shape === "v2") return rectPath(1, 2);
+    if (shape === "h3") return rectPath(3, 1);
+    if (shape === "v3") return rectPath(1, 3);
+    if (shape === "sq2") return rectPath(2, 2);
+
+    const x1 = baseX + cell - pad;
+    const x1p = baseX + cell + pad;
+    const x2 = baseX + 2 * cell - pad;
+    const y1 = baseY + cell - pad;
+    const y1p = baseY + cell + pad;
+    const y2 = baseY + 2 * cell - pad;
+
+    if (shape === "lNE") {
+      // (0,0), (0,1), (1,1) — elbow at index 2 (x1, y1p), corner cell (0,1)
+      traceRoundedPoly([[x0, y0], [x1, y0], [x1, y1p], [x2, y1p], [x2, y2], [x0, y2]], 2);
+      return { path: p, minX: x0, minY: y0, maxX: x2, maxY: y2, cx: baseX + 0.5 * cell, cy: baseY + 1.5 * cell };
+    }
+    if (shape === "lNW") {
+      // (1,0), (0,1), (1,1) — elbow at index 5 (x1p, y1p), corner cell (1,1)
+      traceRoundedPoly([[x1p, y0], [x2, y0], [x2, y2], [x0, y2], [x0, y1p], [x1p, y1p]], 5);
+      return { path: p, minX: x0, minY: y0, maxX: x2, maxY: y2, cx: baseX + 1.5 * cell, cy: baseY + 1.5 * cell };
+    }
+    if (shape === "lSE") {
+      // (0,0), (1,0), (0,1) — elbow at index 3 (x1, y1), corner cell (0,0)
+      traceRoundedPoly([[x0, y0], [x2, y0], [x2, y1], [x1, y1], [x1, y2], [x0, y2]], 3);
+      return { path: p, minX: x0, minY: y0, maxX: x2, maxY: y2, cx: baseX + 0.5 * cell, cy: baseY + 0.5 * cell };
+    }
+    // lSW: (0,0), (1,0), (1,1) — elbow at index 4 (x1p, y1), corner cell (1,0)
+    traceRoundedPoly([[x0, y0], [x2, y0], [x2, y2], [x1p, y2], [x1p, y1], [x0, y1]], 4);
+    return { path: p, minX: x0, minY: y0, maxX: x2, maxY: y2, cx: baseX + 1.5 * cell, cy: baseY + 0.5 * cell };
+  }
+
+  function drawRailGlyph(cx, cy, horizontal, span, lineW) {
+    ctx.save();
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.88)";
+    ctx.lineWidth = lineW;
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    const tip = span * 0.28;
+    ctx.beginPath();
+    if (horizontal) {
+      ctx.moveTo(cx - span, cy); ctx.lineTo(cx + span, cy);
+      ctx.moveTo(cx - span + tip, cy - tip); ctx.lineTo(cx - span, cy); ctx.lineTo(cx - span + tip, cy + tip);
+      ctx.moveTo(cx + span - tip, cy - tip); ctx.lineTo(cx + span, cy); ctx.lineTo(cx + span - tip, cy + tip);
+    } else {
+      ctx.moveTo(cx, cy - span); ctx.lineTo(cx, cy + span);
+      ctx.moveTo(cx - tip, cy - span + tip); ctx.lineTo(cx, cy - span); ctx.lineTo(cx + tip, cy - span + tip);
+      ctx.moveTo(cx - tip, cy + span - tip); ctx.lineTo(cx, cy + span); ctx.lineTo(cx + tip, cy + span - tip);
+    }
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawKeyGlyph(cx, cy, r) {
+    ctx.save();
+    ctx.fillStyle = "rgba(18, 22, 32, 0.34)";
+    ctx.beginPath();
+    ctx.arc(cx, cy, r * 1.38, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.strokeStyle = "#FFF8E4";
+    ctx.lineWidth = Math.max(2.5, r * 0.24);
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    // Circular bow on left
+    ctx.beginPath();
+    ctx.arc(cx - r * 0.42, cy, r * 0.42, 0, Math.PI * 2);
+    ctx.stroke();
+    // Blade & teeth to right
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.lineTo(cx + r * 0.88, cy);
+    ctx.moveTo(cx + r * 0.56, cy);
+    ctx.lineTo(cx + r * 0.56, cy + r * 0.36);
+    ctx.moveTo(cx + r * 0.84, cy);
+    ctx.lineTo(cx + r * 0.84, cy + r * 0.28);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawPadlockGlyph(cx, cy, r) {
+    ctx.save();
+    ctx.strokeStyle = "#FFFFFF";
+    ctx.fillStyle = "#FFFFFF";
+    ctx.lineWidth = Math.max(2, r * 0.22);
+    ctx.lineCap = "round";
+    // Shackle
+    ctx.beginPath();
+    ctx.arc(cx, cy - r * 0.22, r * 0.42, Math.PI, 0);
+    ctx.stroke();
+    // Body
+    roundRect(cx - r * 0.62, cy - r * 0.22, r * 1.24, r * 0.96, r * 0.24);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawColorSymbol(cx, cy, r, colorIdx, strokeColor) {
+    ctx.save();
+    ctx.strokeStyle = strokeColor;
+    ctx.fillStyle = strokeColor;
+    ctx.lineWidth = Math.max(2.2, r * 0.24);
+    ctx.lineJoin = "round";
+    ctx.beginPath();
+    if (colorIdx === 0) {
+      ctx.arc(cx, cy, r * 0.72, 0, Math.PI * 2); ctx.stroke();
+    } else if (colorIdx === 1) {
+      ctx.moveTo(cx, cy - r * 0.78); ctx.lineTo(cx + r * 0.75, cy + r * 0.62); ctx.lineTo(cx - r * 0.75, cy + r * 0.62); ctx.closePath(); ctx.stroke();
+    } else if (colorIdx === 2) {
+      ctx.moveTo(cx, cy - r * 0.8); ctx.lineTo(cx + r * 0.8, cy); ctx.lineTo(cx, cy + r * 0.8); ctx.lineTo(cx - r * 0.8, cy); ctx.closePath(); ctx.stroke();
+    } else if (colorIdx === 3) {
+      ctx.rect(cx - r * 0.62, cy - r * 0.62, r * 1.24, r * 1.24); ctx.stroke();
+    } else if (colorIdx === 4) {
+      for (let i = 0; i < 6; i++) {
+        const a = (i * Math.PI) / 3 - Math.PI / 6;
+        const px = cx + Math.cos(a) * r * 0.76, py = cy + Math.sin(a) * r * 0.76;
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.closePath(); ctx.stroke();
+    } else {
+      ctx.moveTo(cx - r * 0.65, cy); ctx.lineTo(cx + r * 0.65, cy);
+      ctx.moveTo(cx, cy - r * 0.65); ctx.lineTo(cx, cy + r * 0.65); ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function drawBlockShape(bl, baseX, baseY, cell, theme, alpha = 1, isHint = false, isDragging = false) {
+    const colHex = theme.palette[bl.color % theme.palette.length];
+    const pad = Math.max(4, cell * 0.058);
+    const rad = Math.max(10, cell * 0.165);
+    const geom = buildBlockPath(bl.shape, baseX, baseY, cell, pad, rad);
+    const path = geom.path;
+
+    ctx.save();
+    ctx.globalAlpha = alpha;
+
+    // 1. Single crisp elevation shadow for the unified piece
+    ctx.save();
+    ctx.shadowColor = isDragging ? "rgba(0, 0, 0, 0.48)" : "rgba(0, 0, 0, 0.30)";
+    ctx.shadowBlur = isDragging ? Math.max(18, cell * 0.24) : Math.max(10, cell * 0.12);
+    ctx.shadowOffsetY = isDragging ? Math.max(8, cell * 0.10) : Math.max(4, cell * 0.045);
+    ctx.fillStyle = colHex;
+    ctx.fill(path);
+    ctx.restore();
+
+    // 2. Clean solid opaque bevel gradient across the entire unified body (no muddy alpha seams!)
+    const grad = ctx.createLinearGradient(geom.minX, geom.minY, geom.maxX, geom.maxY);
+    grad.addColorStop(0, shadeHex(colHex, 20));
+    grad.addColorStop(0.48, colHex);
+    grad.addColorStop(1, shadeHex(colHex, -24));
+    ctx.fillStyle = grad;
+    ctx.fill(path);
+
+    // 3. Soft clipped inner top highlight & bottom lip for smooth tactile finish
+    ctx.save();
+    ctx.clip(path);
+    const topBand = ctx.createLinearGradient(0, geom.minY, 0, geom.minY + cell * 0.34);
+    topBand.addColorStop(0, "rgba(255, 255, 255, 0.28)");
+    topBand.addColorStop(1, "rgba(255, 255, 255, 0)");
+    ctx.fillStyle = topBand;
+    ctx.fillRect(geom.minX, geom.minY, geom.maxX - geom.minX, cell * 0.34);
+
+    // Crisp inner rim highlight
+    ctx.strokeStyle = theme.id === "kintsugi" ? "rgba(245, 208, 107, 0.72)" : "rgba(255, 255, 255, 0.26)";
+    ctx.lineWidth = Math.max(2.5, cell * 0.032);
+    ctx.stroke(path);
+    ctx.restore();
+
+    // 4. Frosted dual-color shell: crisp icy rim around unified body + smooth inner core badge
+    if (bl.innerColor !== null && bl.innerColor !== undefined) {
+      const innerHex = theme.palette[bl.innerColor % theme.palette.length];
+      ctx.strokeStyle = "rgba(225, 248, 255, 0.95)";
+      ctx.lineWidth = Math.max(3.5, cell * 0.05);
+      ctx.stroke(path);
+
+      const coreW = cell * 0.44;
+      const coreH = cell * 0.44;
+      ctx.fillStyle = innerHex;
+      roundRect(geom.cx - coreW / 2, geom.cy - coreH / 2, coreW, coreH, Math.max(6, cell * 0.09));
+      ctx.fill();
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.9)";
+      ctx.lineWidth = Math.max(2, cell * 0.028);
+      ctx.stroke();
+    }
+
+    // 5. Center emblems (crisp vector Rail Track, Brass Key, or Colorblind Symbol)
+    if (bl.rail !== "none") {
+      drawRailGlyph(geom.cx, geom.cy, bl.rail === "h", cell * 0.32, Math.max(2.6, cell * 0.038));
+    }
+
+    if (bl.isKey) {
+      drawKeyGlyph(geom.cx, geom.cy, cell * 0.19);
+    } else if (app.symbolsOn && (bl.innerColor === null || bl.innerColor === undefined)) {
+      drawColorSymbol(geom.cx, geom.cy, cell * 0.21, bl.color, "rgba(255,255,255,0.92)");
+    }
+
+    // 6. Smooth hint pulse outline tracing the exact unified silhouette
+    if (isHint) {
+      const pulse = 0.55 + 0.45 * Math.sin(performance.now() / 180);
+      ctx.strokeStyle = `rgba(255, 245, 190, ${pulse})`;
+      ctx.lineWidth = Math.max(4, cell * 0.062);
+      ctx.stroke(path);
+    }
+
+    ctx.restore();
+  }
+
+  function spawnExitParticles(gate, colorHex) {
+    const { W, rim, cell } = boardMetrics();
+    let cx = rim + (gate.start + gate.span / 2) * cell;
+    let cy = rim + (gate.start + gate.span / 2) * cell;
+    if (gate.side === 0) cy = rim * 0.65;
+    else if (gate.side === 2) cy = W - rim * 0.65;
+    else if (gate.side === 3) cx = rim * 0.65;
+    else cx = W - rim * 0.65;
+
+    for (let i = 0; i < 20; i++) {
+      const a = Math.random() * Math.PI * 2;
+      const sp = 1.4 + Math.random() * 3.8;
+      app.particles.push({
+        x: cx, y: cy,
+        vx: Math.cos(a) * sp + SIDE_DX[gate.side] * 2.2,
+        vy: Math.sin(a) * sp + SIDE_DY[gate.side] * 2.2,
+        r: 3 + Math.random() * 4.5,
+        life: 0, maxLife: 24 + Math.random() * 18,
+        color: colorHex
+      });
+    }
+  }
+
+  function render() {
+    const theme = activeTheme();
+    const b = app.board;
+    if (!b) { requestAnimationFrame(render); return; }
+    const { W, rim, inner, cell } = boardMetrics();
+    const now = performance.now();
+
+    ctx.clearRect(0, 0, W, W);
+
+    // Outer wooden/slate frame
+    ctx.fillStyle = theme.frame;
+    roundRect(0, 0, W, W, 32);
+    ctx.fill();
+
+    // Inner recessed well
+    ctx.fillStyle = theme.well;
+    roundRect(rim, rim, inner, inner, 16);
+    ctx.fill();
+
+    // Subtle grid lines
+    ctx.strokeStyle = theme.gridLine;
+    ctx.lineWidth = 1.5;
+    for (let i = 1; i < b.width; i++) {
+      const x = rim + i * cell;
+      ctx.beginPath(); ctx.moveTo(x, rim + 4); ctx.lineTo(x, rim + inner - 4); ctx.stroke();
+      const y = rim + i * cell;
+      ctx.beginPath(); ctx.moveTo(rim + 4, y); ctx.lineTo(rim + inner - 4, y); ctx.stroke();
+    }
+
+    // Draw edge Gates on the rim
+    for (let i = 0; i < b.gates.length; i++) {
+      const g = b.gates[i];
+      const gColor = theme.palette[g.color % theme.palette.length];
+      const isLocked = g.locked && !b.keysUnlocked;
+      const thick = rim * 0.56;
+      const pad = 6;
+      let gx, gy, gw, gh;
+      if (g.side === 0) {
+        gx = rim + g.start * cell + pad; gy = rim - thick - 4;
+        gw = g.span * cell - pad * 2; gh = thick;
+      } else if (g.side === 2) {
+        gx = rim + g.start * cell + pad; gy = rim + inner + 4;
+        gw = g.span * cell - pad * 2; gh = thick;
+      } else if (g.side === 3) {
+        gx = rim - thick - 4; gy = rim + g.start * cell + pad;
+        gw = thick; gh = g.span * cell - pad * 2;
+      } else {
+        gx = rim + inner + 4; gy = rim + g.start * cell + pad;
+        gw = thick; gh = g.span * cell - pad * 2;
+      }
+
+      ctx.save();
+      ctx.fillStyle = gColor;
+      ctx.shadowColor = gColor;
+      ctx.shadowBlur = isLocked ? 0 : 12;
+      roundRect(gx, gy, gw, gh, 11);
+      ctx.fill();
+      ctx.shadowBlur = 0;
+
+      // Inward bright opening lip
+      ctx.strokeStyle = "rgba(255,255,255,0.68)";
+      ctx.lineWidth = 2.5;
+      roundRect(gx + 1.5, gy + 1.5, gw - 3, gh - 3, 10);
+      ctx.stroke();
+
+      // Sealed lock bars if locked
+      if (isLocked) {
+        ctx.fillStyle = "rgba(12, 18, 30, 0.58)";
+        roundRect(gx, gy, gw, gh, 11);
+        ctx.fill();
+        drawPadlockGlyph(gx + gw / 2, gy + gh / 2, Math.min(gw, gh) * 0.34);
+      } else if (app.symbolsOn) {
+        drawColorSymbol(gx + gw / 2, gy + gh / 2, Math.min(gw, gh) * 0.34, g.color, "rgba(255,255,255,0.95)");
+      }
+      ctx.restore();
+    }
+
+    // Draw carved stone pillars
+    for (let i = 0; i < b.pillars.length; i++) {
+      const [px, py] = b.pillars[i];
+      const x = rim + px * cell + 5;
+      const y = rim + py * cell + 5;
+      const s = cell - 10;
+      ctx.save();
+      ctx.fillStyle = theme.isLight ? "#8A8378" : "#3A4961";
+      roundRect(x, y, s, s, 12);
+      ctx.fill();
+      ctx.strokeStyle = "rgba(255,255,255,0.22)";
+      ctx.lineWidth = 2.5;
+      roundRect(x + 4, y + 4, s - 8, s - 8, 9);
+      ctx.stroke();
+      ctx.fillStyle = "rgba(0,0,0,0.25)";
+      ctx.beginPath();
+      ctx.arc(x + s / 2, y + s / 2, s * 0.16, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // Highlight hint destination ghost if hint is active
+    if (app.hintMove) {
+      const hbl = b.blocks.find(x => x.id === app.hintMove.blockId);
+      if (hbl) {
+        const destX = rim + app.hintMove.x * cell;
+        const destY = rim + app.hintMove.y * cell;
+        ctx.save();
+        ctx.globalAlpha = 0.28 + 0.15 * Math.sin(now / 180);
+        drawBlockShape(hbl, destX, destY, cell, theme, 0.45, false, false);
+        ctx.restore();
+      }
+    }
+
+    // Draw active exiting block animations
+    for (let i = app.exitAnims.length - 1; i >= 0; i--) {
+      const a = app.exitAnims[i];
+      const t = Math.min(1, (now - a.t0) / a.dur);
+      const ease = t * t;
+      const slideDist = cell * 1.45 * ease;
+      const bx = rim + a.block.x * cell + SIDE_DX[a.gate.side] * slideDist;
+      const by = rim + a.block.y * cell + SIDE_DY[a.gate.side] * slideDist;
+      drawBlockShape(a.block, bx, by, cell, theme, 1 - t, false, false);
+      if (t >= 1) app.exitAnims.splice(i, 1);
+    }
+
+    // Draw all static blocks first, then dragged block on top
+    for (let i = 0; i < b.blocks.length; i++) {
+      const bl = b.blocks[i];
+      if (app.drag && app.drag.blockId === bl.id) continue;
+      const isHint = Boolean(app.hintMove && app.hintMove.blockId === bl.id);
+      drawBlockShape(bl, rim + bl.x * cell, rim + bl.y * cell, cell, theme, 1, isHint, false);
+    }
+
+    if (app.drag) {
+      const bl = b.blocks.find(x => x.id === app.drag.blockId);
+      if (bl) {
+        drawBlockShape(bl, rim + app.drag.floatX * cell, rim + app.drag.floatY * cell, cell, theme, 1, false, true);
+      }
+    }
+
+    // Update & draw particles
+    for (let i = app.particles.length - 1; i >= 0; i--) {
+      const p = app.particles[i];
+      p.x += p.vx; p.y += p.vy;
+      p.vx *= 0.94; p.vy *= 0.94;
+      p.life++;
+      const a = 1 - p.life / p.maxLife;
+      if (a <= 0) { app.particles.splice(i, 1); continue; }
+      ctx.save();
+      ctx.globalAlpha = a;
+      ctx.fillStyle = p.color;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r * a, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    requestAnimationFrame(render);
+  }
+
+  // Smooth step-by-step collision-safe dragging
+  function canvasCoords(e) {
+    const rect = canvas.getBoundingClientRect();
+    return {
+      x: (e.clientX - rect.left) * (canvas.width / rect.width),
+      y: (e.clientY - rect.top) * (canvas.height / rect.height)
+    };
+  }
+
+  function findBlockAtPixel(px, py) {
+    const { rim, cell } = boardMetrics();
+    const gx = Math.floor((px - rim) / cell);
+    const gy = Math.floor((py - rim) / cell);
+    if (gx < 0 || gy < 0 || gx >= app.board.width || gy >= app.board.height) return null;
+    for (let i = app.board.blocks.length - 1; i >= 0; i--) {
+      const bl = app.board.blocks[i];
+      const cells = blockCells(bl);
+      if (cells.some(c => c[0] === gx && c[1] === gy)) return bl;
+    }
+    return null;
+  }
+
+  canvas.addEventListener("pointerdown", (e) => {
+    if (app.won || !app.board) return;
+    const pt = canvasCoords(e);
+    const bl = findBlockAtPixel(pt.x, pt.y);
+    if (!bl) return;
+    canvas.setPointerCapture(e.pointerId);
+    canvas.classList.add("dragging");
+    const { visited, occ } = reachableMap(app.board, bl);
+    app.drag = {
+      pointerId: e.pointerId,
+      blockId: bl.id,
+      startPx: pt.x,
+      startPy: pt.y,
+      origX: bl.x,
+      origY: bl.y,
+      curX: bl.x,
+      curY: bl.y,
+      floatX: bl.x,
+      floatY: bl.y,
+      visited,
+      occ,
+      exitGate: null
+    };
+  });
+
+  canvas.addEventListener("pointermove", (e) => {
+    if (!app.drag || e.pointerId !== app.drag.pointerId) return;
+    const pt = canvasCoords(e);
+    const { cell } = boardMetrics();
+    const bl = app.board.blocks.find(x => x.id === app.drag.blockId);
+    if (!bl) return;
+
+    const rawDx = (pt.x - app.drag.startPx) / cell;
+    const rawDy = (pt.y - app.drag.startPy) / cell;
+    let targetX = app.drag.origX + (bl.rail === "v" ? 0 : rawDx);
+    let targetY = app.drag.origY + (bl.rail === "h" ? 0 : rawDy);
+
+    // Walk grid steps from curX/curY toward target so blocks never teleport through walls!
+    let cx = app.drag.curX, cy = app.drag.curY;
+    for (let step = 0; step < 10; step++) {
+      const dx = targetX - cx;
+      const dy = targetY - cy;
+      let moved = false;
+      const order = Math.abs(dx) >= Math.abs(dy) ? ["x", "y"] : ["y", "x"];
+      for (const axis of order) {
+        if (axis === "x" && bl.rail !== "v" && Math.abs(dx) >= 0.48) {
+          const sx = dx > 0 ? 1 : -1;
+          if (canPlace(app.board, bl, cx + sx, cy, app.drag.occ)) {
+            cx += sx; moved = true; break;
+          }
+        } else if (axis === "y" && bl.rail !== "h" && Math.abs(dy) >= 0.48) {
+          const sy = dy > 0 ? 1 : -1;
+          if (canPlace(app.board, bl, cx, cy + sy, app.drag.occ)) {
+            cy += sy; moved = true; break;
+          }
+        }
+      }
+      if (!moved) break;
+    }
+
+    app.drag.curX = cx;
+    app.drag.curY = cy;
+
+    // Gentle fractional visual slide within valid neighboring cell or out through matching gate!
+    let fx = cx, fy = cy;
+    const remX = bl.rail === "v" ? 0 : Math.max(-0.45, Math.min(0.45, targetX - cx));
+    const remY = bl.rail === "h" ? 0 : Math.max(-0.45, Math.min(0.45, targetY - cy));
+
+    const gate = matchingExitGate(app.board, bl, cx, cy, app.drag.occ);
+    let pushedOutGate = null;
+    if (gate) {
+      const pushAlong = (targetX - cx) * SIDE_DX[gate.side] + (targetY - cy) * SIDE_DY[gate.side];
+      if (pushAlong > 0.16) {
+        pushedOutGate = gate;
+        fx = cx + SIDE_DX[gate.side] * Math.min(0.45, pushAlong);
+        fy = cy + SIDE_DY[gate.side] * Math.min(0.45, pushAlong);
+      }
+    }
+    if (!pushedOutGate) {
+      if (remX !== 0 && canPlace(app.board, bl, cx + Math.sign(remX), cy, app.drag.occ)) fx = cx + remX;
+      if (remY !== 0 && canPlace(app.board, bl, cx, cy + Math.sign(remY), app.drag.occ)) fy = cy + remY;
+    }
+
+    app.drag.floatX = fx;
+    app.drag.floatY = fy;
+    app.drag.exitGate = pushedOutGate;
+  });
+
+  function finishDrag(e) {
+    if (!app.drag || e.pointerId !== app.drag.pointerId) return;
+    canvas.classList.remove("dragging");
+    const d = app.drag;
+    app.drag = null;
+
+    const bl = app.board.blocks.find(x => x.id === d.blockId);
+    if (!bl) return;
+
+    // Auto-exit if user pushed into matching gate OR rested flush against matching gate after moving (or quick-tapped a flush block!)
+    let gate = d.exitGate || matchingExitGate(app.board, bl, d.curX, d.curY, d.occ);
+    const movedPos = d.curX !== d.origX || d.curY !== d.origY;
+
+    if (gate) {
+      commitMove({ blockId: bl.id, x: d.curX, y: d.curY, exitGateId: gate.id });
+    } else if (movedPos) {
+      commitMove({ blockId: bl.id, x: d.curX, y: d.curY, exitGateId: null });
+    }
+  }
+
+  canvas.addEventListener("pointerup", finishDrag);
+  canvas.addEventListener("pointercancel", finishDrag);
+
+  function commitMove(mv) {
+    const res = applyMove(app.board, mv);
+    if (!res) return;
+    app.history.push(cloneBoard(app.board));
+    app.board = res.board;
+    app.moves += 1;
+    app.hintMove = null;
+
+    const theme = activeTheme();
+    if (res.exitedBlock && res.exitGate) {
+      app.exitAnims.push({ block: res.exitedBlock, gate: res.exitGate, t0: performance.now(), dur: 220 });
+      spawnExitParticles(res.exitGate, theme.palette[res.exitedBlock.color % theme.palette.length]);
+      AudioFX.exit();
+      if (res.unlockedGates) {
+        AudioFX.unlock();
+        showToast("🔑 Sealed gates unlocked!");
+      }
+    } else if (res.peeledBlock && res.exitGate) {
+      spawnExitParticles(res.exitGate, "#DCF5FF");
+      AudioFX.peel();
+      showToast("❄️ Frosted shell peeled!");
+    } else {
+      AudioFX.slide();
+    }
+
+    updateHUD();
+
+    if (app.board.blocks.length === 0) {
+      app.won = true;
+      const stars = app.moves <= app.par ? 3 : app.moves <= app.par + 2 ? 2 : 1;
+      app.solvedCount += 1;
+      const key = app.mode === "daily" ? "daily-" + todayDateKey() : app.mode;
+      if (app.mode !== "endless") {
+        app.stars[key] = Math.max(app.stars[key] || 0, stars);
+      }
+      persist();
+      renderLevelStrip();
+      AudioFX.win();
+      setTimeout(() => openWinModal(stars), 340);
+    }
+  }
+
+  // =========================================================================
+  // 8. UI Controls, Level Loading & Funnel Modals
+  // =========================================================================
+  function renderLevelStrip() {
+    const wrap = document.getElementById("levelStrip");
+    wrap.innerHTML = "";
+    DEMO_BOARDS.forEach(d => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "lvl-pill" + (app.mode === d.id ? " active" : "");
+      const st = app.stars[d.id] || 0;
+      btn.innerHTML = `${d.label}${st ? `<span class="stars-mini">${"★".repeat(st)}</span>` : ""}`;
+      btn.onclick = () => switchMode(d.id);
+      wrap.appendChild(btn);
+    });
+
+    const dailyBtn = document.createElement("button");
+    dailyBtn.type = "button";
+    dailyBtn.className = "lvl-pill" + (app.mode === "daily" ? " active" : "");
+    const dst = app.stars["daily-" + todayDateKey()] || 0;
+    dailyBtn.innerHTML = `📅 Daily${dst ? `<span class="stars-mini">${"★".repeat(dst)}</span>` : ""}`;
+    dailyBtn.onclick = () => switchMode("daily");
+    wrap.appendChild(dailyBtn);
+
+    const endBtn = document.createElement("button");
+    endBtn.type = "button";
+    endBtn.className = "lvl-pill" + (app.mode === "endless" ? " active" : "");
+    endBtn.textContent = "🎲 Endless";
+    endBtn.onclick = () => switchMode("endless");
+    wrap.appendChild(endBtn);
+
+    const lockBtn = document.createElement("button");
+    lockBtn.type = "button";
+    lockBtn.className = "lvl-pill locked";
+    lockBtn.textContent = "Ch. 6–10 🔒";
+    lockBtn.onclick = () => openLockedModal(
+      "Unlock 250 Boards Across 10 Chapters",
+      "You're trying our 5-board web demo! Download Gate Slide free on the App Store for 75 free boards right away, plus Glacier Court (Ice), Prism Vault, Grand Clockwork (7×7), and Crown Gate."
+    );
+    wrap.appendChild(lockBtn);
+  }
+
+  function renderThemeGrid() {
+    const wrap = document.getElementById("themeGrid");
+    wrap.innerHTML = "";
+    THEMES.forEach(t => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "theme-btn" + (t.id === app.themeId ? " active" : "") + (t.locked ? " locked" : "");
+      btn.innerHTML = `<div class="swatches">
+        <span class="swatch" style="background:${t.frame}"></span>
+        <span class="swatch" style="background:${t.palette[0]}"></span>
+        <span class="swatch" style="background:${t.palette[2]}"></span>
+      </div><span>${t.name}${t.locked ? " 🔒" : ""}</span>`;
+      btn.onclick = () => {
+        if (t.locked) {
+          openLockedModal(
+            `${t.name} & 17 More Board Themes`,
+            "Preview 3 themes free here on the web — download Gate Slide on the App Store to collect Walnut & Brass, Neon Arcade, Kyoto Hinoki, Obsidian & Gold, Gatekeeper Gold, and 16 more themes!"
+          );
+          return;
+        }
+        applyTheme(t);
+      };
+      wrap.appendChild(btn);
+    });
+  }
+
+  function updateHUD() {
+    document.getElementById("movesVal").textContent = app.moves;
+    document.getElementById("parVal").textContent = app.par;
+    document.getElementById("btnUndo").disabled = app.history.length === 0 || app.won;
+    document.getElementById("btnHint").disabled = app.won;
+    document.getElementById("btnSymbols").classList.toggle("active", app.symbolsOn);
+    document.getElementById("btnSound").classList.toggle("active", app.soundOn);
+    document.getElementById("btnSound").textContent = app.soundOn ? "🔊" : "🔇";
+  }
+
+  function loadMode(modeId) {
+    app.mode = modeId;
+    app.drag = null;
+    app.exitAnims = [];
+    app.hintMove = null;
+    app.history = [];
+    app.moves = 0;
+    app.won = false;
+
+    if (modeId === "daily") {
+      const key = todayDateKey();
+      const gen = generateVerifiedPuzzle(hashString("gateslide-daily-" + key), 6, 5, true, false, true);
+      app.initialBoard = cloneBoard(gen.board);
+      app.board = cloneBoard(gen.board);
+      app.par = gen.par;
+      document.getElementById("chapterName").textContent = `Daily Gate · ${key}`;
+      document.getElementById("chapterSub").textContent = "Shared daily puzzle · Solver-verified Par";
+      document.getElementById("coachText").innerHTML = "<strong>Today's Sample Daily Gate:</strong> Clear every block in as few moves as possible — match Par for ★★★!";
+    } else if (modeId === "endless") {
+      app.endlessRun += 1;
+      const sz = app.endlessRun % 2 === 1 ? 5 : 6;
+      const gen = generateVerifiedPuzzle((Date.now() ^ (app.endlessRun * 9157)) >>> 0, sz, sz === 5 ? 4 : 5, sz === 6, app.endlessRun % 3 === 0, sz === 6);
+      app.initialBoard = cloneBoard(gen.board);
+      app.board = cloneBoard(gen.board);
+      app.par = gen.par;
+      document.getElementById("chapterName").textContent = `Endless Board #${app.endlessRun}`;
+      document.getElementById("chapterSub").textContent = `${sz}×${sz} Solver-Verified Practice`;
+      document.getElementById("coachText").innerHTML = "<strong>Endless Practice:</strong> Every board is verified solvable by our A* solver with exact optimal Par.";
+    } else {
+      const spec = DEMO_BOARDS.find(d => d.id === modeId) || DEMO_BOARDS[0];
+      app.initialBoard = cloneBoard(spec.board);
+      app.board = cloneBoard(spec.board);
+      app.par = DEMO_PARS[spec.id];
+      document.getElementById("chapterName").textContent = `${spec.chapter} · ${spec.label}`;
+      document.getElementById("chapterSub").textContent = `${spec.tag} · ${spec.board.width}×${spec.board.height}`;
+      document.getElementById("coachText").innerHTML = spec.coach;
+    }
+
+    renderLevelStrip();
+    updateHUD();
+  }
+
+  function switchMode(modeId) {
+    document.getElementById("gameModal").classList.remove("open");
+    if (app.won) {
+      WebAds.runInterstitialThen(
+        app.solvedCount,
+        app.lastAdAt,
+        () => { app.lastAdAt = Date.now(); persist(); },
+        () => loadMode(modeId)
+      );
+    } else {
+      loadMode(modeId);
+    }
+  }
+
+  let modalPrimaryFn = null;
+
+  function openWinModal(stars) {
+    const idx = DEMO_BOARDS.findIndex(d => d.id === app.mode);
+    const isFinalDemo = app.mode === "b5";
+    const hasNext = idx >= 0 && idx < DEMO_BOARDS.length - 1;
+
+    document.getElementById("modalStars").textContent = "★ ".repeat(stars).trim() + (stars < 3 ? " " + "☆ ".repeat(3 - stars).trim() : "");
+    document.getElementById("modalStats").textContent = `${app.moves} moves · Par ${app.par}${app.moves <= app.par ? " · Perfect Par!" : ""}`;
+
+    const pBtn = document.getElementById("btnModalPrimary");
+    const sBtn = document.getElementById("btnModalStore");
+
+    if (isFinalDemo) {
+      document.getElementById("modalTitle").textContent = "You Cleared All 5 Demo Boards!";
+      document.getElementById("modalCopy").innerHTML = "Ready for <strong>250 solver-checked boards</strong> including gliding Ice blocks, 7×7 Grand Clockwork puzzles, and 21 board themes? Download <strong>Gate Slide</strong> free on the App Store.";
+      pBtn.textContent = "🎲 Play Endless Board";
+      modalPrimaryFn = () => switchMode("endless");
+      sBtn.className = "btn-gold";
+      sBtn.textContent = "📱 Download on App Store";
+    } else if (hasNext) {
+      const next = DEMO_BOARDS[idx + 1];
+      document.getElementById("modalTitle").textContent = `${DEMO_BOARDS[idx].label} Cleared!`;
+      document.getElementById("modalCopy").textContent = `Next up: ${next.chapter} (${next.tag}) — or grab all 250 boards on iPhone & iPad.`;
+      pBtn.textContent = `Play ${next.label} →`;
+      modalPrimaryFn = () => switchMode(next.id);
+      sBtn.className = "btn-ghost";
+      sBtn.textContent = "📱 Get iOS App";
+    } else {
+      document.getElementById("modalTitle").textContent = app.mode === "daily" ? "Daily Gate Cleared!" : "Board Cleared!";
+      document.getElementById("modalCopy").textContent = "Keep solving endless boards right here, or download Gate Slide on the App Store for 250 handcrafted boards across 10 chapters.";
+      pBtn.textContent = "🎲 Deal Next Board";
+      modalPrimaryFn = () => switchMode("endless");
+      sBtn.className = "btn-ghost";
+      sBtn.textContent = "📱 Get iOS App";
+    }
+
+    pBtn.style.display = "inline-flex";
+    WebAds.showModalAdIfEligible(app.solvedCount);
+    document.getElementById("gameModal").classList.add("open");
+  }
+
+  function openLockedModal(title, copy) {
+    document.getElementById("modalStars").textContent = "🧩 🔑 ❄️";
+    document.getElementById("modalStats").textContent = "Gate Slide · Free on iPhone & iPad";
+    document.getElementById("modalTitle").textContent = title;
+    document.getElementById("modalCopy").textContent = copy;
+    document.getElementById("btnModalPrimary").style.display = "none";
+    const sBtn = document.getElementById("btnModalStore");
+    sBtn.className = "btn-gold";
+    sBtn.textContent = "Download on the App Store";
+    document.getElementById("modalAdWrap").classList.remove("active");
+    document.getElementById("gameModal").classList.add("open");
+  }
+
+  // Wire buttons
+  document.getElementById("btnUndo").onclick = () => {
+    if (!app.history.length || app.won) return;
+    app.board = app.history.pop();
+    app.moves = Math.max(0, app.moves - 1);
+    app.hintMove = null;
+    AudioFX.slide();
+    updateHUD();
+  };
+
+  document.getElementById("btnHint").onclick = () => {
+    if (app.won || !app.board) return;
+    const sol = solveBoard(app.board, 3500, 2);
+    if (sol.solvable && sol.moves.length > 0) {
+      app.hintMove = sol.moves[0];
+      showToast(app.hintMove.exitGateId ? "💡 Slide the glowing block out its gate!" : "💡 Slide the glowing block to the ghost spot!");
+    } else {
+      showToast("💡 Try Undo or Reset for a cleaner lane!");
+    }
+  };
+
+  document.getElementById("btnSymbols").onclick = () => {
+    app.symbolsOn = !app.symbolsOn;
+    persist();
+    updateHUD();
+  };
+
+  document.getElementById("btnSound").onclick = () => {
+    app.soundOn = !app.soundOn;
+    persist();
+    updateHUD();
+  };
+
+  document.getElementById("btnReset").onclick = () => {
+    if (!app.initialBoard) return;
+    app.board = cloneBoard(app.initialBoard);
+    app.history = [];
+    app.moves = 0;
+    app.won = false;
+    app.hintMove = null;
+    app.drag = null;
+    updateHUD();
+  };
+
+  document.getElementById("btnModalPrimary").onclick = () => { if (modalPrimaryFn) modalPrimaryFn(); };
+  document.getElementById("btnModalClose").onclick = () => document.getElementById("gameModal").classList.remove("open");
+  document.getElementById("gameModal").onclick = (e) => { if (e.target === e.currentTarget) e.currentTarget.classList.remove("open"); };
+
+  window.addEventListener("keydown", (e) => {
+    if (document.getElementById("gameModal").classList.contains("open")) {
+      if (e.key === "Escape") document.getElementById("gameModal").classList.remove("open");
+      return;
+    }
+    if (e.key === "z" || e.key === "Z") document.getElementById("btnUndo").click();
+    else if (e.key === "r" || e.key === "R") document.getElementById("btnReset").click();
+    else if (e.key === "h" || e.key === "H") document.getElementById("btnHint").click();
+  });
+
+  WebAds.init();
+  syncCanvasResolution();
+  window.addEventListener("resize", syncCanvasResolution);
+  applyTheme(activeTheme());
+  loadMode("b1");
+  requestAnimationFrame(render);
+})();
+</script>
+<script src="/assets/nav.js?v=20261216b" defer></script>
+</body>
+</html>
