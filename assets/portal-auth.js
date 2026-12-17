@@ -700,7 +700,8 @@
             map[d] = {
               metric_date: d, visitors: 0, pageviews: 0, appstore_clicks: 0,
               by_app: {}, sources: {}, countries: {}, devices: {},
-              _nullSessions: null, _nullViews: null, _nullClicks: null
+              _nullSessions: null, _nullViews: null, _nullClicks: null,
+              _total: null
             };
           }
           return map[d];
@@ -714,6 +715,12 @@
           var sessions = Number(r.sessions || 0);
           var pv = Number(r.pageviews || 0);
           var clicks = Number(r.appstore_clicks || 0);
+          // is_total rows are the whole-site daily total (distinct sessions across every page).
+          if (r.is_total) {
+            row._total = { sessions: sessions, pageviews: pv, clicks: clicks };
+            return;
+          }
+          // app_slug null (not a total) = pages that belong to no app, such as the homepage.
           if (!r.app_slug) {
             row._nullSessions = sessions;
             row._nullViews = pv;
@@ -738,11 +745,18 @@
         return {
           rows: Object.keys(map).sort().map(function (k) {
             var row = map[k];
-            if (row._nullSessions != null) {
-              row.visitors = row._nullSessions;
-              row.pageviews = row._nullViews;
-              row.appstore_clicks = row._nullClicks;
+            if (row._total) {
+              // Whole-site total from the view: distinct sessions, no double counting.
+              row.visitors = row._total.sessions;
+              row.pageviews = row._total.pageviews;
+              row.appstore_clicks = row._total.clicks;
             } else {
+              // Fallback (e.g. a non-exec who only sees their apps): non-app pages + each app.
+              if (row._nullSessions != null) {
+                row.visitors = row._nullSessions;
+                row.pageviews = row._nullViews;
+                row.appstore_clicks = row._nullClicks;
+              }
               Object.keys(row.by_app).forEach(function (slug) {
                 row.visitors += row.by_app[slug].visitors;
                 row.pageviews += row.by_app[slug].pageviews;
@@ -752,6 +766,7 @@
             delete row._nullSessions;
             delete row._nullViews;
             delete row._nullClicks;
+            delete row._total;
             return row;
           })
         };
@@ -954,7 +969,8 @@
       }
       if (canAccessYouTube(user)) {
         var ytV = await fetchAllRows(function () {
-          return sb.from("yt_video_metrics").select("*").order("published_at", { ascending: false });
+          // Only Guidnic-era uploads; the channel also holds 2010-2014 tutorials that would otherwise top every list.
+          return sb.from("yt_video_metrics").select("*").gte("published_at", "2026-12-01T00:00:00Z").order("published_at", { ascending: false });
         });
         if (!ytV.error) ytVideos = (ytV.data || []).slice(0, 120);
       }
