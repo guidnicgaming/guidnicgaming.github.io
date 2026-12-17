@@ -25,6 +25,12 @@
   function prepareForSearch(html) {
     var canonical = window.location.origin + window.location.pathname;
     html = html.replace(/<meta[^>]+name=["']robots["'][^>]*>\s*/ig, "");
+    // Keep the shell page's search title and description (the build's own are longer).
+    var shellTitle = document.title;
+    var shellDesc = document.querySelector('meta[name="description"]');
+    function attr(v) { return String(v).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;"); }
+    if (shellTitle) html = html.replace(/<title>[\s\S]*?<\/title>/i, "<title>" + attr(shellTitle) + "</title>");
+    if (shellDesc) html = html.replace(/<meta[^>]+name=["']description["'][^>]*>/i, '<meta name="description" content="' + attr(shellDesc.content) + '">');
     if (!/<link[^>]+rel=["']canonical["']/i.test(html)) {
       html = html.replace(/<head([^>]*)>/i, '<head$1>\n<link rel="canonical" href="' + canonical + '">');
     }
