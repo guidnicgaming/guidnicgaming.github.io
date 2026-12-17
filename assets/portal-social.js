@@ -209,14 +209,15 @@
         ? '<a class="p-btn p-btn-ghost p-btn-sm" href="' + ctx.esc(account.url) + '" target="_blank" rel="noopener">Open profile</a>'
         : "";
       if (!spec || !connected) {
-        return '<article class="p-card social-col static"><h2>' + ctx.esc(account.label) + "</h2>" +
+        return '<article class="p-card social-col' + (spec ? '" data-href="#' + ctx.esc(account.id) : " static") + '"><h2>' + ctx.esc(account.label) + "</h2>" +
           '<p class="p-card-sub">' + ctx.esc(account.handle || "Handle not listed on guidnic.com yet") + "</p>" +
-          profile + '<p class="p-card-sub">Metrics not connected yet</p></article>';
+          profile + '<p class="p-card-sub">' + (spec ? "No metrics in this date range yet" : "Metrics not connected yet") + "</p>" +
+          (spec ? '<span class="channel-open">Open ' + ctx.esc(account.label) + " ›</span>" : "") + "</article>";
       }
       var followers = latestPresent(daily, spec.followers);
       var views = spec.views && !ctx.M.allEmpty(daily, function (r) { return r[spec.views]; }) ? ctx.M.sum(daily, spec.views) : null;
       var ytYearPosts = account.id === "youtube" ? posts.filter(function (p) { return matchesYtBucket(p, "this_year"); }) : null;
-      var postCount = spec.postsField ? sumNullable(daily, spec.postsField) : (ytYearPosts ? ytYearPosts.length : posts.length);
+      var postCount = spec.postsField ? latestPresent(daily, spec.postsField) : (ytYearPosts ? ytYearPosts.length : posts.length);
       var postSuffix = ytYearPosts ? " posts this year" : " posts";
       return '<article class="p-card social-col" data-href="#' + ctx.esc(account.id) + '">' +
         "<h2>" + ctx.esc(account.label) + "</h2>" +
@@ -231,7 +232,7 @@
     var canSyncAll = ctx.P.isCEO(ctx.user) && syncableIds.length > 0;
     ctx.root.innerHTML = tabBar(ctx, "overview") +
       '<div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:space-between;margin-bottom:14px">' +
-        '<p class="p-card-sub" style="margin:0">Each account is its own column. X, Instagram, and Reddit stay on “Metrics not connected yet” until their daily tables have rows.</p>' +
+        '<p class="p-card-sub" style="margin:0">Each account is its own column. Click a column to open its analytics.</p>' +
         (canSyncAll ? '<button type="button" class="p-btn p-btn-amber p-btn-sm" id="syncAllSocialBtn">Sync All Social Now</button>' : "") +
       "</div>" +
       renderSyncMessage(ctx, "overview") +
@@ -258,6 +259,9 @@
     var dates = (ctx.data.window && ctx.data.window.dates) || [];
     var followers = latestPresent(daily, spec.followers);
     var views = spec.views && !M.allEmpty(daily, function (r) { return r[spec.views]; }) ? M.sum(daily, spec.views) : null;
+    var postTotal = spec.postsField ? latestPresent(daily, spec.postsField) : null;
+    // Instagram engagement is a daily count; Reddit's is a running total.
+    var engagement = !spec.engagement ? null : tab === "instagram" ? sumNullable(daily, spec.engagement) : latestPresent(daily, spec.engagement);
     var notes = [];
     if (tab === "youtube" && M.allEmpty(daily, function (r) { return r.watch_minutes; })) notes.push("Watch minutes need a YouTube Analytics sign-in. Views and subscribers still come from the channel sync.");
     if (tab === "youtube" && M.allEmpty(daily, function (r) { return r.subscribers_gained; })) notes.push("Subscribers gained and lost are empty until YouTube Analytics is connected.");
@@ -303,12 +307,15 @@
         ? '<div class="kpi-grid">' +
             ctx.kpi({ label: spec.followerLabel, value: followers == null ? "—" : ctx.P.fmtInt(followers), sub: "Latest stored total" }) +
             ctx.kpi({ label: "Views", value: views == null ? "—" : ctx.P.fmtInt(views), sub: viewsLabel(ctx.filters) }) +
-            ctx.kpi({ label: "Posts", value: ctx.P.fmtInt(ytThisYearCount), sub: tab === "youtube" ? ("This year · " + ctx.P.fmtInt(posts.length) + " total stored") : "Stored in this portal" }) +
+            (spec.postsField
+              ? ctx.kpi({ label: "Posts", value: postTotal == null ? "—" : ctx.P.fmtInt(postTotal), sub: "Latest stored total" }) +
+                ctx.kpi({ label: "Engagement", value: engagement == null ? "—" : ctx.P.fmtInt(engagement), sub: tab === "instagram" ? viewsLabel(ctx.filters).replace("Views", "Interactions") : "Latest stored total" })
+              : ctx.kpi({ label: "Posts", value: ctx.P.fmtInt(ytThisYearCount), sub: tab === "youtube" ? ("This year · " + ctx.P.fmtInt(posts.length) + " total stored") : "Stored in this portal" })) +
           "</div>" +
           ctx.card("Daily views and followers", "Views are the daily count. Followers are the running total. Days with no synced row are gaps.", ctx.chartBox("chChannel")) +
-          ctx.card("Posts and videos", tab === "youtube" ? "Grouped by date posted so older uploads stay archived without interfering with this year's active tracking." : "Per-post metrics stored for this channel.", table) +
+          ctx.card(spec.posts ? "Posts and videos" : "Daily totals", !spec.posts ? "One row per synced day." : tab === "youtube" ? "Grouped by date posted so older uploads stay archived without interfering with this year's active tracking." : "Per-post metrics stored for this channel.", table) +
           (notes.length ? '<p class="p-card-sub">' + notes.map(function (n) { return ctx.esc(n); }).join(" ") + "</p>" : "")
-        : ctx.empty(account.label + " is not connected", "No follower, view, or post rows in this range.", "/portal/settings.html#sync"));
+        : ctx.empty("No " + account.label + " numbers in this range", "Try a wider date range, or run a sync.", "/portal/settings.html#sync"));
     if (canSync) wireSyncButton("syncChannelBtn", "socialSyncMsg", ctx, tab, tab, account.label);
     var bucketWrap = document.getElementById("ytDateBuckets");
     if (bucketWrap) {
