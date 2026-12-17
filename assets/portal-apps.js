@@ -294,7 +294,7 @@
       return '<button type="button" class="p-btn p-btn-ghost p-btn-sm" disabled title="Admins only: the CEO account can open it until it is switched public in Settings → Web games.">▶ Web game (admins only)</button>';
     }
     if (!open) label = "▶ Play web game (admins only)";
-    return '<a class="p-btn p-btn-ghost p-btn-sm" href="' + ctx.esc(g.path) + '" target="_blank" rel="noopener" title="' + (open ? "Public" : "Admins only") + '">' + ctx.esc(label) + "</a>";
+    return '<a class="p-btn p-btn-ghost p-btn-sm" href="' + ctx.esc(g.path) + '" target="_blank" rel="noopener" title="' + (open ? "Public web game, opens in a new tab" : "Admins only: opens for the CEO account") + '">' + ctx.esc(label) + "</a>";
   }
 
   function fmtSecs(n) {
@@ -350,9 +350,9 @@
       (d.daily || []).forEach(function (r) { byDay[String(r.day).slice(0, 10)] = r; });
       function col(k) { return dates.map(function (day) { return byDay[day] ? Number(byDay[day][k] || 0) : 0; }); }
       ctx.lineOrBar("chWebGame", dates.map(function (x) { return x.slice(5); }), [
-        { label: "Plays", data: col("plays"), borderColor: "#14233a", backgroundColor: "rgba(20,35,58,.12)", fill: true },
-        { label: "Completions", data: col("completes"), borderColor: "#1d9b72", fill: false },
-        { label: "App Store clicks", data: col("store_clicks"), borderColor: "#e35d3f", fill: false }
+        { label: "Plays", data: col("plays"), borderColor: "#14233a", backgroundColor: "rgba(20,35,58,.12)", fill: true, tension: 0 },
+        { label: "Completions", data: col("completes"), borderColor: "#1d9b72", fill: false, tension: 0 },
+        { label: "App Store clicks", data: col("store_clicks"), borderColor: "#e35d3f", fill: false, tension: 0 }
       ]);
     }).catch(function (err) {
       box.innerHTML = ctx.empty("Web game analytics could not load", err.message || "web_game_stats() refused the request.", null);
