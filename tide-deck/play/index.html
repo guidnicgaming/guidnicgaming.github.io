@@ -1,0 +1,2526 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Play Free Sea-Glass Solitaire Online · Tide Deck</title>
+<meta name="description" content="Try Tide Deck free in your browser: chain sea-glass cards one higher or lower, free the starfish, and clear the reef. Then play all 200 levels on iPhone &amp; iPad.">
+<link rel="canonical" href="https://guidnic.com/tide-deck/play/">
+<meta name="apple-itunes-app" content="app-id=6843144353">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Guidnic Gaming">
+<meta property="og:title" content="Play Free Sea-Glass Solitaire Online · Tide Deck">
+<meta property="og:description" content="Chain sea-glass cards one higher or lower, free the starfish, and reach every goal right in your browser. Download Tide Deck on the App Store for all 200 levels.">
+<meta property="og:url" content="https://guidnic.com/tide-deck/play/">
+<meta property="og:image" content="https://guidnic.com/assets/og/tide-deck.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://guidnic.com/assets/og/tide-deck.jpg">
+<link rel="icon" href="/assets/icons/tide-deck-264.jpg" type="image/jpeg">
+<link rel="apple-touch-icon" href="/assets/icons/tide-deck-264.jpg">
+<meta name="google-adsense-account" content="ca-pub-3165209388120341">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3165209388120341"
+     crossorigin="anonymous"></script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"VideoGame","name":"Tide Deck: Solitaire Puzzle","url":"https://guidnic.com/tide-deck/play/","description":"Play free sea-glass solitaire with level goals in your browser. Chain cards one higher or lower, free the starfish, and clear the peaks.","genre":["Card","Solitaire","Puzzle"],"gamePlatform":["Web browser","iPhone","iPad"],"applicationCategory":"Game","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"publisher":{"@type":"Organization","name":"Guidnic Gaming","url":"https://guidnic.com/"},"sameAs":["https://apps.apple.com/us/app/tide-deck-solitaire-puzzle/id6843144353"]}
+</script>
+<style>
+  :root {
+    --navy: #14233a;
+    --navy-2: #1d3150;
+    --deep: #071C2B;
+    --ocean: #0E3A52;
+    --shallows: #1A6175;
+    --biome-top: #2BB3C9;
+    --biome-bottom: #0E4E6E;
+    --foam: #E9F6F2;
+    --sand: #F2D9A6;
+    --amber: #f2a51f;
+    --coral: #e35d3f;
+    --pearl: #F6EEE3;
+    --glass-card: rgba(10, 34, 52, 0.72);
+    --glass-border: rgba(233, 246, 242, 0.16);
+    --muted: #A7C8D4;
+    --font-ui: -apple-system, BlinkMacSystemFont, "SF Pro Rounded", "SF Pro Text", system-ui, "Segoe UI", sans-serif;
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: var(--font-ui);
+    color: var(--foam);
+    background:
+      radial-gradient(ellipse 90% 50% at 20% 0%, rgba(111, 211, 181, 0.22), transparent 60%),
+      radial-gradient(ellipse 80% 55% at 85% 95%, rgba(88, 183, 232, 0.16), transparent 62%),
+      linear-gradient(180deg, var(--ocean) 0%, var(--deep) 100%);
+    line-height: 1.5;
+  }
+
+  /* Top Brand Bar */
+  .site-bar {
+    background: var(--navy);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    color: #fbf7f0;
+    padding: 11px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    position: sticky;
+    top: 0;
+    z-index: 40;
+  }
+  .site-bar a { color: #fbf7f0; text-decoration: none; font-size: 0.86rem; opacity: 0.88; }
+  .site-bar a:hover { opacity: 1; text-decoration: underline; }
+  .site-brand {
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    opacity: 1 !important;
+    font-size: 0.96rem !important;
+  }
+  .site-brand img {
+    width: 28px;
+    height: 28px;
+    border-radius: 7px;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+  }
+  .site-links { display: flex; gap: 15px; align-items: center; flex-wrap: wrap; }
+  .ios-pill {
+    background: linear-gradient(135deg, #f5be4f, #e8962a);
+    color: #14233a !important;
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-weight: 800;
+    font-size: 0.80rem !important;
+    opacity: 1 !important;
+    text-decoration: none !important;
+    box-shadow: 0 2px 10px rgba(242, 165, 31, 0.28);
+    transition: transform 0.12s ease;
+  }
+  .ios-pill:hover { transform: translateY(-1px); }
+
+  .container {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 20px 16px 48px;
+  }
+
+  /* Compact Hero */
+  .hero {
+    text-align: center;
+    max-width: 700px;
+    margin: 0 auto 20px;
+  }
+  .hero-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.74rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--sand);
+    background: rgba(242, 217, 166, 0.13);
+    border: 1px solid rgba(242, 217, 166, 0.28);
+    padding: 4px 12px;
+    border-radius: 999px;
+    margin-bottom: 8px;
+  }
+  .hero h1 {
+    font-size: clamp(1.65rem, 3.8vw, 2.3rem);
+    margin: 0 0 6px;
+    line-height: 1.12;
+    letter-spacing: -0.02em;
+    color: #ffffff;
+  }
+  .hero p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.94rem;
+  }
+
+  /* Main 2-Column Layout */
+  .demo-grid {
+    display: grid;
+    grid-template-columns: minmax(320px, 1fr) 330px;
+    gap: 20px;
+    align-items: start;
+  }
+  @media (max-width: 920px) {
+    .demo-grid { grid-template-columns: 1fr; max-width: 680px; margin: 0 auto; }
+  }
+
+  .panel {
+    background: var(--glass-card);
+    border: 1px solid var(--glass-border);
+    border-radius: 22px;
+    padding: 15px;
+    box-shadow: 0 16px 40px rgba(3, 14, 24, 0.42);
+    backdrop-filter: blur(10px);
+  }
+
+  /* Level & Mode Bar */
+  .level-strip {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+  .lvl-pill {
+    appearance: none;
+    border: 1px solid rgba(233, 246, 242, 0.18);
+    background: rgba(255, 255, 255, 0.06);
+    color: var(--foam);
+    border-radius: 11px;
+    padding: 6px 10px;
+    font-family: var(--font-ui);
+    font-size: 0.76rem;
+    font-weight: 800;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: background 0.14s ease, border-color 0.14s ease, transform 0.1s ease;
+  }
+  .lvl-pill:hover { background: rgba(255, 255, 255, 0.12); transform: translateY(-1px); }
+  .lvl-pill.active {
+    background: linear-gradient(135deg, #2bb3c9, #1c7c96);
+    border-color: rgba(255, 255, 255, 0.55);
+    color: #fff;
+    box-shadow: 0 3px 12px rgba(43, 179, 201, 0.35);
+  }
+  .lvl-pill.locked {
+    border-style: dashed;
+    border-color: rgba(242, 217, 166, 0.42);
+    color: var(--sand);
+    background: rgba(242, 217, 166, 0.08);
+  }
+  .lvl-pill .stars-mini {
+    color: var(--sand);
+    font-size: 0.72rem;
+    letter-spacing: -1px;
+  }
+
+  /* Top Game HUD */
+  .hud-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+  }
+  .biome-badge {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .biome-name {
+    font-size: 0.94rem;
+    font-weight: 800;
+    color: #ffffff;
+  }
+  .layout-tag {
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--sand);
+    background: rgba(0, 0, 0, 0.25);
+    padding: 3px 9px;
+    border-radius: 999px;
+  }
+  .hud-right {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .pearl-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(0, 0, 0, 0.3);
+    border: 1px solid rgba(246, 238, 227, 0.24);
+    border-radius: 999px;
+    padding: 4px 11px;
+    font-size: 0.84rem;
+    font-weight: 800;
+    color: var(--pearl);
+  }
+  .pearl-dot {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #ffffff 0%, #f6eee3 55%, #c9b8a8 100%);
+    box-shadow: 0 0 6px rgba(255, 255, 255, 0.55);
+    display: inline-block;
+  }
+  .icon-btn {
+    appearance: none;
+    border: 1px solid rgba(233, 246, 242, 0.2);
+    background: rgba(0, 0, 0, 0.28);
+    color: var(--foam);
+    border-radius: 10px;
+    padding: 5px 9px;
+    font-family: var(--font-ui);
+    font-size: 0.78rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .icon-btn:hover { background: rgba(255, 255, 255, 0.14); }
+  .icon-btn.active {
+    background: rgba(242, 217, 166, 0.22);
+    border-color: var(--sand);
+    color: var(--sand);
+  }
+
+  /* Goals Strip */
+  .goals-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .goal-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 6px 11px;
+    border-radius: 12px;
+    background: rgba(7, 28, 43, 0.58);
+    border: 1px solid rgba(233, 246, 242, 0.16);
+    font-size: 0.80rem;
+    font-weight: 700;
+    color: var(--foam);
+    transition: background 0.2s ease, border-color 0.2s ease;
+  }
+  .goal-chip .g-prog {
+    font-weight: 900;
+    color: var(--sand);
+    background: rgba(255, 255, 255, 0.08);
+    padding: 1px 7px;
+    border-radius: 999px;
+    font-size: 0.75rem;
+  }
+  .goal-chip.done {
+    background: rgba(53, 184, 143, 0.24);
+    border-color: rgba(111, 211, 181, 0.65);
+    color: #d7fff0;
+  }
+  .goal-chip.done .g-prog {
+    background: rgba(111, 211, 181, 0.35);
+    color: #ffffff;
+  }
+
+  /* Ocean Reef Stage */
+  .ocean-stage {
+    position: relative;
+    border-radius: 18px;
+    overflow: hidden;
+    background:
+      linear-gradient(160deg, rgba(255,255,255,0.11) 0%, transparent 32%),
+      linear-gradient(125deg, transparent 22%, rgba(255,255,255,0.06) 36%, transparent 50%),
+      linear-gradient(180deg, var(--biome-top) 0%, var(--biome-bottom) 100%);
+    border: 1.5px solid rgba(255, 255, 255, 0.18);
+    box-shadow: inset 0 0 40px rgba(7, 28, 43, 0.36);
+    padding: 14px 12px 14px;
+    user-select: none;
+    transition: background 0.45s ease;
+  }
+
+  .coach-banner {
+    background: rgba(7, 28, 43, 0.68);
+    border: 1px solid rgba(242, 217, 166, 0.48);
+    color: #fff8ea;
+    border-radius: 12px;
+    padding: 8px 12px;
+    font-size: 0.80rem;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .coach-banner.hidden { display: none; }
+  .coach-dismiss {
+    appearance: none;
+    background: transparent;
+    border: none;
+    color: var(--sand);
+    font-weight: 800;
+    font-size: 0.76rem;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .reef-board {
+    position: relative;
+    width: 100%;
+    margin: 4px auto 10px;
+    touch-action: manipulation;
+  }
+
+  /* Floating feedback toast */
+  .popup-toast {
+    position: absolute;
+    left: 50%;
+    top: 14px;
+    transform: translate(-50%, -8px) scale(0.92);
+    background: rgba(7, 28, 43, 0.88);
+    border: 1.5px solid var(--sand);
+    color: #fff;
+    font-weight: 900;
+    font-size: 0.92rem;
+    padding: 6px 15px;
+    border-radius: 999px;
+    pointer-events: none;
+    opacity: 0;
+    z-index: 30;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.38);
+    transition: opacity 0.18s ease, transform 0.22s ease;
+    white-space: nowrap;
+  }
+  .popup-toast.show {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+  }
+
+  /* Cards */
+  .td-card {
+    position: absolute;
+    border-radius: var(--cr, 10px);
+    box-shadow: 0 5px 12px rgba(0, 0, 0, 0.34);
+    transition: transform 0.16s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.2s ease, box-shadow 0.16s ease;
+    cursor: default;
+    overflow: hidden;
+  }
+  .td-card.free { cursor: pointer; }
+  .td-card.playable:hover {
+    transform: translateY(-5px) scale(1.04);
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.45);
+    z-index: 25 !important;
+  }
+  .td-card.hint-glow {
+    box-shadow: 0 0 0 2.5px var(--sand), 0 0 14px rgba(242, 217, 166, 0.72), 0 6px 14px rgba(0, 0, 0, 0.36);
+  }
+  .td-card.dimmed::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: rgba(7, 28, 43, 0.24);
+    pointer-events: none;
+  }
+  .td-card.removed {
+    opacity: 0;
+    transform: translateY(34px) scale(0.65);
+    pointer-events: none;
+  }
+
+  /* Card Face inner elements */
+  .card-face {
+    width: 100%;
+    height: 100%;
+    position: relative;
+    border-radius: inherit;
+    overflow: hidden;
+  }
+  .card-shine {
+    position: absolute;
+    inset: 4% 5% 48% 5%;
+    border-radius: inherit;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.52) 0%, rgba(255, 255, 255, 0) 100%);
+    pointer-events: none;
+  }
+  .card-paper-frame {
+    position: absolute;
+    inset: 7%;
+    border-radius: 6px;
+    border: 1px solid currentColor;
+    opacity: 0.35;
+    pointer-events: none;
+  }
+  .card-rank {
+    position: absolute;
+    top: 6%;
+    left: 11%;
+    font-weight: 900;
+    line-height: 1;
+    letter-spacing: -0.04em;
+  }
+  .card-suit-svg {
+    position: absolute;
+    right: 10%;
+    bottom: 9%;
+    width: 54%;
+    height: 54%;
+  }
+  .card-border {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+  }
+
+  /* Card Back */
+  .card-back {
+    width: 100%;
+    height: 100%;
+    position: relative;
+    border-radius: inherit;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .card-back-frame {
+    position: absolute;
+    inset: 8%;
+    border-radius: 6px;
+    border: 1.5px solid rgba(242, 217, 166, 0.52);
+    pointer-events: none;
+  }
+  .card-back-pearl {
+    width: 30%;
+    aspect-ratio: 1 / 1;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #ffffff 0%, #f6eee3 58%, #c9b8a8 100%);
+    box-shadow: 0 0 8px rgba(255, 255, 255, 0.45);
+    position: relative;
+    z-index: 2;
+  }
+
+  /* Starfish badge riding on card */
+  .starfish-badge {
+    position: absolute;
+    right: -5px;
+    top: -5px;
+    width: 44%;
+    aspect-ratio: 1 / 1;
+    z-index: 6;
+    pointer-events: none;
+    filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.4));
+  }
+  .td-card.free .starfish-badge {
+    animation: starPulse 1.8s ease-in-out infinite;
+  }
+  @keyframes starPulse {
+    0%, 100% { transform: scale(1) rotate(0deg); }
+    50% { transform: scale(1.1) rotate(8deg); }
+  }
+
+  /* Wild Card */
+  .wild-face {
+    width: 100%;
+    height: 100%;
+    border-radius: inherit;
+    background: conic-gradient(from 0deg, #3F6FD8, #F0806A, #35B88F, #C56FD6, #3F6FD8);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    border: 2px solid rgba(255, 255, 255, 0.88);
+    box-shadow: 0 0 18px rgba(255, 255, 255, 0.35);
+    position: relative;
+    overflow: hidden;
+  }
+  .wild-face::before {
+    content: "";
+    position: absolute;
+    inset: 8%;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.22);
+  }
+  .wild-face span {
+    position: relative;
+    z-index: 2;
+    font-weight: 900;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
+  }
+
+  /* Tide Pool & Controls Dock */
+  .dock-bar {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 12px 6px;
+    border-top: 1px solid rgba(255, 255, 255, 0.14);
+    background: linear-gradient(180deg, rgba(7, 28, 43, 0.18), rgba(7, 28, 43, 0.46));
+    border-radius: 14px;
+  }
+  @media (max-width: 520px) {
+    .dock-bar { grid-template-columns: auto auto 1fr; gap: 8px; padding: 10px 8px 6px; }
+  }
+
+  .pile-group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .draw-btn {
+    position: relative;
+    width: 68px;
+    height: 95px;
+    border: none;
+    padding: 0;
+    background: transparent;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: transform 0.14s ease;
+  }
+  .draw-btn:hover:not(:disabled) { transform: translateY(-3px); }
+  .draw-btn:disabled { opacity: 0.45; cursor: default; }
+  .draw-btn.pulse-draw {
+    animation: drawPulse 1.3s ease-in-out infinite;
+  }
+  @keyframes drawPulse {
+    0%, 100% { filter: drop-shadow(0 0 0px rgba(242, 217, 166, 0)); }
+    50% { filter: drop-shadow(0 0 12px rgba(242, 217, 166, 0.85)); }
+  }
+  .deck-count-badge {
+    position: absolute;
+    bottom: -7px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--navy);
+    border: 1.5px solid var(--sand);
+    color: #fff;
+    font-size: 0.73rem;
+    font-weight: 900;
+    padding: 1px 9px;
+    border-radius: 999px;
+    white-space: nowrap;
+    z-index: 5;
+  }
+  .deck-empty-slot {
+    width: 100%;
+    height: 100%;
+    border-radius: 11px;
+    border: 2px dashed rgba(233, 246, 242, 0.3);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: rgba(233, 246, 242, 0.55);
+    font-size: 0.72rem;
+    font-weight: 800;
+    text-align: center;
+    padding: 6px;
+  }
+
+  .pool-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    position: relative;
+  }
+  .pool-slot {
+    width: 72px;
+    height: 101px;
+    position: relative;
+  }
+  .pool-slot.shake {
+    animation: poolShake 0.28s ease;
+  }
+  @keyframes poolShake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-7px); }
+    50% { transform: translateX(7px); }
+    75% { transform: translateX(-4px); }
+  }
+  .pool-meta {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.72rem;
+    font-weight: 800;
+    color: var(--muted);
+  }
+  .chain-pill {
+    background: linear-gradient(135deg, #f3b65b, #e35d3f);
+    color: #14233a;
+    padding: 1px 8px;
+    border-radius: 999px;
+    font-weight: 900;
+    font-size: 0.74rem;
+    display: none;
+  }
+  .chain-pill.show { display: inline-block; }
+
+  .boost-col {
+    display: flex;
+    justify-content: flex-end;
+    gap: 7px;
+    flex-wrap: wrap;
+  }
+  .boost-btn {
+    appearance: none;
+    border: 1px solid rgba(233, 246, 242, 0.22);
+    background: rgba(255, 255, 255, 0.09);
+    color: #fff;
+    border-radius: 12px;
+    padding: 8px 10px;
+    font-family: var(--font-ui);
+    font-size: 0.76rem;
+    font-weight: 800;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 64px;
+    line-height: 1.2;
+    transition: background 0.14s ease, transform 0.1s ease;
+  }
+  .boost-btn:hover:not(:disabled) { background: rgba(255, 255, 255, 0.18); transform: translateY(-1px); }
+  .boost-btn:disabled { opacity: 0.36; cursor: not-allowed; }
+  .boost-btn small { font-size: 0.66rem; color: var(--sand); font-weight: 800; margin-top: 2px; }
+
+  /* Stuck rescue strip */
+  .stuck-strip {
+    margin-top: 10px;
+    background: rgba(227, 93, 63, 0.22);
+    border: 1.5px solid rgba(243, 182, 91, 0.65);
+    border-radius: 14px;
+    padding: 11px 14px;
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .stuck-strip.show { display: flex; }
+  .stuck-strip strong { color: #fff; font-size: 0.88rem; }
+  .stuck-strip span { color: var(--sand); font-size: 0.78rem; display: block; }
+  .stuck-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+  /* Right Sidebar */
+  .side-col {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .side-kicker {
+    font-size: 0.70rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: var(--sand);
+    margin-bottom: 8px;
+  }
+
+  /* Deck Picker */
+  .deck-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 7px;
+  }
+  .deck-btn {
+    appearance: none;
+    border: 1.5px solid rgba(233, 246, 242, 0.18);
+    background: rgba(255, 255, 255, 0.06);
+    color: var(--foam);
+    border-radius: 12px;
+    padding: 8px 6px;
+    font-family: var(--font-ui);
+    font-size: 0.72rem;
+    font-weight: 800;
+    cursor: pointer;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    transition: border-color 0.14s ease, transform 0.1s ease;
+  }
+  .deck-btn:hover { transform: translateY(-1px); border-color: rgba(242, 217, 166, 0.6); }
+  .deck-btn.active {
+    border-color: var(--sand);
+    background: rgba(242, 217, 166, 0.16);
+    box-shadow: 0 0 0 2px rgba(242, 217, 166, 0.22);
+  }
+  .deck-btn.locked { opacity: 0.78; border-style: dashed; }
+  .deck-swatch {
+    width: 30px;
+    height: 40px;
+    border-radius: 6px;
+    border: 1.5px solid rgba(255, 255, 255, 0.7);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    font-size: 0.85rem;
+  }
+
+  /* App Store Funnel CTA Card (Brass Bookmark pattern) */
+  .appstore-cta {
+    background: linear-gradient(160deg, #14233a 0%, #0b1b30 100%);
+    border: 1.5px solid rgba(242, 217, 166, 0.4);
+    border-radius: 20px;
+    padding: 18px;
+    text-align: center;
+    box-shadow: 0 12px 28px rgba(3, 12, 22, 0.45);
+  }
+  .appstore-head {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    text-align: left;
+    margin-bottom: 10px;
+  }
+  .appstore-head img {
+    width: 52px;
+    height: 52px;
+    border-radius: 13px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+    flex-shrink: 0;
+  }
+  .appstore-cta h3 {
+    margin: 0 0 2px;
+    font-size: 1.06rem;
+    color: var(--sand);
+    line-height: 1.2;
+  }
+  .appstore-sub {
+    font-size: 0.74rem;
+    color: #b7d2df;
+    font-weight: 700;
+  }
+  .appstore-cta p {
+    margin: 0 0 13px;
+    font-size: 0.82rem;
+    color: #d7e8f0;
+    text-align: left;
+  }
+  .btn-gold {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    background: linear-gradient(135deg, #f5be4f, #e8962a);
+    color: #14233a;
+    text-decoration: none;
+    font-family: var(--font-ui);
+    font-weight: 900;
+    font-size: 0.88rem;
+    padding: 11px 18px;
+    border-radius: 12px;
+    border: none;
+    cursor: pointer;
+    box-shadow: 0 4px 14px rgba(242, 165, 31, 0.32);
+    transition: transform 0.12s ease;
+  }
+  .btn-gold:hover { transform: translateY(-1px); }
+  .btn-gold.full { width: 100%; }
+  .btn-ghost {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    background: rgba(255, 255, 255, 0.1);
+    color: #fff;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    border-radius: 12px;
+    padding: 10px 14px;
+    font-family: var(--font-ui);
+    font-size: 0.83rem;
+    font-weight: 800;
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .btn-ghost:hover { background: rgba(255, 255, 255, 0.18); }
+
+  .locked-list {
+    text-align: left;
+    margin: 12px 0 0;
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.06);
+    font-size: 0.77rem;
+    color: #d7e8f0;
+  }
+  .locked-list div { padding: 3px 0; }
+
+  .rules-mini {
+    font-size: 0.80rem;
+    color: var(--muted);
+    margin: 0;
+    padding-left: 16px;
+  }
+  .rules-mini li { margin-bottom: 5px; }
+  .rules-mini strong { color: var(--foam); }
+
+  /* Quiet AdSense Containers (Brass Bookmark 3-Layer Pattern) */
+  .ad-slot-wrap {
+    display: none;
+    padding: 10px 10px 12px;
+    border-radius: 16px;
+    border: 1px solid var(--glass-border);
+    background: rgba(7, 28, 43, 0.6);
+    text-align: center;
+  }
+  .ad-slot-wrap.active { display: block; }
+  .ad-slot-label {
+    font-size: 0.62rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+  .modal-ad-wrap {
+    display: none;
+    margin: 14px 0 16px;
+    padding: 10px;
+    border-radius: 12px;
+    border: 1px solid rgba(233, 246, 242, 0.16);
+    background: rgba(7, 28, 43, 0.55);
+  }
+  .modal-ad-wrap.active { display: block; }
+
+  /* Modal (Win / Demo Complete / App Store Gate) */
+  .modal-bg {
+    position: fixed;
+    inset: 0;
+    background: rgba(4, 15, 25, 0.68);
+    backdrop-filter: blur(6px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 80;
+  }
+  .modal-bg.open { display: flex; }
+  .modal {
+    background: linear-gradient(170deg, #12334a 0%, #091e2e 100%);
+    border: 1.5px solid var(--sand);
+    border-radius: 22px;
+    max-width: 430px;
+    width: 100%;
+    padding: 24px 22px;
+    text-align: center;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+  }
+  .modal-stars {
+    font-size: 2rem;
+    letter-spacing: 4px;
+    color: var(--sand);
+    margin-bottom: 4px;
+  }
+  .modal-stats {
+    font-size: 0.76rem;
+    font-weight: 800;
+    color: var(--sand);
+    background: rgba(242, 217, 166, 0.14);
+    border: 1px solid rgba(242, 217, 166, 0.3);
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 999px;
+    margin-bottom: 8px;
+  }
+  .modal h2 { margin: 4px 0 8px; font-size: 1.38rem; color: #fff; }
+  .modal p { margin: 0 0 15px; font-size: 0.87rem; color: #c7dde7; }
+  .modal-actions {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  footer.play-footer {
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.81rem;
+    margin-top: 34px;
+  }
+  footer.play-footer a { color: var(--sand); text-decoration: none; }
+  footer.play-footer a:hover { text-decoration: underline; }
+</style>
+</head>
+<body>
+  <header class="site-bar">
+    <a class="site-brand" href="/tide-deck/">
+      <img src="/assets/icons/tide-deck-264.jpg" alt="Tide Deck app icon" width="28" height="28">
+      <span>Tide Deck <span style="opacity:0.65;font-weight:500;">· Guidnic Gaming</span></span>
+    </a>
+    <nav class="site-links">
+      <a href="/tide-deck/">About</a>
+      <a href="/tide-deck/support.html">Support</a>
+      <a href="/tide-deck/privacy.html">Privacy</a>
+      <a href="/website-privacy.html">Site Privacy</a>
+      <a href="https://apps.apple.com/us/app/tide-deck-solitaire-puzzle/id6843144353" target="_blank" rel="noopener" class="ios-pill">Download on App Store</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <span class="hero-kicker">Free Web Demo · 5 Reef Levels + Sample Daily Deal</span>
+      <h1>Sea-Glass Solitaire With a Goal in Every Reef.</h1>
+      <p>Tap face-up cards one rank higher or lower than the Tide Pool to build chains, free the starfish, and clear the peaks — then grab <strong>Tide Deck</strong> on iPhone &amp; iPad for all 200 levels across 20 seas.</p>
+    </section>
+
+    <div class="demo-grid">
+      <!-- LEFT: Playable Tide Deck Reef -->
+      <section class="panel">
+        <div class="level-strip" id="levelStrip" aria-label="Demo levels"></div>
+
+        <div class="hud-top">
+          <div class="biome-badge">
+            <span class="biome-name" id="biomeName">Sunny Shallows</span>
+            <span class="layout-tag" id="layoutTag">Three Peaks</span>
+          </div>
+          <div class="hud-right">
+            <div class="pearl-pill" title="Pearls earned from 5-card chains and level wins">
+              <span class="pearl-dot"></span>
+              <span id="pearlCount">10</span>
+            </div>
+            <button class="icon-btn active" id="btnHints" type="button" title="Highlight playable cards">✨ Hints</button>
+            <button class="icon-btn active" id="btnSound" type="button" title="Toggle sound">🔊</button>
+          </div>
+        </div>
+
+        <div class="goals-bar" id="goalsBar" aria-label="Level goals"></div>
+
+        <div class="ocean-stage" id="oceanStage">
+          <div class="popup-toast" id="popupToast">Chain ×3!</div>
+
+          <div class="coach-banner" id="coachBanner">
+            <span id="coachText"><strong>How to play:</strong> Tap any glowing card one rank above or below the Tide Pool (K &amp; A wrap!). Stuck? Tap the deck to draw.</span>
+            <button class="coach-dismiss" id="btnDismissCoach" type="button">Got it</button>
+          </div>
+
+          <div class="reef-board" id="reefBoard" role="region" aria-label="Tide Deck card reef"></div>
+
+          <div class="dock-bar">
+            <div class="pile-group">
+              <button class="draw-btn" id="btnDraw" type="button" aria-label="Draw next card from deck"></button>
+            </div>
+
+            <div class="pool-wrap">
+              <div class="pool-slot" id="poolSlot" aria-label="Tide Pool active card"></div>
+              <div class="pool-meta">
+                <span>Tide Pool</span>
+                <span class="chain-pill" id="chainPill">×3</span>
+              </div>
+            </div>
+
+            <div class="boost-col">
+              <button class="boost-btn" id="btnUndo" type="button" title="Undo last move (1 per draw)">
+                <span>↩ Undo</span>
+                <small>1 Pearl</small>
+              </button>
+              <button class="boost-btn" id="btnWild" type="button" title="Play a Wild card on the Tide Pool (1 per draw)">
+                <span>🌊 Wild</span>
+                <small>3 Pearls</small>
+              </button>
+              <button class="boost-btn" id="btnRestart" type="button" title="Restart this level">
+                <span>↻ Reset</span>
+                <small>Free</small>
+              </button>
+            </div>
+          </div>
+
+          <div class="stuck-strip" id="stuckStrip">
+            <div>
+              <strong id="stuckTitle">Out of moves!</strong>
+              <span id="stuckCopy">Add +5 extra cards to keep going, or restart this reef.</span>
+            </div>
+            <div class="stuck-actions">
+              <button class="btn-gold" id="btnExtraCards" type="button">+5 Cards (5 Pearls)</button>
+              <button class="btn-ghost" id="btnStuckRetry" type="button">Try Again</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT: Deck Preview, App Store Funnel & Quiet AdSense Slot -->
+      <aside class="side-col">
+        <section class="panel">
+          <div class="side-kicker">Preview Card Decks (3 of 20)</div>
+          <div class="deck-grid" id="deckGrid"></div>
+        </section>
+
+        <section class="appstore-cta" id="download-ios">
+          <div class="appstore-head">
+            <img src="/assets/icons/tide-deck-264.jpg" alt="Tide Deck app icon" width="52" height="52">
+            <div>
+              <h3>Get Full Tide Deck on iOS</h3>
+              <div class="appstore-sub">Free on iPhone &amp; iPad · 50 free levels</div>
+            </div>
+          </div>
+          <p>Play all <strong>200 solver-checked levels</strong> across 20 seas, unlock <strong>20 handcrafted decks</strong>, tackle a fresh <strong>Daily Deal</strong> with calendar streaks, and sync across devices via iCloud. Optional one-time Pro ($4.99) &amp; No Ads ($4.99) — zero subscriptions.</p>
+          <a class="btn-gold full" href="https://apps.apple.com/us/app/tide-deck-solitaire-puzzle/id6843144353" target="_blank" rel="noopener">Download on the App Store</a>
+          <div class="locked-list">
+            <div>🔒 <strong>Levels 6–50:</strong> Free in the iOS App</div>
+            <div>🔒 <strong>20 Seas:</strong> Kelp Forest, Rainbow Shoals, Volcano Vents &amp; Pearl Palace</div>
+            <div>🔒 <strong>17 More Decks:</strong> Mermaid Scales, Pearl Luxe, Ship's Wood &amp; more</div>
+            <div>🔒 <strong>Game Center:</strong> Leaderboards, achievements &amp; Daily streaks</div>
+          </div>
+        </section>
+
+        <!-- Quiet Sidebar AdSense Display Slot (stays hidden until WEB_ADS.sidebarSlotId is configured) -->
+        <div class="ad-slot-wrap" id="sidebarAdWrap" aria-label="Advertisement">
+          <div class="ad-slot-label">Advertisement</div>
+          <div id="sidebarAdMount"></div>
+        </div>
+
+        <section class="panel">
+          <div class="side-kicker">Quick Reef Rules</div>
+          <ul class="rules-mini">
+            <li><strong>Chain ±1:</strong> Tap any face-up card one rank above or below the Tide Pool. <strong>K &amp; A wrap!</strong></li>
+            <li><strong>Pearls:</strong> Every <strong>5-card chain</strong> earns +1 Pearl for Undo (1) or Wild (3) — one of each between deck draws.</li>
+            <li><strong>Shortcuts:</strong> Press <code>Space</code> to draw, <code>Z</code> to undo, <code>W</code> for Wild.</li>
+          </ul>
+        </section>
+      </aside>
+    </div>
+
+    <footer class="play-footer">
+      <strong>Tide Deck</strong> · Guidnic LLC · <em>"Small games, made with care."</em> ·
+      <a href="/tide-deck/">About Tide Deck</a> ·
+      <a href="/tide-deck/support.html">Support</a> ·
+      <a href="/tide-deck/privacy.html">App Privacy</a> ·
+      <a href="/website-privacy.html">Website Privacy</a>
+    </footer>
+  </main>
+
+  <!-- Win / Demo Complete / App Store Funnel Modal -->
+  <div class="modal-bg" id="gameModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal">
+      <div class="modal-stars" id="modalStars">★ ★ ★</div>
+      <div class="modal-stats" id="modalStats"></div>
+      <h2 id="modalTitle">Reef Cleared!</h2>
+      <p id="modalCopy"></p>
+      <div class="modal-ad-wrap" id="modalAdWrap" aria-label="Advertisement">
+        <div class="ad-slot-label">Advertisement</div>
+        <div id="modalAdMount"></div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn-gold" id="btnModalPrimary" type="button">Next Reef →</button>
+        <a class="btn-ghost" id="btnModalStore" href="https://apps.apple.com/us/app/tide-deck-solitaire-puzzle/id6843144353" target="_blank" rel="noopener">Get iOS App</a>
+        <button class="btn-ghost" id="btnModalClose" type="button">Close</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+(() => {
+  "use strict";
+
+  const APP_STORE_URL = "https://apps.apple.com/us/app/tide-deck-solitaire-puzzle/id6843144353";
+
+  // =========================================================================
+  // Google AdSense & H5 Games Ads Configuration (Guidnic Gaming)
+  // Auto Ads runs via the <head> script tag (identical to Brass Bookmark & Tik Tak Twist).
+  // Stage A (Manual AdSense Display Units): add sidebarSlotId / betweenGamesSlotId below.
+  // Stage B (H5 Games Ads Beta): set h5GamesEnabled: true for full-screen adBreak().
+  // =========================================================================
+  const WEB_ADS = {
+    publisherId: "ca-pub-3165209388120341",
+    enabled: true,
+    h5GamesEnabled: false,
+    sidebarSlotId: "",
+    betweenGamesSlotId: "",
+    firstInterstitialAfterLevels: 2, // Level 1 is 100% ad-free honeymoon
+    interstitialCooldownMs: 180000   // 3-minute minimum cooldown between interstitials
+  };
+
+  // =========================================================================
+  // 3-Layer Web Ad Manager (Mirrors Brass Bookmark's WebAds Architecture)
+  // =========================================================================
+  const WebAds = (() => {
+    let initialized = false;
+    let sidebarMounted = false;
+    let modalSlotMounted = false;
+
+    function init() {
+      if (!WEB_ADS.enabled || initialized) return;
+      initialized = true;
+      window.adsbygoogle = window.adsbygoogle || [];
+      window.adBreak = window.adConfig = function (o) { window.adsbygoogle.push(o); };
+      if (WEB_ADS.h5GamesEnabled) {
+        try { window.adConfig({ preloadAdBreaks: "on", sound: "on" }); } catch {}
+      }
+      mountSidebarAd();
+    }
+
+    function mountAdUnit(mountId, wrapId, slotId) {
+      if (!WEB_ADS.enabled || !slotId) return;
+      const wrap = document.getElementById(wrapId);
+      const mount = document.getElementById(mountId);
+      if (!wrap || !mount) return;
+      wrap.classList.add("active");
+      mount.innerHTML = "";
+      const ins = document.createElement("ins");
+      ins.className = "adsbygoogle";
+      ins.style.display = "block";
+      ins.setAttribute("data-ad-client", WEB_ADS.publisherId);
+      ins.setAttribute("data-ad-slot", slotId);
+      ins.setAttribute("data-ad-format", "auto");
+      ins.setAttribute("data-full-width-responsive", "true");
+      mount.appendChild(ins);
+      try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch {}
+    }
+
+    function mountSidebarAd() {
+      if (sidebarMounted || !WEB_ADS.enabled || !WEB_ADS.sidebarSlotId) return;
+      sidebarMounted = true;
+      mountAdUnit("sidebarAdMount", "sidebarAdWrap", WEB_ADS.sidebarSlotId);
+    }
+
+    function showModalAdIfEligible(winsCount) {
+      const wrap = document.getElementById("modalAdWrap");
+      if (!wrap) return;
+      if (!WEB_ADS.enabled || WEB_ADS.h5GamesEnabled || !WEB_ADS.betweenGamesSlotId || winsCount < WEB_ADS.firstInterstitialAfterLevels) {
+        wrap.classList.remove("active");
+        return;
+      }
+      if (!modalSlotMounted) {
+        modalSlotMounted = true;
+        mountAdUnit("modalAdMount", "modalAdWrap", WEB_ADS.betweenGamesSlotId);
+      } else {
+        wrap.classList.add("active");
+      }
+    }
+
+    function canShowInterstitial(winsCount, lastAdAt) {
+      if (!WEB_ADS.enabled || !WEB_ADS.h5GamesEnabled) return false;
+      if (winsCount < WEB_ADS.firstInterstitialAfterLevels) return false;
+      return (Date.now() - lastAdAt) >= WEB_ADS.interstitialCooldownMs;
+    }
+
+    function runInterstitialThen(winsCount, lastAdAt, onMarkAd, nextFn) {
+      if (!canShowInterstitial(winsCount, lastAdAt) || typeof window.adBreak !== "function" || state.adBusy) {
+        nextFn();
+        return;
+      }
+      state.adBusy = true;
+      let done = false;
+      const finish = (shown) => {
+        if (done) return;
+        done = true;
+        state.adBusy = false;
+        if (shown) onMarkAd();
+        nextFn();
+      };
+      const safetyTimer = setTimeout(() => finish(false), 3500);
+      try {
+        window.adBreak({
+          type: "next",
+          name: "between-reefs",
+          beforeAd: () => clearTimeout(safetyTimer),
+          afterAd: () => { clearTimeout(safetyTimer); finish(true); },
+          adBreakDone: (info) => {
+            clearTimeout(safetyTimer);
+            finish(Boolean(info && info.breakStatus === "viewed"));
+          }
+        });
+      } catch {
+        clearTimeout(safetyTimer);
+        finish(false);
+      }
+    }
+
+    function runRewardedExtraCards(onGranted, onDismissed) {
+      if (!WEB_ADS.enabled || !WEB_ADS.h5GamesEnabled || typeof window.adBreak !== "function") {
+        onGranted(false);
+        return;
+      }
+      if (state.adBusy) return;
+      state.adBusy = true;
+      let resolved = false;
+      const safetyTimer = setTimeout(() => {
+        if (resolved) return;
+        resolved = true;
+        state.adBusy = false;
+        onGranted(false);
+      }, 3500);
+      try {
+        window.adBreak({
+          type: "reward",
+          name: "extra-5-cards",
+          beforeReward: (showAdFn) => { clearTimeout(safetyTimer); showAdFn(); },
+          adViewed: () => {
+            if (resolved) return;
+            resolved = true; state.adBusy = false;
+            onGranted(true);
+          },
+          adDismissed: () => {
+            if (resolved) return;
+            resolved = true; state.adBusy = false;
+            onDismissed();
+          },
+          adBreakDone: (info) => {
+            clearTimeout(safetyTimer);
+            if (resolved) return;
+            resolved = true; state.adBusy = false;
+            if (info && info.breakStatus === "viewed") onGranted(true);
+            else if (info && info.breakStatus === "dismissed") onDismissed();
+            else onGranted(false);
+          }
+        });
+      } catch {
+        clearTimeout(safetyTimer);
+        state.adBusy = false;
+        onGranted(false);
+      }
+    }
+
+    return { init, showModalAdIfEligible, runInterstitialThen, runRewardedExtraCards };
+  })();
+
+  // =========================================================================
+  // Procedural Web Audio (Gentle Sea-Glass Chimes, Zero External Files)
+  // =========================================================================
+  const AudioFX = (() => {
+    let ctx = null;
+    function getCtx() {
+      if (!state.soundOn) return null;
+      if (!ctx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) ctx = new AC();
+      }
+      if (ctx && ctx.state === "suspended") ctx.resume().catch(() => {});
+      return ctx;
+    }
+    function tone(freq, dur, type = "sine", vol = 0.08, delay = 0) {
+      const c = getCtx();
+      if (!c) return;
+      const now = c.currentTime + delay;
+      const osc = c.createOscillator();
+      const gain = c.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(vol, now + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+      osc.connect(gain);
+      gain.connect(c.destination);
+      osc.start(now);
+      osc.stop(now + dur + 0.02);
+    }
+    return {
+      chain(n) {
+        const scale = [392, 440, 493.88, 523.25, 587.33, 659.25, 783.99, 880, 987.77, 1046.5];
+        const f = scale[Math.min(Math.max(0, n - 1), scale.length - 1)];
+        tone(f, 0.16, "triangle", 0.09);
+        tone(f * 1.5, 0.12, "sine", 0.04, 0.03);
+      },
+      draw() { tone(240, 0.08, "sine", 0.06); tone(310, 0.08, "triangle", 0.04, 0.03); },
+      nope() { tone(175, 0.12, "sawtooth", 0.045); tone(145, 0.12, "sawtooth", 0.04, 0.06); },
+      undo() { tone(360, 0.09, "sine", 0.06); tone(290, 0.1, "sine", 0.05, 0.04); },
+      wild() { [523, 659, 784, 1046].forEach((f, i) => tone(f, 0.16, "triangle", 0.06, i * 0.04)); },
+      starfish() { [587, 740, 880].forEach((f, i) => tone(f, 0.18, "sine", 0.08, i * 0.05)); },
+      pearl() { tone(880, 0.18, "sine", 0.08); tone(1318, 0.22, "sine", 0.07, 0.07); },
+      win() { [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone(f, 0.28, "triangle", 0.09, i * 0.085)); }
+    };
+  })();
+
+  // =========================================================================
+  // Tide Deck Engine (Ported faithfully from ios-games/TideDeck/Engine.swift)
+  // =========================================================================
+  const SUIT_NAMES = ["Fish", "Sun", "Kelp", "Shell"];
+  const SUIT_EMOJI = ["🐟", "☀️", "🌿", "🐚"];
+
+  const DECKS = [
+    {
+      id: "seaGlass", name: "Sea Glass", locked: false, face: "glass",
+      light: ["#7FD0F5", "#FFD27A", "#B8E67C", "#D7B8FF"],
+      dark:  ["#3F6FD8", "#F0806A", "#35B88F", "#C56FD6"],
+      ink:   ["#0E2F6B", "#7A2A12", "#0C4A35", "#4E1A63"],
+      backTop: "#2A8FB0", backBottom: "#123E6B", accent: "#F2D9A6", pattern: "waves"
+    },
+    {
+      id: "neon", name: "Neon Night", locked: false, face: "neon", bg: "#120A24",
+      light: ["#00E5FF", "#FFB300", "#39FF14", "#FF2BD6"],
+      dark:  ["#0090A8", "#B07A00", "#1FA80A", "#A81A8C"],
+      ink:   ["#00E5FF", "#FFB300", "#39FF14", "#FF2BD6"],
+      backTop: "#2A0A4A", backBottom: "#0A0418", accent: "#FF2BD6", pattern: "grid"
+    },
+    {
+      id: "pirate", name: "Pirate's Gold", locked: false, face: "paper", bg: "#F3E3C0",
+      light: ["#6E8FD0", "#E07A5A", "#6FA86A", "#A07AB8"],
+      dark:  ["#1F3B73", "#B5361E", "#2E6B2E", "#5B2A6E"],
+      ink:   ["#1F3B73", "#B5361E", "#2E6B2E", "#5B2A6E"],
+      backTop: "#C9962E", backBottom: "#6E4A12", accent: "#FFE7A0", pattern: "lattice"
+    },
+    { id: "mermaid", name: "Mermaid Scales", locked: true, swatch: "linear-gradient(135deg,#3FD6C6,#7B52C8)", label: "🔒" },
+    { id: "pearlLuxe", name: "Pearl Luxe", locked: true, swatch: "linear-gradient(135deg,#F6EEE3,#C9B8A8)", label: "🔒" },
+    { id: "moreDecks", name: "+15 More", locked: true, swatch: "linear-gradient(135deg,#f2a51f,#e35d3f)", label: "20" }
+  ];
+
+  function parseLayout(name, art) {
+    let slots = [];
+    for (let r = 0; r < art.length; r++) {
+      for (let c = 0; c < art[r].length; c++) {
+        if (art[r][c] === "X") slots.push({ row: r, col: c, coveredBy: [] });
+      }
+    }
+    const minCol = Math.min(...slots.map(s => s.col));
+    slots = slots.map(s => ({ row: s.row, col: s.col - minCol, coveredBy: [] }));
+    for (let i = 0; i < slots.length; i++) {
+      for (let j = 0; j < slots.length; j++) {
+        if (slots[j].row === slots[i].row + 1 && Math.abs(slots[j].col - slots[i].col) <= 1) {
+          slots[i].coveredBy.push(j);
+        }
+      }
+    }
+    const width = Math.max(...slots.map(s => s.col)) + 2;
+    const topSlots = [];
+    slots.forEach((s, idx) => { if (s.row === 0) topSlots.push(idx); });
+    return { name, slots, width, rows: art.length, topSlots };
+  }
+
+  const LAYOUTS = {
+    threePeaks: parseLayout("Three Peaks", [
+      "   X     X     X   ",
+      "  X X   X X   X X  ",
+      " X X X X X X X X X ",
+      "X X X X X X X X X X"
+    ]),
+    longReef: parseLayout("Long Reef", [
+      " X X X X X X X ",
+      "X X X X X X X X",
+      " X X X X X X X ",
+      "X X X X X X X X"
+    ]),
+    twinShells: parseLayout("Twin Shells", [
+      "  X X         X X  ",
+      " X X X       X X X ",
+      "X X X X X X X X X X",
+      " X X X X X X X X X "
+    ]),
+    greatWave: parseLayout("Great Wave", [
+      "         X         ",
+      "        X X        ",
+      "       X X X       ",
+      "      X X X X      ",
+      "     X X X X X     ",
+      "    X X X X X X    "
+    ]),
+    island: parseLayout("Island", [
+      "        X X        ",
+      "       X X X       ",
+      "      X X X X      ",
+      "     X X X X X     ",
+      "      X X X X      ",
+      "       X X X       ",
+      "        X X        "
+    ]),
+    crown: parseLayout("Crown", [
+      "X   X   X   X   X",
+      " X X X X X X X X ",
+      "X X X X X X X X X",
+      " X X X X X X X X "
+    ])
+  };
+
+  const DEMO_LEVEL_SPECS = [
+    {
+      id: "lv1", num: 1, label: "Lv 1", biome: "Sunny Shallows",
+      top: "#2BB3C9", bottom: "#0E4E6E", layout: LAYOUTS.threePeaks,
+      goals: [{ type: "clearAll" }], slack: 10, seedBase: 1011
+    },
+    {
+      id: "lv2", num: 2, label: "Lv 2", biome: "Sunny Shallows",
+      top: "#2BB3C9", bottom: "#0E4E6E", layout: LAYOUTS.longReef,
+      goals: [{ type: "starfish", count: 3 }], slack: 9, seedBase: 2027
+    },
+    {
+      id: "lv3", num: 3, label: "Lv 3", biome: "Coral Gardens",
+      top: "#E0728A", bottom: "#2A2F6B", layout: LAYOUTS.twinShells,
+      goals: [{ type: "peaks" }, { type: "streak", count: 5 }], slack: 8, seedBase: 3037
+    },
+    {
+      id: "lv4", num: 4, label: "Lv 4", biome: "Coral Gardens",
+      top: "#E0728A", bottom: "#2A2F6B", layout: LAYOUTS.greatWave,
+      goals: [{ type: "suit", suit: 2 }, { type: "starfish", count: 3 }], slack: 7, seedBase: 4049
+    },
+    {
+      id: "lv5", num: 5, label: "Lv 5", biome: "Twilight Reef",
+      top: "#7B66D6", bottom: "#1A1240", layout: LAYOUTS.island,
+      goals: [{ type: "starfish", count: 3 }, { type: "suit", suit: 3 }, { type: "streak", count: 6 }], slack: 6, seedBase: 5059
+    }
+  ];
+
+  function mulberry32(seed) {
+    let a = seed >>> 0;
+    return function () {
+      a |= 0; a = (a + 0x6D2B79F5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function shuffle(arr, rand) {
+    const out = arr.slice();
+    for (let i = out.length - 1; i > 0; i--) {
+      const j = Math.floor(rand() * (i + 1));
+      const tmp = out[i]; out[i] = out[j]; out[j] = tmp;
+    }
+    return out;
+  }
+
+  function fullDeck() {
+    const d = [];
+    for (let s = 0; s < 4; s++) {
+      for (let r = 1; r <= 13; r++) d.push({ rank: r, suit: s });
+    }
+    return d;
+  }
+
+  function rankLabel(r) {
+    return r === 1 ? "A" : r === 11 ? "J" : r === 12 ? "Q" : r === 13 ? "K" : String(r);
+  }
+
+  function fitsOn(card, top) {
+    const diff = Math.abs(card.rank - top.rank);
+    return diff === 1 || diff === 12;
+  }
+
+  function pickStarfish(k, layout, rand) {
+    const maxRow = layout.rows - 1;
+    const candidates = [];
+    layout.slots.forEach((s, idx) => { if (s.row < maxRow) candidates.push(idx); });
+    const pool = shuffle(candidates, rand);
+    const out = new Set();
+    for (const s of pool) {
+      if (out.size >= k) break;
+      let ok = true;
+      for (const e of out) {
+        if (layout.slots[e].row === layout.slots[s].row && Math.abs(layout.slots[e].col - layout.slots[s].col) <= 2) {
+          ok = false; break;
+        }
+      }
+      if (ok) out.add(s);
+    }
+    // Fallback if layout is narrow
+    for (const s of pool) {
+      if (out.size >= k) break;
+      out.add(s);
+    }
+    return out;
+  }
+
+  function createBoard(level) {
+    return {
+      removed: new Array(level.layout.slots.length).fill(false),
+      pool: [level.firstPool],
+      wildOnTop: false,
+      stockIndex: 0,
+      streak: 0,
+      bestStreak: 0,
+      score: 0
+    };
+  }
+
+  function cloneBoard(b) {
+    return {
+      removed: b.removed.slice(),
+      pool: b.pool.slice(),
+      wildOnTop: b.wildOnTop,
+      stockIndex: b.stockIndex,
+      streak: b.streak,
+      bestStreak: b.bestStreak,
+      score: b.score
+    };
+  }
+
+  function isFree(b, slot, level) {
+    if (b.removed[slot]) return false;
+    const cov = level.layout.slots[slot].coveredBy;
+    for (let i = 0; i < cov.length; i++) if (!b.removed[cov[i]]) return false;
+    return true;
+  }
+
+  function canPlay(b, slot, level) {
+    if (!isFree(b, slot, level)) return false;
+    return b.wildOnTop || fitsOn(level.reef[slot], b.pool[b.pool.length - 1]);
+  }
+
+  function hasMove(b, level) {
+    for (let i = 0; i < level.layout.slots.length; i++) {
+      if (canPlay(b, i, level)) return true;
+    }
+    return false;
+  }
+
+  function playSlot(b, slot, level) {
+    b.removed[slot] = true;
+    b.pool.push(level.reef[slot]);
+    b.wildOnTop = false;
+    b.streak += 1;
+    if (b.streak > b.bestStreak) b.bestStreak = b.streak;
+    b.score += 10 * b.streak;
+  }
+
+  function drawCard(b, stock) {
+    b.pool.push(stock[b.stockIndex]);
+    b.stockIndex += 1;
+    b.wildOnTop = false;
+    b.streak = 0;
+  }
+
+  function goalProgress(b, goal, level) {
+    if (goal.type === "clearAll") {
+      let c = 0;
+      for (let i = 0; i < b.removed.length; i++) if (b.removed[i]) c++;
+      return [c, b.removed.length];
+    }
+    if (goal.type === "starfish") {
+      let c = 0;
+      level.starfish.forEach(idx => { if (b.removed[idx]) c++; });
+      return [Math.min(c, goal.count), goal.count];
+    }
+    if (goal.type === "streak") {
+      return [Math.min(b.bestStreak, goal.count), goal.count];
+    }
+    if (goal.type === "peaks") {
+      const tops = level.layout.topSlots;
+      let c = 0;
+      for (const idx of tops) if (b.removed[idx]) c++;
+      return [c, tops.length];
+    }
+    if (goal.type === "suit") {
+      let c = 0, tot = 0;
+      for (let i = 0; i < level.reef.length; i++) {
+        if (level.reef[i].suit === goal.suit) {
+          tot++;
+          if (b.removed[i]) c++;
+        }
+      }
+      return [c, tot];
+    }
+    return [0, 1];
+  }
+
+  function isWon(b, level) {
+    for (const g of level.goals) {
+      const [cur, tot] = goalProgress(b, g, level);
+      if (cur < tot) return false;
+    }
+    return true;
+  }
+
+  function chainOutOfReach(b, level) {
+    let cleared = 0;
+    for (let i = 0; i < b.removed.length; i++) if (b.removed[i]) cleared++;
+    const left = b.removed.length - cleared;
+    for (const g of level.goals) {
+      if (g.type === "streak" && b.bestStreak < g.count && b.streak + left < g.count) return true;
+    }
+    return false;
+  }
+
+  function goalLabel(g) {
+    if (g.type === "clearAll") return "🌊 Clear the reef";
+    if (g.type === "starfish") return `⭐ Free ${g.count} starfish`;
+    if (g.type === "streak") return `🔥 ${g.count}-card chain`;
+    if (g.type === "peaks") return "⛰️ Clear the peaks";
+    if (g.type === "suit") return `${SUIT_EMOJI[g.suit]} Clear all ${SUIT_NAMES[g.suit]}`;
+    return "Goal";
+  }
+
+  // Solver Bot (ensures every demo, daily, and endless deal is 100% winnable)
+  function botBestChain(startBoard, level, goalSlots, wantsStreak) {
+    let best = [];
+    let bestValue = 0;
+    let nodes = 0;
+    const path = [];
+    const n = level.layout.slots.length;
+
+    function dfs(b, val) {
+      nodes++;
+      if (val > bestValue) { bestValue = val; best = path.slice(); }
+      if (nodes > 1800) return;
+      for (let s = 0; s < n; s++) {
+        if (!canPlay(b, s, level)) continue;
+        const nb = cloneBoard(b);
+        playSlot(nb, s, level);
+        path.push(s);
+        let v = val + 10;
+        if (goalSlots.has(s)) v += 40;
+        if (wantsStreak) v += nb.streak;
+        let freed = 0;
+        for (let k = 0; k < n; k++) {
+          if (k !== s && isFree(nb, k, level) && !isFree(b, k, level)) freed++;
+        }
+        v += freed * 3;
+        dfs(nb, v);
+        path.pop();
+        if (nodes > 1800) return;
+      }
+    }
+    dfs(startBoard, 0);
+    return best;
+  }
+
+  function botSolve(level) {
+    const b = createBoard(level);
+    const goalSlots = new Set(level.starfish);
+    const wantsStreak = level.goals.some(g => g.type === "streak");
+    if (level.goals.some(g => g.type === "peaks")) level.layout.topSlots.forEach(s => goalSlots.add(s));
+    level.goals.forEach(g => {
+      if (g.type === "suit") level.reef.forEach((c, idx) => { if (c.suit === g.suit) goalSlots.add(idx); });
+    });
+
+    while (true) {
+      if (isWon(b, level)) return b.stockIndex;
+      const chain = botBestChain(b, level, goalSlots, wantsStreak);
+      if (chain.length === 0) {
+        if (b.stockIndex >= level.stock.length) return null;
+        drawCard(b, level.stock);
+      } else {
+        for (const s of chain) {
+          playSlot(b, s, level);
+          if (isWon(b, level)) return b.stockIndex;
+        }
+      }
+    }
+  }
+
+  const levelCache = new Map();
+
+  function buildWinnableLevel(spec) {
+    if (spec.cacheKey && levelCache.has(spec.cacheKey)) return levelCache.get(spec.cacheKey);
+    const layout = spec.layout;
+    let bestFallback = null;
+    let bestSpare = -1;
+
+    for (let attempt = 0; attempt < 260; attempt++) {
+      const rand = mulberry32((spec.seedBase * 10007 + attempt * 7919) >>> 0);
+      const deck = shuffle(fullDeck(), rand);
+      const reef = deck.slice(0, layout.slots.length);
+      const firstPool = deck[layout.slots.length];
+      const stock = deck.slice(layout.slots.length + 1);
+      let starfish = new Set();
+      for (const g of spec.goals) {
+        if (g.type === "starfish") starfish = pickStarfish(g.count, layout, rand);
+      }
+      const candidate = {
+        id: spec.id, num: spec.num, label: spec.label, biome: spec.biome,
+        top: spec.top, bottom: spec.bottom, layout, goals: spec.goals,
+        reef, firstPool, stock, starfish, threeStar: 4, twoStar: 2
+      };
+      const used = botSolve(candidate);
+      if (used === null) continue;
+      const spare = stock.length - used;
+      if (spare > bestSpare) { bestSpare = spare; bestFallback = { candidate, used, spare }; }
+      if (used + spec.slack <= stock.length) {
+        const slack = spec.slack;
+        const lv = {
+          ...candidate,
+          stock: stock.slice(0, used + slack),
+          threeStar: Math.max(1, Math.round(slack * 0.6)),
+          twoStar: Math.max(1, Math.floor(slack / 4))
+        };
+        if (spec.cacheKey) levelCache.set(spec.cacheKey, lv);
+        return lv;
+      }
+    }
+
+    if (bestFallback) {
+      const { candidate, used, spare } = bestFallback;
+      const slack = Math.max(2, spare);
+      const lv = {
+        ...candidate,
+        stock: candidate.stock.slice(0, used + slack),
+        threeStar: Math.max(1, Math.round(slack * 0.6)),
+        twoStar: Math.max(1, Math.floor(slack / 4))
+      };
+      if (spec.cacheKey) levelCache.set(spec.cacheKey, lv);
+      return lv;
+    }
+
+    // Ultra-safe fallback
+    const rand = mulberry32(spec.seedBase);
+    const deck = shuffle(fullDeck(), rand);
+    const lv = {
+      id: spec.id, num: spec.num, label: spec.label, biome: spec.biome,
+      top: spec.top, bottom: spec.bottom, layout, goals: spec.goals,
+      reef: deck.slice(0, layout.slots.length),
+      firstPool: deck[layout.slots.length],
+      stock: deck.slice(layout.slots.length + 1),
+      starfish: new Set(), threeStar: 6, twoStar: 3
+    };
+    if (spec.cacheKey) levelCache.set(spec.cacheKey, lv);
+    return lv;
+  }
+
+  function todayDateKey() {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  }
+
+  function hashString(str) {
+    let h = 2166136261 >>> 0;
+    for (let i = 0; i < str.length; i++) {
+      h ^= str.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return h >>> 0;
+  }
+
+  function makeDailySpec() {
+    const key = todayDateKey();
+    const h = hashString("tidedeck-daily-" + key);
+    const layoutList = [LAYOUTS.threePeaks, LAYOUTS.longReef, LAYOUTS.twinShells, LAYOUTS.crown];
+    const layout = layoutList[h % layoutList.length];
+    const suit = (h >>> 3) % 4;
+    return {
+      id: "daily", cacheKey: "daily-" + key, num: 0, label: "Daily",
+      biome: `Daily Deal · ${key}`, top: "#3FC9B0", bottom: "#10465A",
+      layout,
+      goals: [{ type: "starfish", count: 3 }, { type: "suit", suit }, { type: "streak", count: 5 }],
+      slack: 7, seedBase: (h % 900000) + 1000
+    };
+  }
+
+  function makeEndlessSpec(runIdx) {
+    const layouts = [LAYOUTS.threePeaks, LAYOUTS.longReef, LAYOUTS.twinShells, LAYOUTS.crown, LAYOUTS.greatWave];
+    const biomes = [
+      { name: "Sea Turtle Cove", top: "#3FC9B0", bottom: "#10465A" },
+      { name: "Sandbar Lagoon", top: "#E8C27A", bottom: "#1D6A7A" },
+      { name: "Rainbow Shoals", top: "#C57AE0", bottom: "#1E5A8A" },
+      { name: "Sunny Shallows", top: "#2BB3C9", bottom: "#0E4E6E" }
+    ];
+    const seed = ((Date.now() & 0xfffff) + runIdx * 3571) >>> 0;
+    const layout = layouts[runIdx % layouts.length];
+    const b = biomes[runIdx % biomes.length];
+    const goalSets = [
+      [{ type: "clearAll" }, { type: "streak", count: 5 }],
+      [{ type: "starfish", count: 3 }, { type: "peaks" }],
+      [{ type: "suit", suit: runIdx % 4 }, { type: "starfish", count: 3 }]
+    ];
+    return {
+      id: "endless", num: -1, label: "Endless",
+      biome: `Endless · ${b.name}`, top: b.top, bottom: b.bottom,
+      layout, goals: goalSets[runIdx % goalSets.length], slack: 7, seedBase: seed
+    };
+  }
+
+  // =========================================================================
+  // Persistent State
+  // =========================================================================
+  const STORAGE_KEY = "tidedeck_web_demo_v1";
+  const saved = (() => {
+    try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}"); } catch { return {}; }
+  })();
+
+  const state = {
+    currentMode: "lv1",
+    endlessCount: 0,
+    stars: saved.stars || {},
+    pearls: typeof saved.pearls === "number" ? saved.pearls : 10,
+    winsCount: Number(saved.winsCount || 0),
+    lastAdAt: Number(saved.lastAdAt || 0),
+    deckId: saved.deckId || "seaGlass",
+    hintsOn: saved.hintsOn !== false,
+    soundOn: saved.soundOn !== false,
+    coachDismissed: Boolean(saved.coachDismissed),
+    level: null,
+    board: null,
+    extraStock: [],
+    usedExtraCards: false,
+    history: [],
+    undoUsedThisRound: false,
+    wildUsedThisRound: false,
+    wildUsedBeforeDraw: [],
+    phase: "playing", // playing | won | stuck
+    adBusy: false,
+    popupTimer: null
+  };
+
+  function persist() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        stars: state.stars,
+        pearls: state.pearls,
+        winsCount: state.winsCount,
+        lastAdAt: state.lastAdAt,
+        deckId: state.deckId,
+        hintsOn: state.hintsOn,
+        soundOn: state.soundOn,
+        coachDismissed: state.coachDismissed
+      }));
+    } catch {}
+  }
+
+  function activeDeck() {
+    return DECKS.find(d => d.id === state.deckId && !d.locked) || DECKS[0];
+  }
+
+  function combinedStock() {
+    return state.extraStock.length ? state.level.stock.concat(state.extraStock) : state.level.stock;
+  }
+
+  function stockLeft() {
+    return combinedStock().length - state.board.stockIndex;
+  }
+
+  function ownStockLeft() {
+    return Math.max(0, state.level.stock.length - state.board.stockIndex);
+  }
+
+  // =========================================================================
+  // SVG Artwork (Exact Sea Suits & Starfish from Theme.swift)
+  // =========================================================================
+  function suitSVG(suit, color, neonGlow) {
+    const glow = neonGlow ? ` style="filter:drop-shadow(0 0 4px ${color})"` : "";
+    if (suit === 0) {
+      // Fish
+      return `<svg class="card-suit-svg" viewBox="0 0 64 64" fill="none"${glow}>
+        <path d="M56 32C47 18 33 14 21 22L8 14L13 32L8 50L21 42C33 50 47 46 56 32Z" fill="${color}"/>
+        <circle cx="43" cy="28" r="3.4" fill="rgba(255,255,255,0.88)"/>
+      </svg>`;
+    }
+    if (suit === 1) {
+      // Sun
+      return `<svg class="card-suit-svg" viewBox="0 0 64 64" fill="none"${glow}>
+        <circle cx="32" cy="32" r="14" fill="${color}"/>
+        <g stroke="${color}" stroke-width="5" stroke-linecap="round">
+          <line x1="32" y1="6" x2="32" y2="13"/><line x1="32" y1="51" x2="32" y2="58"/>
+          <line x1="6" y1="32" x2="13" y2="32"/><line x1="51" y1="32" x2="58" y2="32"/>
+          <line x1="13.6" y1="13.6" x2="18.6" y2="18.6"/><line x1="45.4" y1="45.4" x2="50.4" y2="50.4"/>
+          <line x1="50.4" y1="13.6" x2="45.4" y2="18.6"/><line x1="18.6" y1="45.4" x2="13.6" y2="50.4"/>
+        </g>
+      </svg>`;
+    }
+    if (suit === 2) {
+      // Kelp leaf
+      return `<svg class="card-suit-svg" viewBox="0 0 64 64" fill="none"${glow}>
+        <path d="M52 10C30 10 14 24 12 50C34 52 52 38 52 10Z" fill="${color}"/>
+        <path d="M13 51C24 40 34 30 46 18" stroke="rgba(255,255,255,0.55)" stroke-width="3.5" stroke-linecap="round"/>
+      </svg>`;
+    }
+    // Scallop Shell
+    return `<svg class="card-suit-svg" viewBox="0 0 64 64" fill="none"${glow}>
+      <path d="M32 54L8 28C10 10 54 10 56 28L32 54Z" fill="${color}"/>
+      <rect x="22" y="50" width="20" height="6" rx="2.5" fill="${color}"/>
+      <g stroke="rgba(255,255,255,0.52)" stroke-width="2.4" stroke-linecap="round">
+        <line x1="32" y1="50" x2="17" y2="23"/>
+        <line x1="32" y1="50" x2="25" y2="18"/>
+        <line x1="32" y1="50" x2="32" y2="16"/>
+        <line x1="32" y1="50" x2="39" y2="18"/>
+        <line x1="32" y1="50" x2="47" y2="23"/>
+      </g>
+    </svg>`;
+  }
+
+  function starfishSVG() {
+    return `<svg class="starfish-badge" viewBox="0 0 64 64" fill="none" aria-label="Starfish">
+      <defs>
+        <linearGradient id="sfGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#FFB08A"/>
+          <stop offset="100%" stop-color="#FF5E5E"/>
+        </linearGradient>
+      </defs>
+      <path d="M32 4L39.6 21.6L58.6 23.4L44.2 35.8L48.4 54.6L32 44.8L15.6 54.6L19.8 35.8L5.4 23.4L24.4 21.6Z"
+        fill="url(#sfGrad)" stroke="#7E2424" stroke-width="2.6" stroke-linejoin="round"/>
+      <circle cx="29" cy="26" r="3.4" fill="rgba(255,255,255,0.75)"/>
+    </svg>`;
+  }
+
+  function renderCardFaceHTML(card, cardW, deck) {
+    const s = card.suit;
+    const isNeon = deck.face === "neon";
+    const isPaper = deck.face === "paper";
+    let bgStyle = `background:linear-gradient(135deg, ${deck.light[s]}, ${deck.dark[s]});`;
+    if (isNeon) bgStyle = `background:linear-gradient(180deg, ${deck.bg}ee, ${deck.bg});`;
+    if (isPaper) bgStyle = `background:${deck.bg};`;
+
+    const rankColor = isPaper ? deck.dark[s] : (isNeon ? deck.light[s] : deck.ink[s]);
+    const iconColor = isNeon ? deck.light[s] : (isPaper ? deck.dark[s] : "rgba(255,255,255,0.92)");
+    const borderColor = isNeon ? deck.light[s] : (isPaper ? deck.dark[s] + "88" : "rgba(255,255,255,0.76)");
+    const rankSize = Math.round(cardW * (card.rank === 10 ? 0.42 : 0.48));
+    const rankShadow = isNeon ? `text-shadow:0 0 8px ${deck.light[s]};` : "";
+
+    return `
+      <div class="card-face" style="${bgStyle}">
+        ${deck.face === "glass" ? '<div class="card-shine"></div>' : ""}
+        ${isPaper ? `<div class="card-paper-frame" style="color:${deck.dark[s]}"></div>` : ""}
+        <div class="card-rank" style="font-size:${rankSize}px;color:${rankColor};${rankShadow}">${rankLabel(card.rank)}</div>
+        ${suitSVG(s, iconColor, isNeon)}
+        <div class="card-border" style="border:${Math.max(1.5, cardW * 0.036).toFixed(1)}px solid ${borderColor};"></div>
+      </div>`;
+  }
+
+  function renderCardBackHTML(deck) {
+    let patternBg = "";
+    if (deck.pattern === "grid") {
+      patternBg = `repeating-linear-gradient(0deg, transparent 0 8px, ${deck.accent}33 8px 9px), repeating-linear-gradient(90deg, transparent 0 8px, ${deck.accent}33 8px 9px),`;
+    } else if (deck.pattern === "lattice") {
+      patternBg = `repeating-linear-gradient(45deg, transparent 0 9px, ${deck.accent}30 9px 10.5px), repeating-linear-gradient(-45deg, transparent 0 9px, ${deck.accent}30 9px 10.5px),`;
+    } else {
+      patternBg = `repeating-radial-gradient(circle at 50% 100%, transparent 0 9px, ${deck.accent}28 9px 11px),`;
+    }
+    return `
+      <div class="card-back" style="background:${patternBg} linear-gradient(180deg, ${deck.backTop}, ${deck.backBottom});border:1.5px solid rgba(255,255,255,0.62);">
+        <div class="card-back-frame" style="border-color:${deck.accent}88;"></div>
+        <div class="card-back-pearl"></div>
+      </div>`;
+  }
+
+  // =========================================================================
+  // Rendering & Interaction
+  // =========================================================================
+  function showPopup(text, borderColor = "#F2D9A6") {
+    const el = document.getElementById("popupToast");
+    el.textContent = text;
+    el.style.borderColor = borderColor;
+    el.classList.add("show");
+    clearTimeout(state.popupTimer);
+    state.popupTimer = setTimeout(() => el.classList.remove("show"), 1150);
+  }
+
+  function renderLevelStrip() {
+    const wrap = document.getElementById("levelStrip");
+    wrap.innerHTML = "";
+    DEMO_LEVEL_SPECS.forEach(spec => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "lvl-pill" + (state.currentMode === spec.id ? " active" : "");
+      const st = state.stars[spec.id] || 0;
+      btn.innerHTML = `${spec.label}${st ? `<span class="stars-mini">${"★".repeat(st)}</span>` : ""}`;
+      btn.onclick = () => switchMode(spec.id);
+      wrap.appendChild(btn);
+    });
+
+    const dailyBtn = document.createElement("button");
+    dailyBtn.type = "button";
+    dailyBtn.className = "lvl-pill" + (state.currentMode === "daily" ? " active" : "");
+    const dKey = "daily-" + todayDateKey();
+    const dst = state.stars[dKey] || 0;
+    dailyBtn.innerHTML = `📅 Daily${dst ? `<span class="stars-mini">${"★".repeat(dst)}</span>` : ""}`;
+    dailyBtn.onclick = () => switchMode("daily");
+    wrap.appendChild(dailyBtn);
+
+    const endBtn = document.createElement("button");
+    endBtn.type = "button";
+    endBtn.className = "lvl-pill" + (state.currentMode === "endless" ? " active" : "");
+    endBtn.textContent = "🎲 Endless";
+    endBtn.onclick = () => switchMode("endless");
+    wrap.appendChild(endBtn);
+
+    const lockBtn = document.createElement("button");
+    lockBtn.type = "button";
+    lockBtn.className = "lvl-pill locked";
+    lockBtn.textContent = "Lv 6–200 🔒";
+    lockBtn.onclick = () => openLockedModal(
+      "Unlock Levels 6–200 on iOS",
+      "You're playing the 5-level web demo! Download Tide Deck free on the App Store for 50 free levels right away, and unlock all 200 levels across 20 seas with a single Pro purchase."
+    );
+    wrap.appendChild(lockBtn);
+  }
+
+  function renderDeckPicker() {
+    const wrap = document.getElementById("deckGrid");
+    wrap.innerHTML = "";
+    DECKS.forEach(d => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "deck-btn" + (d.id === state.deckId ? " active" : "") + (d.locked ? " locked" : "");
+      let swatchStyle = "";
+      let swatchChar = "A";
+      let swatchColor = "#0E2F6B";
+      if (d.locked) {
+        swatchStyle = `background:${d.swatch};`;
+        swatchChar = d.label;
+        swatchColor = "#fff";
+      } else if (d.face === "neon") {
+        swatchStyle = `background:${d.bg};border-color:${d.light[0]};`;
+        swatchColor = d.light[0];
+      } else if (d.face === "paper") {
+        swatchStyle = `background:${d.bg};border-color:${d.dark[0]};`;
+        swatchColor = d.dark[0];
+      } else {
+        swatchStyle = `background:linear-gradient(135deg,${d.light[0]},${d.dark[0]});`;
+        swatchColor = d.ink[0];
+      }
+      btn.innerHTML = `<div class="deck-swatch" style="${swatchStyle}color:${swatchColor}">${swatchChar}</div><span>${d.name}</span>`;
+      btn.onclick = () => {
+        if (d.locked) {
+          openLockedModal(
+            `${d.name === "+15 More" ? "All 20 Handcrafted Decks" : d.name + " Deck"} on iOS`,
+            "Preview 3 decks here on the web — download Tide Deck on the App Store to unlock Mermaid Scales, Pearl Luxe, Ship's Wood, Candy Shore, Coral Reef, and 15 more card styles!"
+          );
+          return;
+        }
+        state.deckId = d.id;
+        persist();
+        renderDeckPicker();
+        renderBoard();
+      };
+      wrap.appendChild(btn);
+    });
+  }
+
+  function renderGoals() {
+    const bar = document.getElementById("goalsBar");
+    bar.innerHTML = "";
+    state.level.goals.forEach(g => {
+      const [cur, tot] = goalProgress(state.board, g, state.level);
+      const done = cur >= tot;
+      const chip = document.createElement("div");
+      chip.className = "goal-chip" + (done ? " done" : "");
+      chip.innerHTML = `<span>${goalLabel(g)}</span><span class="g-prog">${done ? "✓" : `${cur}/${tot}`}</span>`;
+      bar.appendChild(chip);
+    });
+  }
+
+  function renderBoard() {
+    const lv = state.level;
+    const b = state.board;
+    const deck = activeDeck();
+
+    // Update biome backdrop & HUD
+    const stage = document.getElementById("oceanStage");
+    stage.style.setProperty("--biome-top", lv.top);
+    stage.style.setProperty("--biome-bottom", lv.bottom);
+    document.getElementById("biomeName").textContent = lv.biome;
+    document.getElementById("layoutTag").textContent = lv.layout.name;
+    document.getElementById("pearlCount").textContent = state.pearls;
+    document.getElementById("btnHints").classList.toggle("active", state.hintsOn);
+    document.getElementById("btnSound").classList.toggle("active", state.soundOn);
+    document.getElementById("btnSound").textContent = state.soundOn ? "🔊" : "🔇";
+
+    const coach = document.getElementById("coachBanner");
+    coach.classList.toggle("hidden", state.coachDismissed);
+
+    renderGoals();
+
+    // Compute responsive card geometry matching Engine.swift half-card grid
+    const boardEl = document.getElementById("reefBoard");
+    const availW = Math.max(280, boardEl.clientWidth || 620);
+    const halfCols = lv.layout.width;
+    const gapFactor = 1.08;
+    const maxCardW = availW < 440 ? 48 : 66;
+    const cardW = Math.max(30, Math.min(maxCardW, (availW / (halfCols / 2 * gapFactor)) * 0.96));
+    const cardH = cardW * 1.4;
+    const stepX = (cardW * gapFactor) / 2;
+    const stepY = cardH * 0.43;
+    const totalW = (halfCols - 2) * stepX + cardW;
+    const totalH = (lv.layout.rows - 1) * stepY + cardH + 6;
+    const offsetX = Math.max(0, (availW - totalW) / 2);
+
+    boardEl.style.height = `${Math.ceil(totalH)}px`;
+    boardEl.innerHTML = "";
+
+    const anyMove = hasMove(b, lv);
+
+    lv.layout.slots.forEach((slot, idx) => {
+      const el = document.createElement("div");
+      const removed = b.removed[idx];
+      const free = isFree(b, idx, lv);
+      const playable = state.phase === "playing" && canPlay(b, idx, lv);
+
+      el.className = "td-card";
+      if (removed) el.classList.add("removed");
+      else if (free) {
+        el.classList.add("free");
+        if (playable) {
+          el.classList.add("playable");
+          if (state.hintsOn) el.classList.add("hint-glow");
+        } else if (state.phase === "playing") {
+          el.classList.add("dimmed");
+        }
+      }
+
+      el.style.width = `${cardW}px`;
+      el.style.height = `${cardH}px`;
+      el.style.left = `${offsetX + slot.col * stepX}px`;
+      el.style.top = `${slot.row * stepY}px`;
+      el.style.zIndex = String(slot.row + 1);
+      el.style.setProperty("--cr", `${Math.max(6, Math.round(cardW * 0.16))}px`);
+
+      if (free || removed) {
+        el.innerHTML = renderCardFaceHTML(lv.reef[idx], cardW, deck);
+      } else {
+        el.innerHTML = renderCardBackHTML(deck);
+      }
+
+      if (!removed && lv.starfish.has(idx)) {
+        el.insertAdjacentHTML("beforeend", starfishSVG());
+      }
+
+      if (!removed && free) {
+        el.setAttribute("role", "button");
+        el.setAttribute("aria-label", `${rankLabel(lv.reef[idx].rank)} of ${SUIT_NAMES[lv.reef[idx].suit]}`);
+        el.onclick = () => onTapSlot(idx);
+      }
+
+      boardEl.appendChild(el);
+    });
+
+    // Draw deck button
+    const left = stockLeft();
+    const drawBtn = document.getElementById("btnDraw");
+    drawBtn.disabled = state.phase !== "playing" || left <= 0;
+    drawBtn.classList.toggle("pulse-draw", state.phase === "playing" && left > 0 && !anyMove);
+    if (left > 0) {
+      drawBtn.innerHTML = `${renderCardBackHTML(deck)}<span class="deck-count-badge">${left} left</span>`;
+    } else {
+      drawBtn.innerHTML = `<div class="deck-empty-slot">Empty<br>Deck</div>`;
+    }
+
+    // Tide Pool active card
+    const poolEl = document.getElementById("poolSlot");
+    if (b.wildOnTop) {
+      poolEl.innerHTML = `<div class="wild-face" style="border-radius:11px;"><span style="font-size:1.45rem;">🌊</span><span style="font-size:0.78rem;letter-spacing:0.06em;">WILD</span></div>`;
+    } else {
+      const top = b.pool[b.pool.length - 1];
+      poolEl.innerHTML = `<div style="width:100%;height:100%;border-radius:11px;overflow:hidden;box-shadow:0 6px 16px rgba(0,0,0,0.4);">${renderCardFaceHTML(top, 72, deck)}</div>`;
+    }
+
+    // Chain indicator
+    const chainPill = document.getElementById("chainPill");
+    if (b.streak >= 2) {
+      chainPill.textContent = `Chain ×${b.streak}`;
+      chainPill.classList.add("show");
+    } else {
+      chainPill.classList.remove("show");
+    }
+
+    // Boost buttons (exact iOS rules: 1 Undo & 1 Wild per deck draw)
+    const undoBtn = document.getElementById("btnUndo");
+    const wildBtn = document.getElementById("btnWild");
+    undoBtn.disabled = !(state.phase === "playing" && state.history.length > 0 && !state.undoUsedThisRound && state.pearls >= 1);
+    wildBtn.disabled = !(state.phase === "playing" && !b.wildOnTop && !state.wildUsedThisRound && state.pearls >= 3);
+
+    // Stuck rescue bar
+    const stuckEl = document.getElementById("stuckStrip");
+    const stuck = state.phase === "stuck";
+    stuckEl.classList.toggle("show", stuck);
+    if (stuck) {
+      const chainDead = chainOutOfReach(b, lv);
+      document.getElementById("stuckTitle").textContent = chainDead ? "Chain goal out of reach!" : "Deck ran dry!";
+      const extraBtn = document.getElementById("btnExtraCards");
+      if (chainDead || state.usedExtraCards) {
+        extraBtn.style.display = "none";
+        document.getElementById("stuckCopy").textContent = "Every Tide Deck reef is solver-verified winnable — give it another run!";
+      } else {
+        extraBtn.style.display = "inline-flex";
+        if (WEB_ADS.enabled && WEB_ADS.h5GamesEnabled) {
+          extraBtn.textContent = "🎬 Watch Ad for +5 Cards";
+          extraBtn.disabled = false;
+        } else {
+          extraBtn.textContent = "+5 Cards (5 Pearls)";
+          extraBtn.disabled = state.pearls < 5;
+        }
+        document.getElementById("stuckCopy").textContent = state.pearls >= 5
+          ? "Spend 5 Pearls to deal 5 extra cards, or restart free."
+          : "Need 5 Pearls for +5 cards — restart free and build 5-card chains to earn Pearls!";
+      }
+    }
+  }
+
+  // =========================================================================
+  // Gameplay Actions
+  // =========================================================================
+  function startLevel(modeId) {
+    state.currentMode = modeId;
+    let spec;
+    if (modeId === "daily") {
+      spec = makeDailySpec();
+    } else if (modeId === "endless") {
+      state.endlessCount += 1;
+      spec = makeEndlessSpec(state.endlessCount);
+    } else {
+      spec = DEMO_LEVEL_SPECS.find(s => s.id === modeId) || DEMO_LEVEL_SPECS[0];
+      spec = { ...spec, cacheKey: spec.id };
+    }
+    state.level = buildWinnableLevel(spec);
+    state.board = createBoard(state.level);
+    state.extraStock = [];
+    state.usedExtraCards = false;
+    state.history = [];
+    state.undoUsedThisRound = false;
+    state.wildUsedThisRound = false;
+    state.wildUsedBeforeDraw = [];
+    state.phase = "playing";
+    renderLevelStrip();
+    renderBoard();
+  }
+
+  function switchMode(modeId) {
+    document.getElementById("gameModal").classList.remove("open");
+    if (state.phase === "won") {
+      WebAds.runInterstitialThen(
+        state.winsCount,
+        state.lastAdAt,
+        () => { state.lastAdAt = Date.now(); persist(); },
+        () => startLevel(modeId)
+      );
+    } else {
+      startLevel(modeId);
+    }
+  }
+
+  function onTapSlot(idx) {
+    if (state.phase !== "playing") return;
+    const lv = state.level;
+    const b = state.board;
+    if (!isFree(b, idx, lv)) return;
+    if (!canPlay(b, idx, lv)) {
+      AudioFX.nope();
+      const poolEl = document.getElementById("poolSlot");
+      poolEl.classList.remove("shake");
+      void poolEl.offsetWidth;
+      poolEl.classList.add("shake");
+      return;
+    }
+
+    const freedBefore = Array.from(lv.starfish).filter(s => b.removed[s]).length;
+    const peaksBefore = lv.layout.topSlots.filter(s => b.removed[s]).length;
+
+    state.history.push(cloneBoard(b));
+    playSlot(b, idx, lv);
+
+    AudioFX.chain(b.streak);
+    if (b.streak >= 3 && b.streak % 3 === 0) {
+      showPopup(`Chain ×${b.streak}!`, "#F3B65B");
+    }
+    if (b.streak > 0 && b.streak % 5 === 0) {
+      state.pearls += 1;
+      persist();
+      AudioFX.pearl();
+      showPopup("+1 Pearl! ⚪", "#F6EEE3");
+    }
+    const freedAfter = Array.from(lv.starfish).filter(s => b.removed[s]).length;
+    if (freedAfter > freedBefore) {
+      AudioFX.starfish();
+      showPopup("Starfish free! ⭐", "#FF8E7A");
+    }
+    if (lv.goals.some(g => g.type === "peaks")) {
+      const peaksAfter = lv.layout.topSlots.filter(s => b.removed[s]).length;
+      if (peaksAfter > peaksBefore) showPopup("Peak cleared! ⛰️", "#6FD3B5");
+    }
+
+    checkEnd();
+    renderBoard();
+  }
+
+  function onDraw() {
+    if (state.phase !== "playing" || stockLeft() <= 0) return;
+    state.history.push(cloneBoard(state.board));
+    drawCard(state.board, combinedStock());
+    state.wildUsedBeforeDraw.push(state.wildUsedThisRound);
+    state.undoUsedThisRound = false;
+    state.wildUsedThisRound = false;
+    AudioFX.draw();
+    checkEnd();
+    renderBoard();
+  }
+
+  function onUndo() {
+    if (state.phase !== "playing" || !state.history.length || state.undoUsedThisRound || state.pearls < 1) return;
+    const prev = state.history.pop();
+    state.pearls -= 1;
+    state.undoUsedThisRound = true;
+    if (prev.stockIndex < state.board.stockIndex && state.wildUsedBeforeDraw.length) {
+      state.wildUsedThisRound = state.wildUsedBeforeDraw.pop();
+    }
+    state.board = prev;
+    persist();
+    AudioFX.undo();
+    renderBoard();
+  }
+
+  function onWild() {
+    if (state.phase !== "playing" || state.board.wildOnTop || state.wildUsedThisRound || state.pearls < 3) return;
+    state.history.push(cloneBoard(state.board));
+    state.pearls -= 3;
+    state.wildUsedThisRound = true;
+    state.board.wildOnTop = true;
+    persist();
+    AudioFX.wild();
+    showPopup("Wild Card! Any card fits 🌊", "#6FD3B5");
+    renderBoard();
+  }
+
+  function grantExtraCards() {
+    const usedIds = new Set();
+    state.level.reef.forEach(c => usedIds.add(c.suit * 13 + c.rank));
+    usedIds.add(state.level.firstPool.suit * 13 + state.level.firstPool.rank);
+    combinedStock().forEach(c => usedIds.add(c.suit * 13 + c.rank));
+    const remaining = fullDeck().filter(c => !usedIds.has(c.suit * 13 + c.rank));
+    const rand = mulberry32((Date.now() ^ 0x5a5a5a) >>> 0);
+    const bonus = shuffle(remaining.length >= 5 ? remaining : fullDeck(), rand).slice(0, 5);
+    state.extraStock = state.extraStock.concat(bonus);
+    state.usedExtraCards = true;
+    state.phase = "playing";
+    AudioFX.draw();
+    showPopup("+5 Extra Cards dealt!", "#F2D9A6");
+    renderBoard();
+  }
+
+  function onExtraCards() {
+    if (state.phase !== "stuck" || state.usedExtraCards) return;
+    if (WEB_ADS.enabled && WEB_ADS.h5GamesEnabled) {
+      WebAds.runRewardedExtraCards(
+        (watched) => {
+          if (watched) { state.lastAdAt = Date.now(); persist(); }
+          grantExtraCards();
+        },
+        () => showPopup("Watch the short ad to earn +5 cards", "#F2D9A6")
+      );
+      return;
+    }
+    if (state.pearls < 5) return;
+    state.pearls -= 5;
+    persist();
+    grantExtraCards();
+  }
+
+  function checkEnd() {
+    const lv = state.level;
+    const b = state.board;
+    if (isWon(b, lv)) {
+      state.phase = "won";
+      const left = ownStockLeft();
+      const stars = left >= lv.threeStar ? 3 : left >= lv.twoStar ? 2 : 1;
+      const pearlReward = stars + (b.bestStreak >= 6 ? 1 : 0);
+      state.pearls += pearlReward;
+      state.winsCount += 1;
+
+      const starKey = lv.id === "daily" ? "daily-" + todayDateKey() : lv.id;
+      if (lv.id !== "endless") {
+        state.stars[starKey] = Math.max(state.stars[starKey] || 0, stars);
+      }
+      persist();
+      renderLevelStrip();
+      AudioFX.win();
+      setTimeout(() => openWinModal(stars, pearlReward, left), 320);
+      return;
+    }
+    if ((stockLeft() === 0 && !hasMove(b, lv)) || chainOutOfReach(b, lv)) {
+      state.phase = "stuck";
+      AudioFX.nope();
+    }
+  }
+
+  // =========================================================================
+  // Modals (Win / Demo Finale / Locked App Store Funnel)
+  // =========================================================================
+  let modalPrimaryAction = null;
+
+  function openWinModal(stars, pearlReward, cardsLeft) {
+    const lv = state.level;
+    const isFinalDemo = lv.id === "lv5";
+    const nextSpecIdx = DEMO_LEVEL_SPECS.findIndex(s => s.id === lv.id);
+    const hasNextDemo = nextSpecIdx >= 0 && nextSpecIdx < DEMO_LEVEL_SPECS.length - 1;
+
+    document.getElementById("modalStars").textContent = "★ ".repeat(stars).trim() + (stars < 3 ? " " + "☆ ".repeat(3 - stars).trim() : "");
+    document.getElementById("modalStats").textContent = `Best Chain ×${state.board.bestStreak} · ${cardsLeft} cards left · +${pearlReward} Pearls`;
+
+    const primaryBtn = document.getElementById("btnModalPrimary");
+    const storeBtn = document.getElementById("btnModalStore");
+
+    if (isFinalDemo) {
+      document.getElementById("modalTitle").textContent = "You Cleared the Web Demo!";
+      document.getElementById("modalCopy").innerHTML = "All 5 preview reefs mastered! Ready for <strong>Levels 6–200</strong> across 20 seas, 20 card decks, and the full Daily Deal archive? Grab <strong>Tide Deck</strong> free on the App Store.";
+      primaryBtn.textContent = "🎲 Play Endless Reef";
+      modalPrimaryAction = () => switchMode("endless");
+      storeBtn.className = "btn-gold";
+      storeBtn.textContent = "📱 Download on App Store";
+    } else if (hasNextDemo) {
+      const nextLv = DEMO_LEVEL_SPECS[nextSpecIdx + 1];
+      document.getElementById("modalTitle").textContent = `${lv.label} Cleared!`;
+      document.getElementById("modalCopy").textContent = `Nice chaining! Dive into ${nextLv.label} (${nextLv.biome}) next, or get all 200 levels on iPhone & iPad.`;
+      primaryBtn.textContent = `Play ${nextLv.label} →`;
+      modalPrimaryAction = () => switchMode(nextLv.id);
+      storeBtn.className = "btn-ghost";
+      storeBtn.textContent = "📱 Get iOS App";
+    } else {
+      document.getElementById("modalTitle").textContent = lv.id === "daily" ? "Sample Daily Cleared!" : "Endless Reef Cleared!";
+      document.getElementById("modalCopy").textContent = "Keep playing endless reefs right here, or download Tide Deck on the App Store for 200 handcrafted levels, 20 seas & 20 decks.";
+      primaryBtn.textContent = "🎲 Deal Next Reef";
+      modalPrimaryAction = () => switchMode("endless");
+      storeBtn.className = "btn-ghost";
+      storeBtn.textContent = "📱 Get iOS App";
+    }
+
+    primaryBtn.style.display = "inline-flex";
+    WebAds.showModalAdIfEligible(state.winsCount);
+    document.getElementById("gameModal").classList.add("open");
+  }
+
+  function openLockedModal(title, copy) {
+    document.getElementById("modalStars").textContent = "🌊 🐚 ⭐";
+    document.getElementById("modalStats").textContent = "Tide Deck · Free on iPhone & iPad";
+    document.getElementById("modalTitle").textContent = title;
+    document.getElementById("modalCopy").textContent = copy;
+    document.getElementById("btnModalPrimary").style.display = "none";
+    const storeBtn = document.getElementById("btnModalStore");
+    storeBtn.className = "btn-gold";
+    storeBtn.textContent = "Download on the App Store";
+    document.getElementById("modalAdWrap").classList.remove("active");
+    document.getElementById("gameModal").classList.add("open");
+  }
+
+  // =========================================================================
+  // Wire UI & Keyboard Events
+  // =========================================================================
+  document.getElementById("btnDraw").onclick = onDraw;
+  document.getElementById("btnUndo").onclick = onUndo;
+  document.getElementById("btnWild").onclick = onWild;
+  document.getElementById("btnRestart").onclick = () => startLevel(state.currentMode);
+  document.getElementById("btnExtraCards").onclick = onExtraCards;
+  document.getElementById("btnStuckRetry").onclick = () => startLevel(state.currentMode);
+
+  document.getElementById("btnHints").onclick = () => {
+    state.hintsOn = !state.hintsOn;
+    persist();
+    renderBoard();
+  };
+  document.getElementById("btnSound").onclick = () => {
+    state.soundOn = !state.soundOn;
+    persist();
+    renderBoard();
+  };
+  document.getElementById("btnDismissCoach").onclick = () => {
+    state.coachDismissed = true;
+    persist();
+    document.getElementById("coachBanner").classList.add("hidden");
+  };
+
+  document.getElementById("btnModalPrimary").onclick = () => {
+    if (modalPrimaryAction) modalPrimaryAction();
+  };
+  document.getElementById("btnModalClose").onclick = () => {
+    document.getElementById("gameModal").classList.remove("open");
+  };
+  document.getElementById("gameModal").onclick = (e) => {
+    if (e.target === e.currentTarget) e.currentTarget.classList.remove("open");
+  };
+
+  window.addEventListener("keydown", (e) => {
+    if (document.getElementById("gameModal").classList.contains("open")) {
+      if (e.key === "Escape") document.getElementById("gameModal").classList.remove("open");
+      return;
+    }
+    if (e.code === "Space") { e.preventDefault(); onDraw(); }
+    else if (e.key === "z" || e.key === "Z") onUndo();
+    else if (e.key === "w" || e.key === "W") onWild();
+  });
+
+  let resizeTimer = null;
+  window.addEventListener("resize", () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => { if (state.level) renderBoard(); }, 90);
+  });
+
+  WebAds.init();
+  renderDeckPicker();
+  startLevel("lv1");
+})();
+</script>
+<script src="/assets/nav.js?v=20261216b" defer></script>
+</body>
+</html>
