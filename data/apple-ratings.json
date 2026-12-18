@@ -1,5 +1,5 @@
 {
-  "fetched_at": "2026-12-18T00:34:50.452Z",
+  "fetched_at": "2026-12-18T06:37:58.352Z",
   "apps": {
     "6842313468": {
       "name": "Cubed Loose Ends",
@@ -36,23 +36,8 @@
       "name": "Kingsmoor",
       "avg_rating": 5,
       "rating_count": 2,
-      "review_count": 2,
-      "reviews": [
-        {
-          "author": "Lele_sag",
-          "rating": 5,
-          "title": "Excellent",
-          "content": "Love the different options of boards and chips. Nice look. Like the daily challenges.",
-          "updated": "2026-12-10T09:45:40-07:00"
-        },
-        {
-          "author": "XxSnoopyxX",
-          "rating": 5,
-          "title": "Fun chess game with lots of game modes",
-          "content": "I am excited for the online ranking system! Fun campaign play too. I get to play with friends online too.",
-          "updated": "2026-12-08T08:36:40-07:00"
-        }
-      ],
+      "review_count": 0,
+      "reviews": [],
       "slug": "kingsmoor",
       "store_url": "https://apps.apple.com/us/app/kingsmoor-checkers-chess/id6843211545"
     },
