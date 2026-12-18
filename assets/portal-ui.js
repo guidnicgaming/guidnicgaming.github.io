@@ -262,12 +262,15 @@
     { id: "apps", label: "Apps", href: "/portal/apps.html" },
     { id: "social", label: "Social", href: "/portal/social.html" },
     { id: "marketing", label: "Marketing", href: "/portal/marketing.html" },
+    { id: "mtw", label: "Made That Way", href: "/portal/made-that-way.html", execOnly: true },
     { id: "reports", label: "Reports", href: "/portal/reports.html" },
     { id: "settings", label: "Settings", href: "/portal/settings.html" }
   ];
 
   function navLinks(user, page) {
-    return NAV.map(function (item) {
+    return NAV.filter(function (item) {
+      return !item.execOnly || window.GuidnicPortal.isExec(user);
+    }).map(function (item) {
       var active = page === item.id || (page === "app" && item.id === "apps");
       return '<a class="' + (active ? "active" : "") + '" href="' + item.href + '">' + item.label + "</a>";
     }).join("");
@@ -346,7 +349,7 @@
           filters.app = "all";
         }
         mount.innerHTML = headerHtml(user, opts.page) +
-          (opts.page === "settings" ? "" : filterBar(filters, apps, opts.page === "social")) +
+          (opts.page === "settings" ? "" : filterBar(filters, apps, opts.page === "social" || opts.page === "mtw")) +
           '<div class="portal-wrap" id="bannerSlot"></div>' +
           '<main class="portal-main"><div class="portal-wrap" id="pageRoot">Loading…</div></main>' +
           '<footer class="site-footer"><div class="wrap"><span>© ' + new Date().getFullYear() + " Guidnic LLC</span>" +
@@ -419,7 +422,7 @@
           var jobs = [];
           var wantAnalytics = opts.analytics !== false && opts.page !== "settings" && opts.page !== "reports";
           jobs.push(wantAnalytics ? P.fetchAnalytics(user, analyticsOpts(filters)) : Promise.resolve(null));
-          jobs.push(opts.page === "reports" ? Promise.resolve(null) : P.fetchSyncHealth(user).catch(function () { return null; }));
+          jobs.push(opts.page === "reports" || opts.hideHealth ? Promise.resolve(null) : P.fetchSyncHealth(user).catch(function () { return null; }));
           jobs.push(M && M.loadAppleRatings ? M.loadAppleRatings() : Promise.resolve(null));
           Promise.all(jobs).then(function (pair) {
             var data = pair[0];
