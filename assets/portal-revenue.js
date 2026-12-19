@@ -251,7 +251,7 @@
     if (!a.hasRows) {
       return head + ctx.empty(
         "Awaiting AdSense data",
-        "No AdSense daily rows have been synced yet. Once guidnic.com is approved in AdSense, run the AdSense migration + adsense_connect.py (or click Sync AdSense Now once connected).",
+        "Google has not reported any ad activity for guidnic.com in this range. Until Google approves the site, AdSense reports stay empty. Check approval in AdSense under Sites.",
         "/portal/settings.html#sync"
       ) + "</div>";
     }
