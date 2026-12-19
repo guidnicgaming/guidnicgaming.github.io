@@ -223,9 +223,14 @@
 
   function statusLine(ctx, st) {
     if (!st || st.state === "ok" && !st.message) return "";
-    var text = st.state === "ok" ? "Some numbers are missing. " + st.message
-      : "The last sync failed, so these numbers may be old. " + st.message;
-    return '<div class="form-msg err" role="status" style="margin:0 0 16px">' + ctx.esc(text) + "</div>";
+    if (st.state === "ok") {
+      // Instagram never reports on posts made before the switch to a professional account, so this is not a fault.
+      var text = /converted to a business account/.test(st.message)
+        ? "Posts from before this became a professional account show a dash, because Instagram does not share their views, shares or saves. They are left out of those totals."
+        : "Some posts are missing numbers. " + st.message;
+      return '<p class="p-card-sub" style="margin:0 0 16px">' + ctx.esc(text) + "</p>";
+    }
+    return '<div class="form-msg err" role="status" style="margin:0 0 16px">' + ctx.esc("The last sync failed, so these numbers may be old. " + st.message) + "</div>";
   }
 
   function notConnected(ctx, tab, st) {
