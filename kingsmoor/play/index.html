@@ -559,7 +559,7 @@
   footer.play-footer a:hover { text-decoration: underline; }
 </style>
 <script src="/assets/webgame-analytics.js?v=20261219a" data-slug="kingsmoor"></script>
-<script src="/assets/more-games.js?v=20261219a" defer></script>
+<script src="/assets/more-games.js?v=20261219b" defer></script>
 </head>
 <body>
   <header class="site-bar">
@@ -1327,7 +1327,9 @@
   function buildProceduralQuest(id, title, seed, preferChess) {
     const rand = mulberry32(seed);
     if (preferChess) {
-      const relicCols = [0, 1, 2, 3, 4, 5].sort(() => rand() - 0.5).slice(0, 2);
+      // Fisher-Yates, so every browser gets the same Daily.
+      const cols = [0, 1, 2, 3, 4, 5]; for (let i = cols.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [cols[i], cols[j]] = [cols[j], cols[i]]; }
+      const relicCols = cols.slice(0, 2);
       return mkQuest({
         id, label: title, realm: title, sub: "Chess Skirmish · 6×6 Board",
         gameType: "chess", size: 6, moves: 11,
@@ -2062,8 +2064,15 @@
       modalPrimaryFn = () => switchMode(next.id);
       sBtn.className = "btn-ghost";
       sBtn.textContent = "📱 Get iOS App";
+    } else if (app.mode === "daily") {
+      document.getElementById("modalTitle").textContent = "Daily Quest Won!";
+      document.getElementById("modalCopy").textContent = "Your result is saved on today's Daily Four page. Play the others, keep your streak and share your stars.";
+      pBtn.textContent = "📅 Back to the Daily Four";
+      modalPrimaryFn = () => { location.href = "/daily/"; };
+      sBtn.className = "btn-ghost";
+      sBtn.textContent = "📱 Get iOS App";
     } else {
-      document.getElementById("modalTitle").textContent = app.mode === "daily" ? "Daily Quest Won!" : "Skirmish Won!";
+      document.getElementById("modalTitle").textContent = "Skirmish Won!";
       document.getElementById("modalCopy").textContent = "Keep sharpening your tactics in Endless Skirmishes, or download Kingsmoor free on the App Store for 200 levels & rated online duels.";
       pBtn.textContent = "🎲 Next Skirmish";
       modalPrimaryFn = () => switchMode("endless");
@@ -2129,7 +2138,8 @@
   syncCanvasResolution();
   window.addEventListener("resize", syncCanvasResolution);
   applyTheme(activeTheme());
-  loadMode("q1");
+  // /daily/ links here with ?mode=daily.
+  loadMode(new URLSearchParams(location.search).get("mode") === "daily" ? "daily" : "q1");
   requestAnimationFrame(render);
 })();
 </script>

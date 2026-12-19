@@ -570,7 +570,7 @@
   footer.play-footer a:hover { text-decoration: underline; }
 </style>
 <script src="/assets/webgame-analytics.js?v=20261219a" data-slug="gate-slide"></script>
-<script src="/assets/more-games.js?v=20261219a" defer></script>
+<script src="/assets/more-games.js?v=20261219b" defer></script>
 </head>
 <body>
   <header class="site-bar">
@@ -1264,18 +1264,19 @@
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
   }
 
-  function generateVerifiedPuzzle(seedBase, gridSize, blockTarget, withRail, withKey, withPillar) {
+  function generateVerifiedPuzzle(seedBase, gridSize, blockTarget, withRail, withKey, withPillar, firstAttempt = 0) {
     const shapesPool = gridSize === 5
       ? ["h2", "v2", "sq2", "lNE", "lNW", "lSE", "lSW", "single"]
       : ["h2", "v2", "h3", "v3", "sq2", "lNE", "lNW", "lSE", "lSW"];
 
-    for (let attempt = 0; attempt < 90; attempt++) {
+    for (let attempt = firstAttempt; attempt < firstAttempt + 90; attempt++) {
       const rand = mulberry32((seedBase + attempt * 7919) >>> 0);
       const pick = (arr) => arr[Math.floor(rand() * arr.length)];
       const nColors = 4;
       const gates = [];
       // Place 1 gate on each of the 4 edges so every color has a clear home
-      const colorOrder = [0, 1, 2, 3].sort(() => rand() - 0.5);
+      // Fisher-Yates: sort() with a random comparator gives different boards in Safari and Chrome.
+      const colorOrder = [0, 1, 2, 3]; for (let i = colorOrder.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [colorOrder[i], colorOrder[j]] = [colorOrder[j], colorOrder[i]]; }
       for (let side = 0; side < 4; side++) {
         const span = 2;
         const start = Math.floor(rand() * (gridSize - span + 1));
@@ -1327,7 +1328,7 @@
       const sol = solveBoard(board, 2500, 1);
       // Want genuinely interesting puzzles (at least blockTarget + 1 moves so there's real blocking!)
       if (sol.solvable && sol.moves.length >= blockTarget + 1 && sol.moves.length <= 13) {
-        return { board, par: sol.moves.length };
+        return { board, par: sol.moves.length, attempt };
       }
     }
     // Safe fallback to Board 2
@@ -2128,6 +2129,15 @@
     document.getElementById("btnSound").textContent = app.soundOn ? "🔊" : "🔇";
   }
 
+  // Which generator attempt gives each day's board, so phones skip the slow search.
+  // Two base-36 digits a day from 2026-12-19 (400 days). Later days search from 0, with the same result.
+  const DAILY_ATTEMPTS = "0500070500060e0100040101000006010202050102060b03080b0200060e0903040002050f05010005000505000403020301010200020401050b0c0504010206000601000307030b0a0300000d00000204050101000f0o0203040006010003010g070107020b000001050000010209000e0107000k06010501090400000k0b0301040b0h08030000010003000001020202010202050309000003010f06000204010704000d070h070901010208010001010j0003020400040d01040102040i0501020501010b050403070006020201020004050l0305010h000a03060801020a020a010101060c0a00000104000h0000040502030702090j000207000q08040k0b0004000c0206040a030d050000000109030204030a030903000401000100060e000b0109010c0g0e0008030009030000020303050106000400010800040e02000102010k02020a010500000200000103030b0605010k010b06000107010d030a04030y020301000106050206020100060105030j020202050201060208020c0400000705030907060f0400040a0004";
+  function dailyAttempt(key) {
+    const [y, m, d] = key.split("-").map(Number);
+    const i = Math.round((Date.UTC(y, m - 1, d) - Date.UTC(2026, 11, 19)) / 86400000);
+    return parseInt(DAILY_ATTEMPTS.substr(i * 2, 2), 36) || 0;
+  }
+
   function loadMode(modeId) {
     app.mode = modeId;
     window.guidnicGame && window.guidnicGame.start(modeId);
@@ -2140,7 +2150,7 @@
 
     if (modeId === "daily") {
       const key = todayDateKey();
-      const gen = generateVerifiedPuzzle(hashString("gateslide-daily-" + key), 6, 5, true, false, true);
+      const gen = generateVerifiedPuzzle(hashString("gateslide-daily-" + key), 6, 5, true, false, true, dailyAttempt(key));
       app.initialBoard = cloneBoard(gen.board);
       app.board = cloneBoard(gen.board);
       app.par = gen.par;
@@ -2213,8 +2223,15 @@
       modalPrimaryFn = () => switchMode(next.id);
       sBtn.className = "btn-ghost";
       sBtn.textContent = "📱 Get iOS App";
+    } else if (app.mode === "daily") {
+      document.getElementById("modalTitle").textContent = "Daily Gate Cleared!";
+      document.getElementById("modalCopy").textContent = "Your result is saved on today's Daily Four page. Play the others, keep your streak and share your stars.";
+      pBtn.textContent = "📅 Back to the Daily Four";
+      modalPrimaryFn = () => { location.href = "/daily/"; };
+      sBtn.className = "btn-ghost";
+      sBtn.textContent = "📱 Get iOS App";
     } else {
-      document.getElementById("modalTitle").textContent = app.mode === "daily" ? "Daily Gate Cleared!" : "Board Cleared!";
+      document.getElementById("modalTitle").textContent = "Board Cleared!";
       document.getElementById("modalCopy").textContent = "Keep solving endless boards right here, or download Gate Slide on the App Store for 250 handcrafted boards across 10 chapters.";
       pBtn.textContent = "🎲 Deal Next Board";
       modalPrimaryFn = () => switchMode("endless");
@@ -2302,7 +2319,8 @@
   syncCanvasResolution();
   window.addEventListener("resize", syncCanvasResolution);
   applyTheme(activeTheme());
-  loadMode("b1");
+  // /daily/ links here with ?mode=daily.
+  loadMode(new URLSearchParams(location.search).get("mode") === "daily" ? "daily" : "b1");
   requestAnimationFrame(render);
 })();
 </script>

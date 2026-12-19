@@ -942,7 +942,7 @@
   footer.play-footer a:hover { text-decoration: underline; }
 </style>
 <script src="/assets/webgame-analytics.js?v=20261219a" data-slug="tide-deck"></script>
-<script src="/assets/more-games.js?v=20261219a" defer></script>
+<script src="/assets/more-games.js?v=20261219b" defer></script>
 </head>
 <body>
   <header class="site-bar">
@@ -2441,8 +2441,15 @@
       modalPrimaryAction = () => switchMode(nextLv.id);
       storeBtn.className = "btn-ghost";
       storeBtn.textContent = "📱 Get iOS App";
+    } else if (lv.id === "daily") {
+      document.getElementById("modalTitle").textContent = "Daily Deal Cleared!";
+      document.getElementById("modalCopy").textContent = "Your result is saved on today's Daily Four page. Play the others, keep your streak and share your stars.";
+      primaryBtn.textContent = "📅 Back to the Daily Four";
+      modalPrimaryAction = () => { location.href = "/daily/"; };
+      storeBtn.className = "btn-ghost";
+      storeBtn.textContent = "📱 Get iOS App";
     } else {
-      document.getElementById("modalTitle").textContent = lv.id === "daily" ? "Sample Daily Cleared!" : "Endless Reef Cleared!";
+      document.getElementById("modalTitle").textContent = "Endless Reef Cleared!";
       document.getElementById("modalCopy").textContent = "Keep playing endless reefs right here, or download Tide Deck on the App Store for 200 handcrafted levels, 20 seas & 20 decks.";
       primaryBtn.textContent = "🎲 Deal Next Reef";
       modalPrimaryAction = () => switchMode("endless");
@@ -2522,7 +2529,8 @@
 
   WebAds.init();
   renderDeckPicker();
-  startLevel("lv1");
+  // /daily/ links here with ?mode=daily.
+  startLevel(new URLSearchParams(location.search).get("mode") === "daily" ? "daily" : "lv1");
 })();
 </script>
 <script src="/assets/nav.js?v=20261219a" defer></script>

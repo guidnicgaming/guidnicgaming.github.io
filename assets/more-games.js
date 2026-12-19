@@ -25,6 +25,7 @@
     ".gmore a:focus-visible{outline:3px solid #f2a51f;outline-offset:2px}" +
     ".gmore img{width:44px;height:44px;border-radius:10px;flex:none;margin:0}" +
     ".gmore b{display:block;font-weight:700;color:#fbf7f0}.gmore small{display:block;font-size:12.5px;color:#c9d2e0}" +
+    ".gmore .gmore-links{display:flex;flex-wrap:wrap;gap:4px 20px;margin:12px 0 0;padding:0}.gmore .gmore-links a{display:inline-flex;min-height:44px;height:auto;padding:0;background:none;font-weight:700;color:#f6bf5c;text-decoration:underline}" +
     "@media(max-width:420px){.gmore ul{grid-template-columns:1fr}}";
 
   function esc(s) { return s.replace(/&/g, "&amp;"); }
@@ -42,7 +43,7 @@
       GAMES.filter(function (g) { return g[0] !== here; }).map(function (g) {
         return '<li><a href="/' + g[0] + '/play/"><img src="/assets/icons/' + g[0] + '-264.jpg" alt="" width="44" height="44" loading="lazy"><span><b>' +
           esc(g[1]) + "</b><small>" + esc(g[2]) + "</small></span></a></li>";
-      }).join("") + "</ul>";
+      }).join("") + '</ul><p class="gmore-links"><a href="/daily/">Today\'s Daily Four</a><a href="/guides/">Strategy guides</a></p>';
     var foot = document.querySelector(".play-footer, main.seo .foot") || document.querySelector("body > footer, main > footer");
     if (foot) foot.parentNode.insertBefore(box, foot);
     else (document.querySelector("main") || document.body).appendChild(box);

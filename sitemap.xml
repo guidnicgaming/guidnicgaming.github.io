@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://guidnic.com/</loc><lastmod>2026-12-19</lastmod></url>
-  <url><loc>https://guidnic.com/tiktaktwist/</loc><lastmod>2026-12-13</lastmod></url>
+  <url><loc>https://guidnic.com/tiktaktwist/</loc><lastmod>2026-12-19</lastmod></url>
   <url><loc>https://guidnic.com/tiktaktwist/play/</loc><lastmod>2026-12-19</lastmod></url>
   <url><loc>https://guidnic.com/brass-bookmark/</loc><lastmod>2026-12-19</lastmod></url>
   <url><loc>https://guidnic.com/brass-bookmark/play/</loc><lastmod>2026-12-19</lastmod></url>
@@ -20,4 +20,13 @@
   <url><loc>https://guidnic.com/tide-deck/</loc><lastmod>2026-12-19</lastmod></url>
   <url><loc>https://guidnic.com/tide-deck/play/</loc><lastmod>2026-12-19</lastmod></url>
   <url><loc>https://guidnic.com/trail-badge/</loc><lastmod>2026-12-13</lastmod></url>
+  <url><loc>https://guidnic.com/daily/</loc><lastmod>2026-12-19</lastmod></url>
+  <url><loc>https://guidnic.com/guides/</loc><lastmod>2026-12-19</lastmod></url>
+  <url><loc>https://guidnic.com/guides/infinite-tic-tac-toe/</loc><lastmod>2026-12-19</lastmod></url>
+  <url><loc>https://guidnic.com/guides/ultimate-tic-tac-toe/</loc><lastmod>2026-12-19</lastmod></url>
+  <url><loc>https://guidnic.com/guides/sliding-block-puzzles/</loc><lastmod>2026-12-19</lastmod></url>
+  <url><loc>https://guidnic.com/guides/checkers-strategy/</loc><lastmod>2026-12-19</lastmod></url>
+  <url><loc>https://guidnic.com/guides/diagonal-sudoku/</loc><lastmod>2026-12-19</lastmod></url>
+  <url><loc>https://guidnic.com/guides/tripeaks-solitaire/</loc><lastmod>2026-12-19</lastmod></url>
+  <url><loc>https://guidnic.com/press/</loc><lastmod>2026-12-19</lastmod></url>
 </urlset>

@@ -5,10 +5,10 @@
     analytics: false,
     render: function (ctx) {
       var tab = (location.hash || "#sync").slice(1);
-      if (["team", "sync", "audit", "catalog", "webgames"].indexOf(tab) === -1) tab = "sync";
+      if (["team", "sync", "audit", "catalog", "webgames", "launchlist"].indexOf(tab) === -1) tab = "sync";
       var tabs = '<div class="lens-tabs">' +
-        ["sync", "catalog", "webgames", "team", "audit"].map(function (id) {
-          var label = { sync: "Sync health", catalog: "App catalog", webgames: "Web games", team: "Team", audit: "Audit log" }[id];
+        ["sync", "catalog", "webgames", "launchlist", "team", "audit"].map(function (id) {
+          var label = { sync: "Sync health", catalog: "App catalog", webgames: "Web games", launchlist: "Launch list", team: "Team", audit: "Audit log" }[id];
           return '<a class="lens-tab' + (tab === id ? " active" : "") + '" href="#' + id + '">' + label + "</a>";
         }).join("") + "</div><div id=\"settingsBody\"></div>";
       ctx.root.innerHTML = tabs;
@@ -17,6 +17,7 @@
       else if (tab === "team") renderTeam(ctx, body);
       else if (tab === "audit") renderAudit(ctx, body);
       else if (tab === "webgames") renderWebGames(ctx, body);
+      else if (tab === "launchlist") renderLaunchList(ctx, body);
       else renderSync(ctx, body);
       window.addEventListener("hashchange", function () { location.reload(); }, { once: true });
     }
@@ -189,6 +190,62 @@
             if (res && res.error) throw res.error;
             location.reload();
           }).catch(function (err) { msg(err.message || "Upload failed.", true); });
+        });
+      });
+    }
+  }
+
+  /* ---------- Launch list: emails from the "Tell me when it's out" forms (CEO only) ----------
+   * Table public.launch_signups, filled by public.join_launch_list().
+   * See guidnic-portal-backend/supabase_20261219_launch_list.sql. */
+  function renderLaunchList(ctx, body) {
+    if (!ctx.P.isCEO(ctx.user)) {
+      body.innerHTML = ctx.empty("The launch list is limited", "Only the CEO account can see visitor email addresses.", "/portal/home.html");
+      return;
+    }
+    body.innerHTML = '<p class="p-card-sub">Loading the launch list…</p>';
+    ctx.P.getClient().then(function (sb) {
+      if (!sb) throw new Error("The launch list needs the live database (preview mode has none).");
+      return sb.from("launch_signups").select("email,games,source_path,created_at", { count: "exact" }).order("created_at", { ascending: false }).range(0, 999).then(function (res) {
+        if (res.error) throw res.error;
+        draw(sb, res.data || [], res.count || 0);
+      });
+    }).catch(function (err) {
+      body.innerHTML = ctx.empty("The launch list could not load", err.message || "The database refused the request.", null);
+    });
+
+    function draw(sb, rows, total) {
+      var by = {};
+      rows.forEach(function (r) { (r.games || []).forEach(function (g) { by[g] = (by[g] || 0) + 1; }); });
+      var sums = Object.keys(by).sort().map(function (g) { return ctx.esc(g) + ": <strong>" + by[g] + "</strong>"; }).join(" · ");
+      var note = total + (total === 1 ? " address" : " addresses") + (total > rows.length ? " (newest " + rows.length + " shown)" : "") +
+        ". Use each one only for the games it asked about, and include an unsubscribe line in every email.";
+      body.innerHTML = ctx.card("Launch list", note, rows.length
+        ? "<p>" + sums + '</p><p><button type="button" class="p-btn p-btn-sm" id="llCsv">Download CSV</button></p><div class="table-scroll"><table class="p-table"><thead><tr><th>Email</th><th>Games</th><th>Page</th><th>Joined</th><th></th></tr></thead><tbody>' +
+          rows.map(function (r) {
+            return "<tr><td>" + ctx.esc(r.email) + "</td><td>" + ctx.esc((r.games || []).join(", ")) + "</td><td>" + ctx.esc(r.source_path || "") + "</td><td>" + ctx.esc(ctx.fmtWhen(r.created_at)) +
+              '</td><td><button type="button" class="p-btn p-btn-ghost p-btn-sm ll-del" data-email="' + ctx.esc(r.email) + '">Delete</button></td></tr>';
+          }).join("") + "</tbody></table></div>"
+        : '<p class="p-card-sub">No one has signed up yet.</p>') + '<div id="llMsg" class="form-msg"></div>';
+      var csv = document.getElementById("llCsv");
+      if (csv) csv.addEventListener("click", function () {
+        function q(v) { v = String(v || ""); if (/^[=+\-@]/.test(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"'; }
+        var text = "email,games,page,joined\n" + rows.map(function (r) { return [r.email, (r.games || []).join(" "), r.source_path, r.created_at].map(q).join(","); }).join("\n");
+        var a = document.createElement("a");
+        a.href = URL.createObjectURL(new Blob([text], { type: "text/csv" }));
+        a.download = "guidnic-launch-list.csv";
+        a.click();
+        setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+      });
+      body.querySelectorAll(".ll-del").forEach(function (b) {
+        b.addEventListener("click", function () {
+          var email = b.getAttribute("data-email");
+          if (!confirm("Delete " + email + " from the launch list? This can't be undone.")) return;
+          b.disabled = true;
+          sb.from("launch_signups").delete().eq("email", email).then(function (res) {
+            if (res.error) throw res.error;
+            renderLaunchList(ctx, body);
+          }).catch(function (err) { b.disabled = false; var m = document.getElementById("llMsg"); m.textContent = err.message || "Could not delete it."; m.className = "form-msg err"; });
         });
       });
     }

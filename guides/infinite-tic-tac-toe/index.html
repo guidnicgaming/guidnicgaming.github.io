@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to Win Infinite Tic Tac Toe (Solved) | Guidnic Gaming</title>
+<meta name="description" content="We solved three-mark tic tac toe completely. The first player can force a win from an edge square, and only one kind of reply survives the others.">
+<link rel="icon" href="/assets/logo.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/favicon.png" type="image/png">
+<link rel="stylesheet" href="/assets/style.css?v=20261219b">
+<link rel="canonical" href="https://guidnic.com/guides/infinite-tic-tac-toe/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Guidnic Gaming">
+<meta property="og:title" content="How to Win Infinite Tic Tac Toe (Solved) | Guidnic Gaming">
+<meta property="og:description" content="We solved three-mark tic tac toe completely. The first player can force a win from an edge square, and only one kind of reply survives the others.">
+<meta property="og:url" content="https://guidnic.com/guides/infinite-tic-tac-toe/">
+<meta property="og:image" content="https://guidnic.com/assets/og/tiktaktwist-play.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://guidnic.com/assets/og/tiktaktwist-play.jpg">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "Article", "headline": "How to win infinite tic tac toe", "description": "We solved three-mark tic tac toe completely. The first player can force a win from an edge square, and only one kind of reply survives the others.", "datePublished": "2026-12-19", "dateModified": "2026-12-19", "mainEntityOfPage": "https://guidnic.com/guides/infinite-tic-tac-toe/", "image": "https://guidnic.com/assets/og/tiktaktwist-play.jpg", "author": {"@type": "Organization", "name": "Guidnic Gaming", "url": "https://guidnic.com/"}, "publisher": {"@type": "Organization", "name": "Guidnic Gaming", "url": "https://guidnic.com/"}}
+</script>
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="/"><img class="brand-logo" src="/assets/logo.svg" alt="" width="30" height="30">Guidnic Gaming</a>
+    <button class="nav-toggle" type="button" aria-label="Toggle navigation" aria-expanded="false"><span></span><span></span><span></span></button>
+    <nav class="nav"><a href="/#play">Play free</a><a href="/daily/">Daily</a><a href="/#games">Games</a><a href="/guides/">Guides</a><a href="/community/">Community</a></nav>
+  </div>
+</header>
+
+<main class="doc">
+<article class="wrap narrow guide">
+<p class="crumbs"><a href="/">Guidnic</a> › <a href="/guides/">Guides</a></p>
+<h1 style="font-size:clamp(32px,5vw,44px);line-height:1.12;letter-spacing:-.02em">How to win infinite tic tac toe</h1>
+<div class="short"><h2>The short version</h2><ul><li><strong>Going first?</strong> Open on an edge, not the center. It wins by force in at most seven of your moves.</li><li><strong>Going second against the center?</strong> Reply in a corner. An edge reply loses.</li><li><strong>Going second against a corner?</strong> Take the center. Every other reply loses.</li></ul></div>
+<p>In infinite tic tac toe each player keeps only three marks. Place a fourth and your oldest one vanishes, so the board never fills up and there are no draws.</p>
+<p>Because the game is small, a computer can check every position. We did: there are 66,682 unfinished positions that can come up, counting the order the marks were placed. These results are exact, not rules of thumb.</p>
+<h2>The best opening is an edge</h2>
+<p>In ordinary tic tac toe the center is the strongest square and the edges are the weakest. Here it flips. Open on any of the four edge squares and you can force a win whatever your opponent does. Open in the center or a corner and a careful opponent can keep the game going forever.</p>
+<p>Your second move depends on the reply. These all keep the forced win, shown for an opening on the top edge:</p>
+<div class="table-wrap"><table><thead><tr><th>They reply</th><th>You play</th></tr></thead><tbody>
+<tr><td>Center</td><td>Either top corner</td></tr>
+<tr><td>A top corner</td><td>Center</td></tr>
+<tr><td>Left or right edge</td><td>Center, or the top corner on that side</td></tr>
+<tr><td>Bottom edge</td><td>Either top corner</td></tr>
+<tr><td>A bottom corner</td><td>Center</td></tr></tbody></table></div>
+<p>Opened on a different edge? Turn the board in your head until your mark is at the top.</p>
+<h2>If you go second</h2>
+<figure><div class="boards"><div class="bd " style="grid-template-columns:repeat(3,auto)" role="img" aria-label="X in the center. The four corners are marked as safe replies."><i class="hi"></i><i></i><i class="hi"></i><i></i><i class="x">X</i><i></i><i class="hi"></i><i></i><i class="hi"></i></div><div class="bd " style="grid-template-columns:repeat(3,auto)" role="img" aria-label="X in the top left corner. The center is marked as the only safe reply."><i class="x">X</i><i></i><i></i><i></i><i class="hi"></i><i></i><i></i><i></i><i></i></div></div><figcaption>Highlighted squares are the only replies that don't lose by force. Left: against a center opening, any corner. Right: against a corner opening, only the center.</figcaption></figure>
+<p>Against an edge opening every reply loses to perfect play. A corner on the far side holds out longest, and your opponent still has to find the right moves.</p>
+<h2>Four habits that win games</h2>
+<h3>Watch the mark that's about to vanish</h3>
+<p>Before each move, find the oldest mark on both sides. Once a player has three marks down, the oldest one won't be there after their next move. A line that depends on it isn't a threat.</p>
+<figure><div class="boards"><div class="bd " style="grid-template-columns:repeat(3,auto)" role="img" aria-label="X has a faded oldest mark at top left, and marks at top right and bottom right. O has the left and center squares of the middle row, and a faded oldest mark at bottom middle."><i class="x fade">X</i><i></i><i class="x">X</i><i>O</i><i>O</i><i></i><i></i><i class="fade">O</i><i class="x">X</i></div></div><figcaption>X to move. Each side's oldest mark is faded. Playing top middle looks like three across, but the top-left mark vanishes as you play, so it isn't a win. The right edge wins instead: it joins the two newer marks and blocks O's row.</figcaption></figure>
+<h3>Block only what's real</h3>
+<p>The same rule saves you moves in defense. If your opponent's two in a row includes their oldest mark, they can't finish that line next turn. Use the move for something better.</p>
+<h3>Make two threats at once</h3>
+<p>Your opponent can block one square a turn. Aim for a move that leaves your two newest marks and your new one threatening two different lines.</p>
+<h3>Count your own clock</h3>
+<p>Every mark you place lasts for your next two moves and goes when you make the third after it. Put a mark where it will still matter by then.</p>
+<h2>About these results</h2>
+<p>We worked backward from every finished position, with each side placing one mark a turn and the oldest removed as the fourth goes down. You can't play on the square your oldest mark is about to leave. Some versions of the game allow that, so their best moves may differ.</p>
+<aside class="guide-cta"><img src="/assets/icons/tiktaktwist-264.jpg" alt="" width="72" height="72" loading="lazy"><div><strong>Try it on our board</strong><p>Play against the computer or a friend, free in your browser.</p></div><div class="card-actions"><a class="btn-sm" href="/tiktaktwist/play/" aria-label="Play Tik Tak Twist free online">▶ Play online</a><a class="btn-sm alt" href="https://apps.apple.com/us/app/tik-tak-twist-tic-tac-toe/id6844680604" target="_blank" rel="noopener" aria-label="Get Tik Tak Twist on the App Store">App Store</a></div></aside>
+<h2>More guides</h2>
+<ul><li><a href="/guides/ultimate-tic-tac-toe/">Ultimate tic tac toe strategy</a></li><li><a href="/guides/sliding-block-puzzles/">How to solve sliding block puzzles</a></li><li><a href="/guides/checkers-strategy/">Checkers strategy for beginners</a></li></ul>
+</article>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <span>© 2026 Guidnic LLC</span>
+    <span><a href="/">Home</a><a href="/daily/">Daily Four</a><a href="/guides/">Guides</a><a href="/press/">Press</a><a href="/website-privacy.html">Website Privacy</a><a href="/terms.html">Terms</a></span>
+  </div>
+</footer>
+<script src="/assets/nav.js?v=20261219a" defer></script>
+</body>
+</html>

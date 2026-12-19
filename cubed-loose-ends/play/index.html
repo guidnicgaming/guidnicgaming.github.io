@@ -568,7 +568,7 @@
   footer.play-footer a:hover { text-decoration: underline; }
 </style>
 <script src="/assets/webgame-analytics.js?v=20261219a" data-slug="cubed-loose-ends"></script>
-<script src="/assets/more-games.js?v=20261219a" defer></script>
+<script src="/assets/more-games.js?v=20261219b" defer></script>
 </head>
 <body>
   <header class="site-bar">
@@ -1967,8 +1967,15 @@
       modalPrimaryFn = () => switchMode(next.id);
       sBtn.className = "btn-ghost";
       sBtn.textContent = "📱 Get iOS App";
+    } else if (app.mode === "daily") {
+      document.getElementById("modalTitle").textContent = "Daily Cube Cleared!";
+      document.getElementById("modalCopy").textContent = "Your result is saved on today's Daily Four page. Play the others, keep your streak and share your stars.";
+      pBtn.textContent = "📅 Back to the Daily Four";
+      modalPrimaryFn = () => { location.href = "/daily/"; };
+      sBtn.className = "btn-ghost";
+      sBtn.textContent = "📱 Get iOS App";
     } else {
-      document.getElementById("modalTitle").textContent = app.mode === "daily" ? "Daily Cube Cleared!" : "Endless Cube Cleared!";
+      document.getElementById("modalTitle").textContent = "Endless Cube Cleared!";
       document.getElementById("modalCopy").textContent = "Keep spinning endless cubes here, or download Cubed: Loose Ends on the App Store for 150 levels, carved shapes & 26 backdrops.";
       pBtn.textContent = "🎲 Next Endless Cube";
       modalPrimaryFn = () => switchMode("endless");
@@ -2045,7 +2052,8 @@
   syncCanvasResolution();
   window.addEventListener("resize", syncCanvasResolution);
   applyLook(activeLook());
-  loadMode("lv1");
+  // /daily/ links here with ?mode=daily.
+  loadMode(new URLSearchParams(location.search).get("mode") === "daily" ? "daily" : "lv1");
   requestAnimationFrame(render);
 })();
 </script>

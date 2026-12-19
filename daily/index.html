@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Daily Four · Free Daily Puzzles Online | Guidnic Gaming</title>
+<meta name="description" content="Four free daily puzzles in your browser: sliding blocks, a 3D line cube, solitaire and a checkers or chess quest. New every day. Keep a streak and share it.">
+<link rel="icon" href="/assets/logo.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/favicon.png" type="image/png">
+<link rel="stylesheet" href="/assets/style.css?v=20261219b">
+<link rel="canonical" href="https://guidnic.com/daily/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Guidnic Gaming">
+<meta property="og:title" content="The Daily Four · Free Daily Puzzles Online | Guidnic Gaming">
+<meta property="og:description" content="Four free daily puzzles in your browser: sliding blocks, a 3D line cube, solitaire and a checkers or chess quest. New every day. Keep a streak and share it.">
+<meta property="og:url" content="https://guidnic.com/daily/">
+<meta property="og:image" content="https://guidnic.com/assets/og/guidnic.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://guidnic.com/assets/og/guidnic.jpg">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "CollectionPage", "name": "The Daily Four", "url": "https://guidnic.com/daily/", "description": "Four free daily puzzles in your browser, new every day.", "publisher": {"@type": "Organization", "name": "Guidnic Gaming", "url": "https://guidnic.com/"}}
+</script>
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="/"><img class="brand-logo" src="/assets/logo.svg" alt="" width="30" height="30">Guidnic Gaming</a>
+    <button class="nav-toggle" type="button" aria-label="Toggle navigation" aria-expanded="false"><span></span><span></span><span></span></button>
+    <nav class="nav"><a href="/#play">Play free</a><a href="/daily/">Daily</a><a href="/#games">Games</a><a href="/guides/">Guides</a><a href="/community/">Community</a></nav>
+  </div>
+</header>
+
+<main>
+<div class="hero" style="padding:48px 0 52px">
+  <div class="wrap">
+    <p class="eyebrow" id="dailyDate">Four new puzzles every day</p>
+    <h1 style="font-size:clamp(34px,5vw,48px)">The Daily Four</h1>
+    <p>Four free puzzles, the same for everyone, with a new set every midnight. Play in your browser, with no sign-up.</p>
+  </div>
+</div>
+<section style="padding:34px 0 56px">
+  <div class="wrap">
+    <noscript><p>The Daily Four needs JavaScript to run the puzzles and keep your streak.</p></noscript>
+    <dl class="daily-stats">
+      <div><dt>Cleared today</dt><dd id="dailyDone">0 of 4</dd></div>
+      <div><dt>Stars today</dt><dd id="dailyTotal">0 of 12</dd></div>
+      <div><dt>Streak</dt><dd id="dailyStreak">0 days</dd></div>
+      <div><dt>Next set in</dt><dd id="dailyNext">–</dd></div>
+    </dl>
+    <div class="daily-grid">
+      <article class="daily-card" data-daily="gate-slide">
+        <img src="/assets/icons/gate-slide-264.jpg" alt="" width="72" height="72">
+        <div><h2 style="font-size:20px;margin:0 0 2px">Daily Gate</h2><p>Slide every block out through the gate of its color in as few moves as you can.</p></div>
+        <div class="daily-foot"><span class="daily-stars">Not played yet</span><a class="btn-sm" href="/gate-slide/play/?mode=daily" aria-label="Play today's Daily Gate (Gate Slide)">▶ Play</a></div>
+      </article>
+      <article class="daily-card" data-daily="cubed-loose-ends">
+        <img src="/assets/icons/cubed-loose-ends-264.jpg" alt="" width="72" height="72">
+        <div><h2 style="font-size:20px;margin:0 0 2px">Daily Cube</h2><p>Slide every line off a 4×4 cube without a bump.</p></div>
+        <div class="daily-foot"><span class="daily-stars">Not played yet</span><a class="btn-sm" href="/cubed-loose-ends/play/?mode=daily" aria-label="Play today's Daily Cube (Cubed Loose Ends)">▶ Play</a></div>
+      </article>
+      <article class="daily-card" data-daily="tide-deck">
+        <img src="/assets/icons/tide-deck-264.jpg" alt="" width="72" height="72">
+        <div><h2 style="font-size:20px;margin:0 0 2px">Daily Deal</h2><p>Free three starfish, clear a suit and chain five cards.</p></div>
+        <div class="daily-foot"><span class="daily-stars">Not played yet</span><a class="btn-sm" href="/tide-deck/play/?mode=daily" aria-label="Play today's Daily Deal (Tide Deck)">▶ Play</a></div>
+      </article>
+      <article class="daily-card" data-daily="kingsmoor">
+        <img src="/assets/icons/kingsmoor-264.jpg" alt="" width="72" height="72">
+        <div><h2 style="font-size:20px;margin:0 0 2px">Daily Quest</h2><p>A short checkers or chess skirmish with one goal.</p></div>
+        <div class="daily-foot"><span class="daily-stars">Not played yet</span><a class="btn-sm" href="/kingsmoor/play/?mode=daily" aria-label="Play today's Daily Quest (Kingsmoor)">▶ Play</a></div>
+      </article>
+    </div>
+    <div class="daily-share"><button class="btn" id="dailyShare" type="button" disabled>Share my result</button><span id="dailyMsg" role="status"></span><textarea id="dailyText" aria-label="Your result to copy" readonly hidden></textarea></div>
+  </div>
+</section>
+<section class="about" style="padding:44px 0">
+  <div class="wrap narrow">
+    <h2>How it works</h2>
+    <p>Earn up to three stars on each puzzle. Replay any of them today to improve your stars. Clear at least one a day to keep your streak.</p>
+    <p>Your stars and streak are saved only in this browser, so they don't follow you to another device, and clearing your browser data resets them.</p>
+    <p>Our apps have their own daily puzzles with leaderboards and streaks. These web puzzles are separate from those. New to the games? Our <a href="/guides/">strategy guides</a> will help.</p>
+  </div>
+</section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <span>© 2026 Guidnic LLC</span>
+    <span><a href="/">Home</a><a href="/daily/">Daily Four</a><a href="/guides/">Guides</a><a href="/press/">Press</a><a href="/website-privacy.html">Website Privacy</a><a href="/terms.html">Terms</a></span>
+  </div>
+</footer>
+<script src="/assets/nav.js?v=20261219a" defer></script>
+<script src="/assets/daily.js?v=20261219b" defer></script>
+</body>
+</html>
