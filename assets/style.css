@@ -159,3 +159,28 @@ a.game-card-main { display: flex; gap: 18px; align-items: flex-start; text-decor
 @media (max-width: 760px) {
   .game-card p.card-rating { margin-left: 0; }
 }
+
+/* Home page: hero buttons, "Play free now" row, card buttons, follow links */
+.hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+.hero-actions .btn { background: var(--amber); color: var(--navy); }
+.hero-actions .btn.ghost { background: transparent; color: var(--cream); box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.4); }
+.play-band { background: var(--card); border-bottom: 1px solid var(--line); padding: 48px 0; }
+.play-band h2 { margin-bottom: 6px; }
+.play-band .sub { margin: 0 0 22px; color: var(--muted); }
+.play-row { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(6, 1fr); gap: 14px; }
+.play-tile { display: flex; flex-direction: column; align-items: center; gap: 4px; height: 100%; padding: 18px 10px 16px; border-radius: 16px; background: var(--cream); border: 1px solid var(--line); text-align: center; text-decoration: none; color: var(--ink); line-height: 1.3; transition: transform .15s ease, box-shadow .15s ease; }
+.play-tile:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(20,35,58,.12); }
+.play-tile img { width: 72px; height: 72px; border-radius: 16px; margin-bottom: 8px; }
+.play-tile b { font-size: 15px; }
+.play-tile small { font-size: 13px; color: var(--muted); }
+.play-tile .go { margin-top: auto; padding-top: 10px; font-size: 14px; font-weight: 700; color: #b8412a; }
+.card-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; padding-top: 4px; }
+.btn-sm { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 8px 16px; border-radius: 11px; background: var(--navy); color: #fff; font-size: 14px; font-weight: 700; text-decoration: none; flex: 1 1 auto; }
+.btn-sm.alt { background: #fff; color: var(--navy); box-shadow: inset 0 0 0 1.5px #c5ccd8; }
+.btn-sm:hover { filter: brightness(1.12); }
+.btn-sm.alt:hover { filter: none; background: #f2f5fa; }
+.follow-row { display: flex; flex-wrap: wrap; gap: 10px; margin: 14px 0 0; padding: 0; list-style: none; }
+.follow-row a { display: inline-flex; align-items: center; min-height: 44px; padding: 8px 18px; border-radius: 999px; background: #fff; color: var(--navy); border: 1.5px solid #c9cdea; font-size: 15px; font-weight: 600; text-decoration: none; }
+.follow-row a:hover { border-color: #5865f2; }
+@media (max-width: 900px) { .play-row { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 520px) { .play-row { grid-template-columns: repeat(2, 1fr); } }

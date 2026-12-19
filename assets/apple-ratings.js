@@ -92,7 +92,7 @@
     } else {
       line.innerHTML = stars(app.avg_rating) + " " + esc(countLabel(app.avg_rating, app.rating_count));
     }
-    card.appendChild(line);
+    card.insertBefore(line, card.querySelector(".card-actions"));
   }
 
   function pageAppId() {

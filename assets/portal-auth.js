@@ -1647,7 +1647,9 @@
           else utmCamp = sessionStorage.getItem("guidnic_utm_campaign") || null;
         } catch (e) {}
         var ua = navigator.userAgent || "";
-        var deviceType = /iPad|Tablet/i.test(ua) ? "iPad" : /iPhone|Mobile|Android/i.test(ua) ? "iPhone" : "Desktop";
+        // Same rules as webgame-analytics.js. iPadOS Safari calls itself a Mac, hence the touch check.
+        var deviceType = /iPad/i.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1) ? "iPad"
+          : /Android/i.test(ua) ? "Android" : /iPhone|iPod/i.test(ua) ? "iPhone" : /Mobile/i.test(ua) ? "Other phone" : "Desktop";
         var payload = {
           p_session_hash: sid,
           p_event_type: eventType,

@@ -58,8 +58,8 @@
     if (utmCamp) ss.setItem("guidnic_utm_campaign", utmCamp); else utmCamp = ss.getItem("guidnic_utm_campaign");
   } catch (e) {}
   var ua = navigator.userAgent || "";
-  var device = /iPad|Tablet/i.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1) ? "iPad"
-    : /iPhone|Android|Mobile/i.test(ua) ? "iPhone" : "Desktop";
+  var device = /iPad/i.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1) ? "iPad"
+    : /Android/i.test(ua) ? "Android" : /iPhone|iPod/i.test(ua) ? "iPhone" : /Mobile/i.test(ua) ? "Other phone" : "Desktop";
 
   function send(type, value, detail) {
     if (muted) return;

@@ -71,7 +71,8 @@
         // Web game analytics (plays, play time, store clicks). The build can call
         // window.guidnicGame.start(level) / .complete(level) for starts and completions.
         var tag = '<script src="/assets/portal-config.js"><\/script>' +
-          '<script src="/assets/webgame-analytics.js?v=20261217a" data-slug="' + slug + '"><\/script>';
+          '<script src="/assets/webgame-analytics.js?v=20261219a" data-slug="' + slug + '"><\/script>' +
+          '<script src="/assets/more-games.js?v=20261219a" defer><\/script>';
         html = /<head[^>]*>/i.test(html) ? html.replace(/<head([^>]*)>/i, "<head$1>\n" + tag) : tag + html;
         document.open();
         document.write(html);

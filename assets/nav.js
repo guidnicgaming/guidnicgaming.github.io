@@ -81,8 +81,11 @@
     var span = document.createElement('span');
     span.className = 'footer-social';
     [
-      ['X', 'https://x.com/GuidnicGaming'],
+      ['YouTube', 'https://www.youtube.com/@Guidnic'],
+      ['TikTok', 'https://www.tiktok.com/@guidnic7'],
       ['Instagram', 'https://www.instagram.com/guidnic/'],
+      ['Facebook', 'https://www.facebook.com/840892329111457'],
+      ['X', 'https://x.com/GuidnicGaming'],
       ['Reddit', 'https://www.reddit.com/user/Guidnic']
     ].forEach(function (pair) {
       var a = document.createElement('a');
@@ -243,7 +246,10 @@
       var href = link.getAttribute('href') || '';
       // Web game pages log their own store clicks (with the ct= tag) in webgame-analytics.js.
       if (href.indexOf('apps.apple.com') !== -1 && !window.guidnicGame) {
-        portal.logSiteEvent('appstore_click', slug);
+        // On the home page, credit the game whose card was clicked.
+        var main = link.closest('.store-card') && link.closest('.store-card').querySelector('.game-card-main');
+        var cardSlug = main && portal.resolveSlugFromPath ? portal.resolveSlugFromPath(main.getAttribute('href')) : null;
+        portal.logSiteEvent('appstore_click', slug || cardSlug);
       }
     });
 
@@ -265,7 +271,7 @@
   var boot = window.GuidnicPortal
     ? Promise.resolve()
     : loadScript('/assets/portal-config.js').then(function () {
-        return loadScript('/assets/portal-auth.js?v=20261216a');
+        return loadScript('/assets/portal-auth.js?v=20261219a');
       });
   boot.then(initPortalIntegration).catch(function () {});
 })();
