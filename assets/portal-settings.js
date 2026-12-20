@@ -33,11 +33,11 @@
     var syncBtn = ctx.P.isCEO(ctx.user)
       ? '<button type="button" class="p-btn p-btn-amber p-btn-sm" id="syncAppsBtn">Sync App Store &amp; AdMob Now</button>'
       : "";
-    body.innerHTML = ctx.card("Integrations", "A source turns stale after 36 hours. YouTube watch time still needs Analytics OAuth on the server.",
+    body.innerHTML = ctx.card("Integrations", "A source turns stale after 36 hours. YouTube watch time is not connected yet.",
       '<div id="syncAppsMsg" class="form-msg" role="status" aria-live="polite" style="margin:0 0 12px;display:none"></div>' +
       '<div class="table-scroll"><table class="p-table"><thead><tr><th>Source</th><th>State</th><th>Last update (Eastern)</th><th>Note</th></tr></thead><tbody>' +
       (rows || "<tr><td colspan=\"4\">No sync timestamps.</td></tr>") + "</tbody></table></div>", syncBtn) +
-      ctx.card("Sync log", "System rows from audit_logs_system. Security events stay on the Audit tab.",
+      ctx.card("Sync log", "What each automatic sync did. Security events are on the Audit log tab.",
         logs.length ? auditTable(ctx, logs) : '<p class="p-card-sub">No system sync rows were returned.</p>');
 
     var btn = document.getElementById("syncAppsBtn");

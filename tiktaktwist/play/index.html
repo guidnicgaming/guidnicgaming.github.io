@@ -17,8 +17,8 @@
 <meta property="og:site_name" content="Guidnic Gaming">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://guidnic.com/assets/og/tiktaktwist-play.jpg">
-<link rel="icon" href="/assets/tiktaktwist-icon.png" type="image/png">
-<link rel="apple-touch-icon" href="/assets/tiktaktwist-icon.png">
+<link rel="icon" href="/assets/icons/tiktaktwist-264.jpg" type="image/jpeg">
+<link rel="apple-touch-icon" href="/assets/icons/tiktaktwist-264.jpg">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"VideoGame","name":"Tik Tak Twist: Infinite Tic Tac Toe","url":"https://guidnic.com/tiktaktwist/play/","description":"Free online infinite tic tac toe with no draws, plus Ultimate and classic modes. Play the AI or a friend.","genre":["Puzzle","Board game","Strategy"],"gamePlatform":["Web browser","iPhone","iPad"],"applicationCategory":"Game","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"publisher":{"@type":"Organization","name":"Guidnic Gaming","url":"https://guidnic.com/"},"sameAs":["https://apps.apple.com/us/app/tik-tak-twist-tic-tac-toe/id6844680604?pt=129916758&ct=web_play&mt=8"]}
 </script>
@@ -645,25 +645,36 @@
   .app-sheet-get { display:block; padding:13px; border-radius:999px; font-weight:800; font-size:16px; color:#14100d; text-decoration:none; background:linear-gradient(135deg,#f7b93e,#e35d3f); }
   .app-sheet-close { margin-top:8px; background:none; border:none; color:#9fb0c6; font-size:14px; padding:8px; cursor:pointer; }
   @media (max-width: 420px) { .brand-badge { display:none; } .brand-title .brand-name { font-size:20px; } }
+  /* Phones: one-row header and a short intro, so the board shows on the first screen */
+  .site-links a { white-space: nowrap; }
+  @media (max-width: 760px) {
+    .site-bar { padding: 8px 14px; flex-wrap: nowrap; }
+    .site-links { flex-wrap: nowrap; }
+    .site-links a:not(.ios-pill), .site-brand .by, .hero-kicker, .hero .app-pitch { display: none; }
+    .site-brand { white-space: nowrap; min-width: 0; }
+    .hero h1 { font-size: 1.2rem; margin: 0 0 4px; }
+    .hero p { font-size: 0.88rem; line-height: 1.4; }
+    .hero { margin-bottom: 12px; }
+    .container { padding-top: 12px; }
+  }
+  @media (max-width: 640px) { .pill-long { display: none; } }
 </style>
 <meta name="google-adsense-account" content="ca-pub-3165209388120341">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3165209388120341"
      crossorigin="anonymous"></script>
 <script src="/assets/webgame-analytics.js?v=20261219a" data-slug="tik-tak-twist"></script>
-<script src="/assets/more-games.js?v=20261219b" defer></script>
+<script src="/assets/more-games.js?v=20261220a" defer></script>
 </head>
 <body>
 <header class="site-bar">
   <a class="site-brand" href="/tiktaktwist/">
     <img src="/assets/icons/tiktaktwist-264.jpg" alt="Tik Tak Twist app icon" width="28" height="28">
-    <span>Tik Tak Twist <span style="opacity:0.65;font-weight:500;">· Guidnic Gaming</span></span>
+    <span>Tik Tak Twist <span class="by" style="opacity:0.65;font-weight:500;">· Guidnic Gaming</span></span>
   </a>
   <nav class="site-links">
-    <a href="/tiktaktwist/">About</a>
-    <a href="/tiktaktwist/support.html">Support</a>
-    <a href="/tiktaktwist/privacy.html">Privacy</a>
-    <a href="/website-privacy.html">Site Privacy</a>
-    <a href="https://apps.apple.com/us/app/tik-tak-twist-tic-tac-toe/id6844680604?pt=129916758&ct=web_play&mt=8" target="_blank" rel="noopener" class="ios-pill">Download on App Store</a>
+    <a href="/#play">All free games</a>
+      <a href="/tiktaktwist/">About this game</a>
+    <a href="https://apps.apple.com/us/app/tik-tak-twist-tic-tac-toe/id6844680604?pt=129916758&ct=web_play&mt=8" target="_blank" rel="noopener" class="ios-pill" aria-label="Download on the App Store"><span class="pill-long">Download on </span>App Store</a>
   </nav>
 </header>
 

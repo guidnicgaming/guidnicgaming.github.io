@@ -78,6 +78,7 @@
   function addFooterSocialLinks() {
     var footer = document.querySelector('.site-footer .wrap');
     if (!footer || footer.querySelector('.footer-social')) return;
+    if (document.querySelector('.follow-row')) return; // the page already lists them
     var span = document.createElement('span');
     span.className = 'footer-social';
     [
@@ -256,6 +257,7 @@
     portal.getCurrentUser().then(function (user) {
       addFooterLoginLink(Boolean(user));
       if (!user) return;
+      loadCSS('/assets/portal.css?v=20261220a'); // only the signed-in bar needs it
       renderPortalNav(user, portal);
       if (slug && portal.canAccessApp(user, slug)) {
         injectAppQuickBar(user, portal, slug);
@@ -267,11 +269,10 @@
 
   addFooterSocialLinks();
   addFooterLoginLink(false);
-  loadCSS('/assets/portal.css?v=20261210f');
   var boot = window.GuidnicPortal
     ? Promise.resolve()
     : loadScript('/assets/portal-config.js').then(function () {
-        return loadScript('/assets/portal-auth.js?v=20261219a');
+        return loadScript('/assets/portal-auth.js?v=20261220a');
       });
   boot.then(initPortalIntegration).catch(function () {});
 })();

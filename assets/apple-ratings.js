@@ -68,7 +68,7 @@
 
   function mountGame(app, id) {
     var btn = document.querySelector(".game-hero .btn");
-    if (!btn || !btn.parentNode || btn.parentNode.querySelector(".store-ratings")) return;
+    if (!btn || document.querySelector(".store-ratings")) return;
     var block = document.createElement("div");
     block.className = "store-ratings";
     block.setAttribute("aria-label", "App Store ratings");
@@ -80,18 +80,14 @@
       block.innerHTML = '<p class="store-rating-line">' + stars(app.avg_rating) +
         "<span>" + esc(countLabel(app.avg_rating, app.rating_count)) + "</span></p>" + reviewList(app);
     }
-    btn.insertAdjacentElement("afterend", block);
+    (btn.closest(".hero-cta") || btn).insertAdjacentElement("afterend", block);
   }
 
   function mountCard(card, app, id) {
-    if (card.querySelector(".card-rating")) return;
+    if (card.querySelector(".card-rating") || !hasRating(app)) return; // no "no ratings yet" lines on the home page
     var line = document.createElement("p");
     line.className = "card-rating";
-    if (!hasRating(app)) {
-      line.innerHTML = emptyLine(storeUrl(app, id));
-    } else {
-      line.innerHTML = stars(app.avg_rating) + " " + esc(countLabel(app.avg_rating, app.rating_count));
-    }
+    line.innerHTML = stars(app.avg_rating) + " " + esc(countLabel(app.avg_rating, app.rating_count));
     card.insertBefore(line, card.querySelector(".card-actions"));
   }
 

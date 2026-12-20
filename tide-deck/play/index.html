@@ -940,22 +940,33 @@
   }
   footer.play-footer a { color: var(--sand); text-decoration: none; }
   footer.play-footer a:hover { text-decoration: underline; }
+  /* Phones: one-row header and a short intro, so the board shows on the first screen */
+  .site-links a { white-space: nowrap; }
+  @media (max-width: 760px) {
+    .site-bar { padding: 8px 14px; flex-wrap: nowrap; }
+    .site-links { flex-wrap: nowrap; }
+    .site-links a:not(.ios-pill), .site-brand .by, .hero-kicker, .hero .app-pitch { display: none; }
+    .site-brand { white-space: nowrap; min-width: 0; }
+    .hero h1 { font-size: 1.2rem; margin: 0 0 4px; }
+    .hero p { font-size: 0.88rem; line-height: 1.4; }
+    .hero { margin-bottom: 12px; }
+    .container { padding-top: 12px; }
+  }
+  @media (max-width: 640px) { .pill-long { display: none; } }
 </style>
 <script src="/assets/webgame-analytics.js?v=20261219a" data-slug="tide-deck"></script>
-<script src="/assets/more-games.js?v=20261219b" defer></script>
+<script src="/assets/more-games.js?v=20261220a" defer></script>
 </head>
 <body>
   <header class="site-bar">
     <a class="site-brand" href="/tide-deck/">
       <img src="/assets/icons/tide-deck-264.jpg" alt="Tide Deck app icon" width="28" height="28">
-      <span>Tide Deck <span style="opacity:0.65;font-weight:500;">· Guidnic Gaming</span></span>
+      <span>Tide Deck <span class="by" style="opacity:0.65;font-weight:500;">· Guidnic Gaming</span></span>
     </a>
     <nav class="site-links">
-      <a href="/tide-deck/">About</a>
-      <a href="/tide-deck/support.html">Support</a>
-      <a href="/tide-deck/privacy.html">Privacy</a>
-      <a href="/website-privacy.html">Site Privacy</a>
-      <a href="https://apps.apple.com/us/app/tide-deck-solitaire-puzzle/id6843144353?pt=129916758&ct=web_play&mt=8" target="_blank" rel="noopener" class="ios-pill">Download on App Store</a>
+      <a href="/#play">All free games</a>
+      <a href="/tide-deck/">About this game</a>
+      <a href="https://apps.apple.com/us/app/tide-deck-solitaire-puzzle/id6843144353?pt=129916758&ct=web_play&mt=8" target="_blank" rel="noopener" class="ios-pill" aria-label="Download on the App Store"><span class="pill-long">Download on </span>App Store</a>
     </nav>
   </header>
 
@@ -963,7 +974,7 @@
     <section class="hero">
       <span class="hero-kicker">Free Web Demo · 5 Reef Levels + Sample Daily Deal</span>
       <h1>Sea-Glass Solitaire With a Goal in Every Reef.</h1>
-      <p>Tap face-up cards one rank higher or lower than the Tide Pool to build chains, free the starfish, and clear the peaks — then grab <strong>Tide Deck</strong> on iPhone &amp; iPad for all 200 levels across 20 seas.</p>
+      <p>Tap face-up cards one rank higher or lower than the Tide Pool to build chains, free the starfish, and clear the peaks<span class="app-pitch"> — then grab <strong>Tide Deck</strong> on iPhone &amp; iPad for all 200 levels across 20 seas.</span></p>
     </section>
 
     <div class="demo-grid">
@@ -2103,7 +2114,7 @@
     const halfCols = lv.layout.width;
     const gapFactor = 1.08;
     const maxCardW = availW < 440 ? 48 : 66;
-    const cardW = Math.max(30, Math.min(maxCardW, (availW / (halfCols / 2 * gapFactor)) * 0.96));
+    const cardW = Math.min(maxCardW, (availW - 4) / ((halfCols - 2) / 2 * gapFactor + 1)); // widest card that still fits every column
     const cardH = cardW * 1.4;
     const stepX = (cardW * gapFactor) / 2;
     const stepY = cardH * 0.43;

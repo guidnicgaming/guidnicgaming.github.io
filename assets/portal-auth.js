@@ -26,19 +26,21 @@
     "tik-tak-twist": "tik-tak-twist",
     saltwick: "sortside"
   };
+  // Small icons made for the website (the full-size ones made the Apps page load 4 MB).
   var ICON_BY_SLUG = {
-    "block-tide": "/assets/block-tide-icon.png",
-    "tik-tak-twist": "/assets/tiktaktwist-icon.png",
-    "cubed-loose-ends": "/assets/cubed-loose-ends-icon.png",
-    "tide-deck": "/assets/tide-deck-icon.png",
-    "shade-book": "/assets/shade-book-icon.png",
-    "kingsmoor": "/assets/kingsmoor-icon.png",
-    "gate-slide": "/assets/gate-slide-icon.png",
-    "dockside-harbor": "/assets/dockside-harbor-icon.png",
-    "mint-scout": "/assets/mint-scout-icon.png",
-    "film-drop": "/assets/film-drop-icon.png",
-    "trail-badge": "/assets/trail-badge-icon.png",
-    "sortside": "/assets/sortside-icon.png"
+    "block-tide": "/assets/icons/block-tide-264.jpg",
+    "tik-tak-twist": "/assets/icons/tiktaktwist-264.jpg",
+    "cubed-loose-ends": "/assets/icons/cubed-loose-ends-264.jpg",
+    "tide-deck": "/assets/icons/tide-deck-264.jpg",
+    "shade-book": "/assets/icons/shade-book-264.jpg",
+    "kingsmoor": "/assets/icons/kingsmoor-264.jpg",
+    "gate-slide": "/assets/icons/gate-slide-264.jpg",
+    "dockside-harbor": "/assets/icons/dockside-harbor-264.jpg",
+    "brass-bookmark": "/assets/icons/brass-bookmark-264.jpg",
+    "mint-scout": "/assets/icons/mint-scout-264.png",
+    "film-drop": "/assets/icons/film-drop-264.png",
+    "trail-badge": "/assets/icons/trail-badge-264.png",
+    "sortside": "/assets/icons/sortside-264.jpg"
   };
   var PATH_BY_SLUG = {
     "block-tide": "/pearlwave/",
@@ -122,7 +124,7 @@
       name: String(firstDefined(row.name, row.display_name, row.title, NAME_FALLBACK[slug], slug)),
       bundleId: String(firstDefined(row.bundle_id, row.bundleId) || ""),
       category: String(firstDefined(row.category, row.kind) || "Game"),
-      icon: String(firstDefined(row.icon_url, row.icon_path, row.icon) || iconFor(slug)),
+      icon: String(firstDefined(row.icon_url, row.icon_path, row.icon) || iconFor(slug)).replace(/^\/assets\/[a-z-]+-icon\.png$/, function (big) { return ICON_BY_SLUG[slug] || big; }),
       url: String(sitePath || pathFor(slug)),
       status: status,
       handle: String(firstDefined(row.handle, row.account_handle) || ""),
@@ -1739,8 +1741,16 @@
         { id: "meta", label: "Meta", table: "fb_page_daily_metrics" },
         { id: "tiktok", label: "TikTok", table: "tiktok_account_daily_metrics" },
         { id: "youtube", label: "YouTube", table: "yt_channel_daily_metrics" },
-        { id: "site", label: "Site", table: "site_events_daily" }
+        { id: "site", label: "Site", table: "site_events_daily" },
+        { id: "instagram", label: "Instagram", table: "instagram_account_daily_metrics" },
+        // optional: shown on Settings > Sync health, but not raised on Home
+        { id: "x", label: "X", table: "x_account_daily_metrics", optional: true },
+        { id: "reddit", label: "Reddit", table: "reddit_account_daily_metrics", optional: true }
       ];
+      if (user && isExec(user)) {
+        specs.push({ id: "mtw-youtube", label: "Made That Way: YouTube", table: "mtw_channel_daily" });
+        specs.push({ id: "mtw-social", label: "Made That Way: TikTok, Instagram, Facebook", table: "mtw_social_daily" });
+      }
       var sources = [];
       for (var i = 0; i < specs.length; i++) {
         var spec = specs[i];
@@ -1755,6 +1765,7 @@
         sources.push({
           id: spec.id,
           label: spec.label,
+          optional: !!spec.optional,
           at: at,
           ok: !res.error && !!row,
           stale: ageH != null && ageH > 36,
@@ -1776,13 +1787,15 @@
       // A source with no rows whose latest sync ran cleanly is connected, just waiting on data
       // (AdSense returns 0 rows until Google approves the site).
       sources.forEach(function (s) {
-        if (s.ok || s.id !== "adsense") return;
+        if (!s.optional && (s.ok || s.id !== "adsense")) return;
         for (var j = 0; j < syncLogs.length; j++) {
           var det = syncLogs[j].details;
           if (typeof det === "string") { try { det = JSON.parse(det); } catch (e) { det = null; } }
           var hit = det && Array.isArray(det.results) && det.results.find(function (r) { return r && r.source === s.id; });
           if (!hit) continue;
-          if (!hit.error && !hit.skipped) {
+          if (s.optional) {
+            if (hit.error || hit.skipped) s.error = hit.error || hit.skipped;
+          } else if (!hit.error && !hit.skipped) {
             s.waiting = true;
             s.error = "Connected. Syncs run fine; no earnings until Google approves guidnic.com.";
           }

@@ -664,3 +664,19 @@ label .p-input, label .p-select, label .p-textarea { margin-top: 4px; width: 100
   body { background: #fff; }
   .p-card, .kpi-card, .report-card { break-inside: avoid; box-shadow: none; border-color: #ccc; }
 }
+
+/* Spacing and small-screen polish (2026-12-20) */
+.portal-wrap > .p-card + .p-card, #settingsBody > .p-card + .p-card, #pageRoot > .panel-grid + .p-card { margin-top: 18px; }
+#pageRoot > .p-card + .panel-grid { margin-top: 18px; }
+.market-mini em { display: block; margin-top: 4px; font-style: normal; font-size: 13px; color: var(--muted); }
+#pageRoot > .kpi-grid { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+@media (max-width: 760px) {
+  .portal-header-tools > .p-btn { display: none; }
+  .portal-header .brand { font-size: 17px; }
+  #pageRoot > .kpi-grid { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+  #pageRoot > .kpi-grid .kpi-card { padding: 13px 14px; }
+  #pageRoot > .kpi-grid .kpi-value { font-size: 22px; }
+  #pageRoot > .kpi-grid .kpi-sub { flex-wrap: wrap; }
+  .filter-label { margin-bottom: 0; }
+  .filter-label .p-select { width: auto; max-width: 46vw; }
+}

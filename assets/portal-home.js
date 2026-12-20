@@ -18,7 +18,7 @@
       var impSeries = M.align(dates, rows, function (day) { return M.sum(day, "ad_impressions"); });
       var apps = M.byApp(rows, f.app === "all" ? ctx.apps : ctx.apps.filter(function (a) { return a.slug === f.app; }));
       var socialViews = socialViewTotal(data);
-      var socialPrev = socialViewTotal({ fbDaily: data.fbDailyPrev, tiktokDaily: data.tiktokDailyPrev, ytDaily: data.ytDailyPrev });
+      var socialPrev = socialViewTotal({ fbDaily: data.fbDailyPrev, tiktokDaily: data.tiktokDailyPrev, ytDaily: data.ytDailyPrev, instagramDaily: data.instagramDailyPrev });
 
       var kpis = "";
       if (!t.hasRows && !(data.errors || []).some(function (e) { return e.source === "App Store / AdMob"; })) {
@@ -141,6 +141,7 @@
     add(data.fbDaily, "Facebook", "views");
     add(data.tiktokDaily, "TikTok", "views");
     add(data.ytDaily, "YouTube", "views");
+    add(data.instagramDaily, "Instagram", "views");
     if (!parts.length) return { connected: false, views: 0, label: "", series: function () { return []; } };
     return {
       connected: true,
@@ -156,17 +157,15 @@
 
   function buildAttention(ctx, rows, t, data) {
     var items = [];
-    if (t.hasRows && t.appleAwaiting) {
-      items.push({ title: "Apple analytics is not delivering", detail: "DAU, retention, and ARPDAU are still empty. Gate Slide may also be missing a report request.", href: "/portal/settings.html#sync" });
+    if (t.hasRows && (t.appleAwaiting || t.crash.state === "none")) {
+      items.push({ title: "Apple has not sent player data yet", detail: "Daily players, retention and crash-free stay empty until Apple has enough activity to report.", href: "/portal/settings.html#sync" });
     }
-    if (t.hasRows && t.crash.state === "none") {
-      items.push({ title: "Crash-free is not measured", detail: "crash_free_rate is null until Apple analytics delivers sessions.", href: "/portal/apps.html" });
-    }
+    syncNotes(ctx).forEach(function (n) { items.push(n); });
     if (t.ad.req >= 20 && t.rates.match != null && t.rates.match < 50) {
       items.push({ title: "AdMob match rate is low", detail: t.rates.match.toFixed(1) + "% of " + ctx.P.fmtInt(t.ad.req) + " requests matched.", href: "/portal/revenue.html" });
     }
     (ctx.health && ctx.health.sources || []).forEach(function (s) {
-      if (s.error === "Sample data" || (ctx.health && ctx.health.fixture)) return;
+      if (s.optional || s.error === "Sample data" || (ctx.health && ctx.health.fixture)) return;
       if (s.stale) items.push({ title: s.label + " is older than 36 hours", detail: s.at ? ("Last update " + ctx.fmtWhen(s.at)) : "No fresh timestamp.", href: "/portal/settings.html#sync" });
       else if (s.waiting) items.push({ title: s.label + " is waiting for Google approval", detail: s.error, href: "/portal/settings.html#sync" });
       else if (!s.ok && s.id !== "appstore") items.push({ title: s.label + " is not connected", detail: s.error || "No rows.", href: "/portal/settings.html#sync" });
@@ -183,6 +182,32 @@
       seen[item.title] = true;
       return true;
     }).slice(0, 6);
+  }
+
+  // Setup gaps the latest daily sync reported: apps the portal doesn't know, missing Apple report requests.
+  function syncNotes(ctx) {
+    var notes = [], found = {};
+    ((ctx.health && ctx.health.syncLogs) || []).forEach(function (log) {
+      var det = log.details;
+      if (typeof det === "string") { try { det = JSON.parse(det); } catch (e) { det = null; } }
+      ((det && Array.isArray(det.results)) ? det.results : []).forEach(function (r) {
+        if (!r || found[r.source]) return;
+        if (r.source === "app_store_connect") {
+          found[r.source] = true;
+          (r.asc_apps_not_in_portal || []).forEach(function (id) {
+            notes.push({ title: "An App Store app is missing here", detail: id + " is in App Store Connect but not in the app catalog, so its sales are not counted.", href: "/portal/settings.html#catalog" });
+          });
+        } else if (r.source === "app_store_analytics" && r.per_app) {
+          found[r.source] = true;
+          Object.keys(r.per_app).forEach(function (slug) {
+            if (!/no ongoing report request/i.test(r.per_app[slug])) return;
+            var app = ctx.P.itemBySlug(slug);
+            notes.push({ title: (app ? app.name : slug) + " needs an Apple report request", detail: "Until it is set up once, Apple will not send player data for this app.", href: "/portal/settings.html#sync" });
+          });
+        }
+      });
+    });
+    return notes;
   }
 
   function ratingText(rating) {
@@ -221,7 +246,7 @@
         ]
       };
     });
-    return ctx.card("Apps", "Status comes from the apps table. Ratings use the App Store snapshot when the database has no value. Click a row for the app page.",
+    return ctx.card("Apps", "Click an app to open its page.",
       ctx.sortableTable([
         { label: "App" }, { label: "Status" }, { label: "Downloads", num: true }, { label: "Net rev", num: true },
         { label: "eCPM", num: true }, { label: "Rating", num: true }, { label: "Crash-free", num: true }, { label: "Store CTR", num: true }

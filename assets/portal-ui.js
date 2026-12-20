@@ -188,7 +188,7 @@
   }
 
   function sourceChips(health) {
-    var sources = (health && health.sources) || [];
+    var sources = ((health && health.sources) || []).filter(function (s) { return !s.optional; });
     if (!sources.length) return "";
     return '<div class="source-chips" aria-label="Data freshness">' + sources.map(function (s) {
       var sample = s.error === "Sample data";

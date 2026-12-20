@@ -566,22 +566,33 @@
   }
   footer.play-footer a { color: #f7c96a; text-decoration: none; }
   footer.play-footer a:hover { text-decoration: underline; }
+  /* Phones: one-row header and a short intro, so the board shows on the first screen */
+  .site-links a { white-space: nowrap; }
+  @media (max-width: 760px) {
+    .site-bar { padding: 8px 14px; flex-wrap: nowrap; }
+    .site-links { flex-wrap: nowrap; }
+    .site-links a:not(.ios-pill), .site-brand .by, .hero-kicker, .hero .app-pitch { display: none; }
+    .site-brand { white-space: nowrap; min-width: 0; }
+    .hero h1 { font-size: 1.2rem; margin: 0 0 4px; }
+    .hero p { font-size: 0.88rem; line-height: 1.4; }
+    .hero { margin-bottom: 12px; }
+    .container { padding-top: 12px; }
+  }
+  @media (max-width: 640px) { .pill-long { display: none; } }
 </style>
 <script src="/assets/webgame-analytics.js?v=20261219a" data-slug="cubed-loose-ends"></script>
-<script src="/assets/more-games.js?v=20261219b" defer></script>
+<script src="/assets/more-games.js?v=20261220a" defer></script>
 </head>
 <body>
   <header class="site-bar">
     <a class="site-brand" href="/cubed-loose-ends/">
       <img src="/assets/icons/cubed-loose-ends-264.jpg" alt="Cubed Loose Ends app icon" width="28" height="28">
-      <span>Cubed: Loose Ends <span style="opacity:0.65;font-weight:500;">· Guidnic Gaming</span></span>
+      <span>Cubed: Loose Ends <span class="by" style="opacity:0.65;font-weight:500;">· Guidnic Gaming</span></span>
     </a>
     <nav class="site-links">
-      <a href="/cubed-loose-ends/">About</a>
-      <a href="/cubed-loose-ends/support.html">Support</a>
-      <a href="/cubed-loose-ends/privacy.html">Privacy</a>
-      <a href="/website-privacy.html">Site Privacy</a>
-      <a href="https://apps.apple.com/us/app/cubed-loose-ends-3d-puzzle/id6842313468?pt=129916758&ct=web_play&mt=8" target="_blank" rel="noopener" class="ios-pill">Download on App Store</a>
+      <a href="/#play">All free games</a>
+      <a href="/cubed-loose-ends/">About this game</a>
+      <a href="https://apps.apple.com/us/app/cubed-loose-ends-3d-puzzle/id6842313468?pt=129916758&ct=web_play&mt=8" target="_blank" rel="noopener" class="ios-pill" aria-label="Download on the App Store"><span class="pill-long">Download on </span>App Store</a>
     </nav>
   </header>
 
@@ -589,7 +600,7 @@
     <section class="hero">
       <span class="hero-kicker">Free 3D Web Demo · 5 Cube Levels + Daily Puzzle</span>
       <h1>Turn the Cube. Slide Every Loose End Free.</h1>
-      <p>Drag to spin the 3D cube and tap any line whose arrowhead has a clear path off the edge — watch out for wrap-around tails, stones &amp; turn tiles! Then play all <strong>150 levels</strong> on iPhone &amp; iPad.</p>
+      <p>Drag to spin the 3D cube and tap any line whose arrowhead has a clear path off the edge — watch out for wrap-around tails, stones &amp; turn tiles!<span class="app-pitch"> Then play all <strong>150 levels</strong> on iPhone &amp; iPad.</span></p>
     </section>
 
     <div class="demo-grid">

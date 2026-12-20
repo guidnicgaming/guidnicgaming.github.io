@@ -23,7 +23,7 @@
             ]
           };
         });
-        ctx.root.innerHTML = ctx.card("App catalog", "Loaded from the apps table at sign-in. Release status is the database value, not a label baked into the page.",
+        ctx.root.innerHTML = ctx.card("App catalog", "Click an app to open its page.",
           records.length ? ctx.sortableTable([
             { label: "App" }, { label: "Status" }, { label: "Downloads", num: true }, { label: "Net revenue", num: true }, { label: "Rating" }, { label: "Crash-free" }
           ], records) : ctx.empty("No apps in the catalog", "The apps table did not return any rows you can see.", "/portal/settings.html#catalog"));
@@ -252,7 +252,7 @@
       return summary;
     }
     summary += ctx.card("Daily chart", "Pick a measured series. Apple metrics stay off this chart until they are non-zero.", '<div class="seg-control" id="appMetric"><button type="button" data-m="net" class="active">Net revenue</button><button type="button" data-m="dl">Downloads</button><button type="button" data-m="imps">Ad impressions</button></div>' + ctx.chartBox("chApp"));
-    summary += '<div class="panel-grid"><div class="p-card col-6"><div class="p-card-head"><div><h2>Release status</h2><p class="p-card-sub">From the apps table.</p></div></div><p>' + ctx.statusPill(app.status) + (app.appStoreId ? (" · App Store ID " + ctx.esc(app.appStoreId)) : "") + "</p>" +
+    summary += '<div class="panel-grid"><div class="p-card col-6"><div class="p-card-head"><div><h2>Release status</h2></div></div><p>' + ctx.statusPill(app.status) + (app.appStoreId ? (" · App Store ID " + ctx.esc(app.appStoreId)) : "") + "</p>" +
       '<p class="p-card-sub">Days in review need a submitted-at column, which this table does not expose to the portal yet.</p></div>' +
       '<div class="p-card col-6">' + reviewsCard(ctx, group) + "</div></div>";
     summary += ctx.card("Launch checklist", "", ctx.empty("Not connected", "A checklist table linked to release status does not exist yet, so this card stays empty instead of inventing tasks.", null));

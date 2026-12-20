@@ -1,5 +1,6 @@
 /* "More free games" strip for the web games (/<game>/play/).
  *   <script src="/assets/more-games.js" data-slug="tide-deck" defer></script>
+ * Game pages place it with <div data-more-games></div>; play pages get it above the footer.
  * webgame-loader.js adds it to the private builds. The current game is left out.
  * Adding a web game? Add it here and to "Play free now" on the home page.
  */
@@ -44,6 +45,8 @@
         return '<li><a href="/' + g[0] + '/play/"><img src="/assets/icons/' + g[0] + '-264.jpg" alt="" width="44" height="44" loading="lazy"><span><b>' +
           esc(g[1]) + "</b><small>" + esc(g[2]) + "</small></span></a></li>";
       }).join("") + '</ul><p class="gmore-links"><a href="/daily/">Today\'s Daily Four</a><a href="/guides/">Strategy guides</a></p>';
+    var slot = document.querySelector("[data-more-games]");
+    if (slot) { box.style.marginTop = "0"; slot.appendChild(box); return; }
     var foot = document.querySelector(".play-footer, main.seo .foot") || document.querySelector("body > footer, main > footer");
     if (foot) foot.parentNode.insertBefore(box, foot);
     else (document.querySelector("main") || document.body).appendChild(box);
