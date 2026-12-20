@@ -159,6 +159,7 @@
     page: "social",
     charts: true,
     render: function (ctx) {
+      goalRows = {};
       function paint() {
         document.querySelectorAll("canvas").forEach(function (canvas) {
           var existing = window.Chart && window.Chart.getChart && window.Chart.getChart(canvas);
@@ -193,6 +194,59 @@
     return '<div class="lens-tabs" role="tablist" aria-label="Social accounts">' + items.map(function (item) {
       return '<a class="lens-tab' + (tab === item.id ? " active" : "") + '" role="tab" href="' + item.href + '">' + ctx.esc(item.label) + "</a>";
     }).join("") + "</div>";
+  }
+
+  // The platforms count fixed 30 and 90 day windows, so this reads its own rows and ignores the page's date filter.
+  var GOAL_TABLES = { youtube: "yt_channel_daily_metrics", tiktok: "tiktok_account_daily_metrics", facebook: "fb_page_daily_metrics", instagram: "instagram_account_daily_metrics" };
+  var goalRows = {};
+
+  function etDaysAgo(ctx, n) {
+    var d = new Date(ctx.P.todayET() + "T12:00:00Z");
+    d.setUTCDate(d.getUTCDate() - n);
+    return d.toISOString().slice(0, 10);
+  }
+
+  function loadGoalRows(ctx, id) {
+    if (!GOAL_TABLES[id]) return Promise.resolve([]);
+    if (!goalRows[id]) {
+      var from = etDaysAgo(ctx, 89);
+      goalRows[id] = ctx.P.localFixture
+        ? Promise.resolve((window.GuidnicPortalDemo.getDemoMetrics()[METRICS[id].daily] || []).filter(function (r) { return r.metric_date >= from; }))
+        : ctx.P.getClient().then(function (sb) {
+            return sb.from(GOAL_TABLES[id]).select("*").gte("metric_date", from).order("metric_date", { ascending: true });
+          }).then(function (res) {
+            if (res.error) throw new Error(res.error.message);
+            return res.data || [];
+          });
+    }
+    return goalRows[id];
+  }
+
+  function goalNumbers(ctx, id) {
+    return loadGoalRows(ctx, id).then(function (rows) {
+      var out = { followers: latestPresent(rows, METRICS[id].followers) };
+      if (id === "youtube") out.shorts90 = sumNullable(rows, "shorts_views");
+      if (id === "tiktok") {
+        var from = etDaysAgo(ctx, 29);
+        out.views30 = sumNullable(rows.filter(function (r) { return r.metric_date >= from; }), "views");
+        out.minuteVideos = (ctx.data.tiktokVideos || []).filter(function (v) { return Number(v.duration_seconds) >= 60; }).length;
+      }
+      return out;
+    });
+  }
+
+  // ids = one platform for its own card, or every platform this person may see for the overview table.
+  function fillGoals(ctx, ids, overview) {
+    var box = document.getElementById("socialGoals");
+    ids = ids.filter(function (id) { return window.GuidnicGoals.has(id); });
+    if (!box || !ids.length) return;
+    Promise.all(ids.map(function (id) { return goalNumbers(ctx, id); })).then(function (list) {
+      var all = {};
+      ids.forEach(function (id, i) { all[id] = list[i]; });
+      box.innerHTML = overview ? window.GuidnicGoals.overview(ctx, all) : window.GuidnicGoals.card(ctx, ids[0], all[ids[0]]);
+    }).catch(function () {
+      box.innerHTML = ctx.card("Road to getting paid", "", '<p class="p-card-sub">Could not load these numbers. Try refreshing the page.</p>');
+    });
   }
 
   function viewsLabel(filters) {
@@ -236,7 +290,9 @@
         (canSyncAll ? '<button type="button" class="p-btn p-btn-amber p-btn-sm" id="syncAllSocialBtn">Sync All Social Now</button>' : "") +
       "</div>" +
       renderSyncMessage(ctx, "overview") +
-      '<div class="social-columns">' + (cards || ctx.empty("No social accounts assigned", "Ask the CEO to assign a channel in Settings.", "/portal/settings.html#team")) + "</div>";
+      '<div class="social-columns">' + (cards || ctx.empty("No social accounts assigned", "Ask the CEO to assign a channel in Settings.", "/portal/settings.html#team")) + "</div>" +
+      '<div id="socialGoals"></div>';
+    fillGoals(ctx, accounts(ctx).map(function (a) { return a.id; }), true);
     if (canSyncAll) wireSyncButton("syncAllSocialBtn", "socialSyncMsg", ctx, "overview", syncableIds, "All social channels");
     ctx.root.querySelectorAll(".social-col[data-href]").forEach(function (card) {
       card.addEventListener("click", function (e) {
@@ -317,7 +373,9 @@
           ctx.card("Daily views and followers", tab === "x" ? "Views are what you gained since your last entry. Followers are the running total. Days without an entry are gaps." : "Views are the daily count. Followers are the running total. Days with no synced row are gaps.", ctx.chartBox("chChannel")) +
           ctx.card(spec.posts ? "Posts and videos" : "Daily totals", !spec.posts ? (tab === "x" ? "One row per day you saved numbers." : "One row per synced day.") : tab === "youtube" ? "Grouped by date posted so older uploads stay archived without interfering with this year's active tracking." : "Per-post metrics stored for this channel.", table) +
           (notes.length ? '<p class="p-card-sub">' + notes.map(function (n) { return ctx.esc(n); }).join(" ") + "</p>" : "")
-        : ctx.empty("No " + account.label + " numbers in this range", canEnter ? "Add today's numbers above to start your chart." : "Try a wider date range, or run a sync.", "/portal/settings.html#sync"));
+        : ctx.empty("No " + account.label + " numbers in this range", canEnter ? "Add today's numbers above to start your chart." : "Try a wider date range, or run a sync.", "/portal/settings.html#sync")) +
+      '<div id="socialGoals"></div>';
+    fillGoals(ctx, [tab], false);
     if (canEnter) wireXEntry(ctx, account.slug);
     if (canSync) wireSyncButton("syncChannelBtn", "socialSyncMsg", ctx, tab, tab, account.label);
     var bucketWrap = document.getElementById("ytDateBuckets");

@@ -2,12 +2,6 @@
  * Nothing here is read by Home, Social, Marketing or Revenue, and this page reads no Guidnic numbers. */
 (function () {
   var CHANNEL_URL = "https://www.youtube.com/@madethatwayonpurpose";
-  var GOALS = [
-    { label: "Subscribers for the early tier", target: 500, key: "subscribers" },
-    { label: "Subscribers for ad money", target: 1000, key: "subscribers" },
-    { label: "Shorts views in 90 days, early tier", target: 3000000, key: "shorts90" },
-    { label: "Shorts views in 90 days, ad money", target: 20000000, key: "shorts90" }
-  ];
   var HANDLE = "@madethatwayonpurpose";
   var TABS = [
     { id: "overview", label: "All accounts" },
@@ -148,14 +142,6 @@
       return ctx.kpi({ label: label, value: int(now), sub: sub, deltaHtml: delta });
     }
     var subsGained = gained(days, r.start, r.end, "subscribers_total");
-    var have = { subscribers: Number(last.subscribers_total) || 0, shorts90: gained(days, addDays(ctx.P.todayET(), -89), ctx.P.todayET(), "shorts_views_total") };
-
-    var goals = '<div class="table-scroll"><table class="p-table"><thead><tr><th>Goal</th><th class="num">Now</th><th class="num">Needed</th><th class="num">Progress</th></tr></thead><tbody>' +
-      GOALS.map(function (g) {
-        var pct = Math.min(100, have[g.key] / g.target * 100);
-        return "<tr><td>" + esc(g.label) + '</td><td class="num">' + int(have[g.key]) + '</td><td class="num">' + int(g.target) + '</td><td class="num">' + (pct > 0 && pct < 0.1 ? "under 0.1" : pct.toFixed(1)) + "%</td></tr>";
-      }).join("") + "</tbody></table></div>" +
-      '<p class="p-card-sub">Watch hours are the other way to qualify (3,000 early tier, 8,000 for ad money from February 1, 2027). They are private to the channel owner, so check them in YouTube Studio.</p>';
 
     var headers = [{ label: "Title" }, { label: "Format" }, { label: "Views", num: true }, { label: "Likes", num: true }, { label: "Comments", num: true }, { label: "Length" }, { label: "Published" }];
     function cell(v, num) { return "<td" + (num ? ' class="num"' : "") + ">" + v + "</td>"; }
@@ -181,7 +167,7 @@
       "</div>" +
       ctx.card("Daily views", "New views each day, Eastern time. Days without a sync are gaps.", ctx.chartBox("mtwViews")) +
       ctx.card("Subscribers", "Running total at the end of each day.", ctx.chartBox("mtwSubs")) +
-      ctx.card("Road to getting paid", "YouTube's own bars, from the channel plan.", goals) +
+      window.GuidnicGoals.card(ctx, "youtube", goalNumbers(ctx, { days: days }, "youtube")) +
       ctx.card("Videos", "All-time numbers for every public video. Click a column to sort.", records.length ? ctx.sortableTable(headers, records) : ctx.empty("No public videos yet", "Each one shows up here within an hour of going live.", null)) +
       '<p class="p-card-sub">Last synced ' + esc(ctx.fmtWhen(last.updated_at)) + ". Syncs every hour. YouTube rounds public subscriber counts once a channel passes 1,000.</p>";
     if (records.length) {
@@ -209,6 +195,18 @@
 
   function daysFor(d, id) {
     return d.socialDays.filter(function (r) { return r.platform === id; });
+  }
+
+  // Fixed 30 and 90 day windows: the date filter must not move the platforms' own bars.
+  function goalNumbers(ctx, d, id) {
+    var today = ctx.P.todayET(), yt = id === "youtube", days = yt ? d.days : daysFor(d, id), last = days[days.length - 1];
+    if (!last) return {};
+    if (yt) return { followers: last.subscribers_total, shorts90: gained(days, addDays(today, -89), today, "shorts_views_total") };
+    return {
+      followers: last.followers_total,
+      views30: gainedOrNull(days, { start: addDays(today, -29), end: today }, "views_total"),
+      minuteVideos: d.posts.filter(function (p) { return p.platform === id && Number(p.duration_seconds) >= 60; }).length
+    };
   }
 
   function shown(ctx, v) {
@@ -257,7 +255,8 @@
         '<a class="channel-open" href="#' + t.id + '">Open ' + t.label + " ›</a></article>";
     }).join("");
     ctx.root.innerHTML = hero(ctx, TABS[0]) + '<div class="social-columns">' + cards + "</div>" +
-      '<p class="p-card-sub">Each platform counts a view its own way, so views are not added together.</p>';
+      '<p class="p-card-sub">Each platform counts a view its own way, so views are not added together.</p>' +
+      window.GuidnicGoals.overview(ctx, TABS.slice(1).reduce(function (all, t) { all[t.id] = goalNumbers(ctx, d, t.id); return all; }, {}));
     ctx.root.querySelectorAll(".social-col[data-href]").forEach(function (card) {
       card.addEventListener("click", function (e) {
         if (!e.target.closest("a")) window.location.hash = card.getAttribute("data-href");
@@ -271,7 +270,7 @@
     var days = daysFor(d, tab.id), last = days[days.length - 1];
     var st = d.status.filter(function (s) { return s.platform === tab.id; })[0];
     if (!last) {
-      ctx.root.innerHTML = hero(ctx, tab) + notConnected(ctx, tab, st);
+      ctx.root.innerHTML = hero(ctx, tab) + notConnected(ctx, tab, st) + window.GuidnicGoals.card(ctx, tab.id, {});
       wire(ctx, tab);
       return;
     }
@@ -307,6 +306,7 @@
       "</div>" +
       ctx.card("Daily views", "New views each day, Eastern time. The first day also holds everything before the portal was connected.", ctx.chartBox("mtwSocialViews")) +
       ctx.card("Followers", "Running total at the end of each day.", ctx.chartBox("mtwSocialFollowers")) +
+      window.GuidnicGoals.card(ctx, tab.id, goalNumbers(ctx, d, tab.id)) +
       ctx.card("Posts", "All-time numbers for every public post. Click a column to sort.", records.length ? ctx.sortableTable(headers, records) : ctx.empty("No public posts yet", "Each one shows up here within an hour of going live.", null)) +
       '<p class="p-card-sub">Last synced ' + esc(ctx.fmtWhen(last.updated_at)) + ". Syncs every hour." + (tab.note ? " " + esc(tab.note) : "") + "</p>";
     if (records.length) {
