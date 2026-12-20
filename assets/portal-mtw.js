@@ -84,15 +84,20 @@
       socialDays.push({ platform: "tiktok", metric_date: d.metric_date, followers_total: i * 2, views_total: (i + 1) * 190, likes_total: (i + 1) * 9, comments_total: i, shares_total: i * 2, saves_total: null, post_count: i + 1, updated_at: now });
       socialDays.push({ platform: "instagram", metric_date: d.metric_date, followers_total: i, views_total: null, likes_total: (i + 1) * 2, comments_total: 0, shares_total: i, saves_total: i + 1, post_count: i + 1, updated_at: now });
     });
-    posts.push({ platform: "tiktok", post_id: "1", title: "Sample TikTok <b>", published_at: now, post_url: "https://www.tiktok.com/", duration_seconds: 37, views: 760, likes: 36, comments: 3, shares: 6, saves: null });
-    posts.push({ platform: "instagram", post_id: "2", title: "Sample Reel", published_at: now, post_url: "https://www.instagram.com/", duration_seconds: null, views: null, likes: 8, comments: 0, shares: 3, saves: 4 });
+    var hoursAgo = function (h) { return new Date(Date.now() - h * 36e5).toISOString(); };
+    posts.push({ platform: "tiktok", post_id: "1", title: "Why do sample pens have holes? It's <b>not</b> for the ink. #pens", published_at: hoursAgo(50), post_url: "https://www.tiktok.com/", duration_seconds: 37, views: 500, likes: 30, comments: 3, shares: 6, saves: null });
+    posts.push({ platform: "tiktok", post_id: "3", title: "Why are sample signs red? They were yellow.", published_at: hoursAgo(10), post_url: "https://www.tiktok.com/", duration_seconds: 41, views: 260, likes: 6, comments: 0, shares: 0, saves: null });
+    posts.push({ platform: "tiktok", post_id: "4", title: "What's the sample hook? A clip.", published_at: hoursAgo(28), post_url: "https://www.tiktok.com/", duration_seconds: 33, views: 90, likes: 0, comments: 0, shares: 0, saves: null });
+    posts.push({ platform: "instagram", post_id: "2", title: "Why do sample pens have holes? Safety. #pens", published_at: hoursAgo(20), post_url: "https://www.instagram.com/", duration_seconds: null, views: null, likes: 8, comments: 0, shares: 3, saves: 4 });
     return { days: days, socialDays: socialDays, posts: posts, status: [
       { platform: "tiktok", state: "ok", message: null, last_ok_at: now },
       { platform: "instagram", state: "error", message: "Meta: sample sign-in problem", last_ok_at: now },
       { platform: "facebook", state: "not_connected", message: "Facebook and Instagram are not connected yet." }
     ], videos: [
-      { video_id: "a", format: "short", title: "Sample Short", published_at: today + "T16:00:00Z", duration_seconds: 37, views: 9000, likes: 120, comments: 8, video_url: CHANNEL_URL },
-      { video_id: "b", format: "video", title: "Sample long video <b>", published_at: today + "T17:00:00Z", duration_seconds: 471, views: 1440, likes: 24, comments: 4, video_url: CHANNEL_URL }
+      { video_id: "a", format: "short", title: "Why do sample pens have holes? Not for ink", published_at: hoursAgo(50), duration_seconds: 37, views: 9000, likes: 120, comments: 8, video_url: CHANNEL_URL },
+      { video_id: "c", format: "short", title: "Why are sample signs red? Once yellow", published_at: hoursAgo(10), duration_seconds: 41, views: 700, likes: 9, comments: 1, video_url: CHANNEL_URL },
+      { video_id: "d", format: "short", title: "Why do sample cans hiss?", published_at: hoursAgo(6), duration_seconds: 39, views: 50, likes: 1, comments: 0, video_url: CHANNEL_URL },
+      { video_id: "b", format: "video", title: "What's the sample hook? (+10 <b>reasons</b>)", published_at: hoursAgo(30), duration_seconds: 471, views: 1440, likes: 24, comments: 4, video_url: CHANNEL_URL }
     ] };
   }
 
@@ -237,32 +242,226 @@
       failed ? st.message : "Its numbers appear here after the one-time " + (tab.id === "tiktok" ? "TikTok" : "Meta") + " sign-in. The connection is separate from Guidnic's.", null);
   }
 
-  function paintOverview(ctx, d) {
-    var esc = ctx.esc, r = rangeOf(ctx);
-    var cards = TABS.slice(1).map(function (t) {
-      var yt = t.id === "youtube", days = yt ? d.days : daysFor(d, t.id), last = days[days.length - 1];
-      var st = d.status.filter(function (s) { return s.platform === t.id; })[0];
-      var stats = last
-        ? [[yt ? last.subscribers_total : last.followers_total, t.followerLabel.toLowerCase()],
-           [gainedOrNull(days, r, "views_total"), "views in this range"],
-           [gainedOrNull(days, r, "likes_total"), "likes in this range"],
-           [yt ? last.video_count : last.post_count, yt ? "public videos" : "posts"]].map(function (s) {
-            return '<p class="channel-stat">' + shown(ctx, s[0]) + " " + s[1] + "</p>";
-          }).join("") + (st && st.state === "error" ? '<p class="p-card-sub">Last sync failed</p>' : "")
-        : '<p class="p-card-sub">' + (st && st.state === "error" ? "Last sync failed" : yt ? "No numbers yet" : "Not connected yet") + "</p>";
-      return '<article class="p-card social-col" data-href="#' + t.id + '"><h2>' + t.label + '</h2><p class="p-card-sub">' + HANDLE + "</p>" +
-        '<a class="p-btn p-btn-ghost p-btn-sm" href="' + esc(t.url) + '" target="_blank" rel="noopener">Open profile</a>' + stats +
-        '<a class="channel-open" href="#' + t.id + '">Open ' + t.label + " ›</a></article>";
-    }).join("");
-    ctx.root.innerHTML = hero(ctx, TABS[0]) + '<div class="social-columns">' + cards + "</div>" +
-      '<p class="p-card-sub">Each platform counts a view its own way, so views are not added together.</p>' +
-      window.GuidnicGoals.overview(ctx, TABS.slice(1).reduce(function (all, t) { all[t.id] = goalNumbers(ctx, d, t.id); return all; }, {}));
-    ctx.root.querySelectorAll(".social-col[data-href]").forEach(function (card) {
-      card.addEventListener("click", function (e) {
-        if (!e.target.closest("a")) window.location.hash = card.getAttribute("data-href");
-      });
+  // ---- All accounts: the four platforms added together, laid out like the portal Home page.
+  var COLORS = { youtube: "#e35d3f", tiktok: "#14233a", instagram: "#f2a51f", facebook: "#3b82f6" };
+  var overviewMetric = "views";
+
+  function platformRows(d, t) {
+    return t.id === "youtube" ? d.days : daysFor(d, t.id);
+  }
+
+  // YouTube's table names two columns differently and has no shares.
+  function columnFor(id, metric) {
+    if (metric === "followers") return id === "youtube" ? "subscribers_total" : "followers_total";
+    return id === "youtube" && metric === "shares" ? null : metric + "_total";
+  }
+
+  function hasNumber(v) { return v !== null && v !== undefined; }
+
+  // One value per day. Followers are a running total, the rest are new that day. Days without a sync are gaps.
+  function dailySeries(rows, key, dates, running) {
+    var byDay = {};
+    rows.forEach(function (x) { byDay[x.metric_date] = x; });
+    return dates.map(function (day) {
+      var now = byDay[day], before = byDay[addDays(day, -1)];
+      if (!key || !now || !hasNumber(now[key])) return null;
+      if (running) return Number(now[key]);
+      if (day !== rows[0].metric_date && (!before || !hasNumber(before[key]))) return null;
+      return gained(rows, day, day, key);
     });
+  }
+
+  function sumOrNull(list) {
+    var got = list.filter(hasNumber);
+    return got.length ? got.reduce(function (n, v) { return n + Number(v); }, 0) : null;
+  }
+
+  // Titles and captions all open with the same question on every platform, so the question is the topic.
+  function topicOf(title) {
+    var text = String(title || "").trim(), end = text.indexOf("?");
+    return end > 0 ? text.slice(0, end + 1) : text;
+  }
+
+  function topicKey(title) {
+    return topicOf(title).toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+  }
+
+  function allPosts(d) {
+    return d.videos.map(function (v) {
+      return { platform: "youtube", short: v.format === "short", title: v.title, url: v.video_url, views: v.views, likes: v.likes, seconds: v.duration_seconds, at: v.published_at };
+    }).concat(d.posts.map(function (p) {
+      return { platform: p.platform, short: true, title: p.title, url: p.post_url, views: p.views, likes: p.likes, seconds: p.duration_seconds, at: p.published_at };
+    }));
+  }
+
+  // One row per topic with its views on each platform. Likes are only compared where views are known.
+  function topicsOf(posts) {
+    var map = {};
+    posts.forEach(function (p) {
+      var key = topicKey(p.title);
+      if (!key) return;
+      var t = map[key] || (map[key] = { key: key, title: topicOf(p.title), on: {}, total: 0, likes: 0, first: p.at });
+      var slot = t.on[p.platform] || (t.on[p.platform] = { views: null, url: p.url });
+      if (hasNumber(p.views)) {
+        slot.views = (slot.views || 0) + Number(p.views);
+        t.total += Number(p.views);
+        t.likes += Number(p.likes) || 0;
+      }
+      if (Date.parse(p.at) < Date.parse(t.first)) t.first = p.at;
+    });
+    return Object.keys(map).map(function (k) {
+      var t = map[k];
+      t.perDay = t.total / Math.max(1, (Date.now() - Date.parse(t.first)) / 864e5);
+      t.likeRate = t.total ? t.likes / t.total * 100 : null;
+      return t;
+    }).sort(function (a, b) { return b.total - a.total; });
+  }
+
+  // What this channel can act on: failed syncs, a daily Short that did not go out, TikTok's length rule, the AI label.
+  function warnings(ctx, all, posts, topics) {
+    var items = [], hour = 36e5, now = Date.now();
+    function add(id, title, text) { items.push('<a class="attention-item" href="#' + id + '"><strong>' + ctx.esc(title) + "</strong><span>" + ctx.esc(text) + "</span></a>"); }
+    all.forEach(function (a) {
+      var t = a.tab, failed = a.status && a.status.state === "error";
+      if (failed || !a.last) {
+        add(t.id, t.label + (failed ? " did not sync" : " has no numbers yet"), failed ? (a.last ? "Its numbers here may be old. " : "") + (a.status.message || "") : "It is left out of these totals.");
+        return;
+      }
+      var mine = posts.filter(function (p) { return p.platform === t.id; });
+      // Two weeks back, and a few hours of grace so the hourly sync can catch up.
+      var missing = topics.filter(function (x) {
+        var age = now - Date.parse(x.first);
+        return age > 3 * hour && age < 14 * 24 * hour && !x.on[t.id] &&
+          // Clips cut from a long video are extras, not part of the daily plan.
+          posts.filter(function (p) { return topicKey(p.title) === x.key; }).every(function (p) { return p.short; }) &&
+          (t.id !== "youtube" || Object.keys(x.on).length > 1);
+      });
+      if (missing.length) {
+        add(t.id, (missing.length === 1 ? "1 Short is" : missing.length + " Shorts are") + " not on " + t.label, missing.slice(0, 3).map(function (x) { return x.title; }).join(" ") + (missing.length > 3 ? " and more." : ""));
+      } else {
+        var newest = Math.max.apply(null, mine.map(function (p) { return Date.parse(p.at); }));
+        if (mine.length && now - newest > 30 * hour) add(t.id, "Nothing new on " + t.label + " for over a day", "The plan is one Short every day at 12 PM Eastern.");
+      }
+      if (t.id === "tiktok" && mine.length && !mine.some(function (p) { return Number(p.seconds) >= 60; })) {
+        add("tiktok", "TikTok can't pay for our videos yet", "Only videos of 1 minute or longer earn. None of our " + mine.length + " are that long.");
+      }
+    });
+    var unlabeled = ["instagram", "facebook"].filter(function (id) {
+      return posts.some(function (p) { return p.platform === id && now - Date.parse(p.at) < 24 * hour; });
+    });
+    if (unlabeled.length) add(unlabeled[0], "Check the AI label on today's post", "It has to be added by hand on " + unlabeled.map(function (id) { return id === "instagram" ? "Instagram" : "Facebook"; }).join(" and ") + " after the post goes live.");
+    return items.join("") || '<p class="p-card-sub">Every account is syncing and every Short went out.</p>';
+  }
+
+  function paintOverview(ctx, d) {
+    var esc = ctx.esc, int = ctx.P.fmtInt, r = rangeOf(ctx), dates = [];
+    for (var day = r.start; day <= r.end; day = addDays(day, 1)) dates.push(day);
+    var prev = { start: addDays(r.start, -dates.length), end: addDays(r.start, -1) };
+
+    var all = TABS.slice(1).map(function (t) {
+      var rows = platformRows(d, t), last = rows[rows.length - 1], yt = t.id === "youtube";
+      var out = { tab: t, rows: rows, last: last, status: d.status.filter(function (x) { return x.platform === t.id; })[0] };
+      if (!last) return out;
+      out.followers = Number(last[columnFor(t.id, "followers")]) || 0;
+      out.posts = Number(yt ? last.video_count : last.post_count) || 0;
+      ["followers", "views", "likes", "comments", "shares"].forEach(function (m) {
+        var key = columnFor(t.id, m);
+        out[m + "Gained"] = key ? gainedOrNull(rows, r, key) : null;
+      });
+      return out;
+    });
+    var live = all.filter(function (a) { return a.last; });
+    if (!live.length) {
+      ctx.root.innerHTML = hero(ctx, TABS[0]) + ctx.empty("No numbers yet", "The first sync has not run. It runs every hour.", null);
+      wire(ctx, TABS[0]);
+      return;
+    }
+    // A platform with less history than the earlier period would make growth look bigger than it is.
+    var canCompare = ctx.filters.compare !== "off" && live.every(function (a) { return a.rows[0].metric_date <= prev.start; });
+
+    function total(field) { return sumOrNull(live.map(function (a) { return a[field]; })); }
+    function combined(metric) {
+      var lists = live.map(function (a) { return dailySeries(a.rows, columnFor(a.tab.id, metric), dates, metric === "followers"); });
+      return dates.map(function (_, i) { return sumOrNull(lists.map(function (l) { return l[i]; })); });
+    }
+    function from(metric) {
+      return live.filter(function (a) { return hasNumber(a[metric + "Gained"]); }).map(function (a) { return a.tab.label; }).join(" + ");
+    }
+    function tile(label, metric) {
+      var now = total(metric + "Gained"), delta = "";
+      if (canCompare && now !== null) {
+        var before = sumOrNull(live.map(function (a) { var key = columnFor(a.tab.id, metric); return key ? gainedOrNull(a.rows, prev, key) : null; }));
+        delta = ctx.deltaHtml(before > 0 ? (now - before) / before * 100 : null);
+      }
+      return ctx.kpi({ label: label, value: shown(ctx, now), sub: from(metric) || "Not shared yet", deltaHtml: delta, spark: ctx.spark(combined(metric)) });
+    }
+    function signed(v) { return hasNumber(v) ? (v >= 0 ? "+" : "−") + int(Math.abs(v)) : "—"; }
+
+    var posts = allPosts(d), topics = topicsOf(posts);
+
+    var viewsTotal = total("viewsGained");
+    function row(name, a) {
+      function num(v) { return '<td class="num">' + v + "</td>"; }
+      return "<tr>" + name + num(shown(ctx, a.followers)) + num(signed(a.followersGained)) + num(shown(ctx, a.viewsGained)) +
+        num(viewsTotal > 0 && hasNumber(a.viewsGained) ? (a.viewsGained / viewsTotal * 100).toFixed(0) + "%" : "—") +
+        num(shown(ctx, a.likesGained)) + num(shown(ctx, a.commentsGained)) + num(shown(ctx, a.sharesGained)) + num(shown(ctx, a.posts)) + "</tr>";
+    }
+    var sums = {};
+    ["followers", "followersGained", "viewsGained", "likesGained", "commentsGained", "sharesGained", "posts"].forEach(function (f) { sums[f] = total(f); });
+    var platforms = '<div class="table-scroll"><table class="p-table"><thead><tr><th>Platform</th><th class="num">Followers</th><th class="num">New</th><th class="num">Views</th><th class="num">Share of views</th><th class="num">Likes</th><th class="num">Comments</th><th class="num">Shares</th><th class="num">Posts</th></tr></thead><tbody>' +
+      all.map(function (a) { return row('<td><a href="#' + a.tab.id + '">' + a.tab.label + "</a></td>", a); }).join("") +
+      '</tbody><tfoot style="font-weight:700">' + row("<td>All together</td>", sums) + "</tfoot></table></div>";
+
+    var headers = [{ label: "Topic" }].concat(TABS.slice(1).map(function (t) { return { label: t.label, num: true }; }))
+      .concat([{ label: "All views", num: true }, { label: "Views a day", num: true }, { label: "Likes per 100 views", num: true }]);
+    function numCell(v, text) { return '<td class="num" data-sort="' + (hasNumber(v) ? v : -1) + '">' + text + "</td>"; }
+    var records = topics.map(function (t) {
+      return { cells: ['<td style="min-width:150px">' + esc(t.title) + "</td>"].concat(TABS.slice(1).map(function (tab) {
+        var slot = t.on[tab.id], text = slot ? shown(ctx, slot.views) : '<span class="p-card-sub">Not posted</span>';
+        return numCell(slot ? slot.views : null, slot && /^https:\/\//.test(slot.url || "") ? '<a href="' + esc(slot.url) + '" target="_blank" rel="noopener">' + text + "</a>" : text);
+      })).concat([numCell(t.total, "<strong>" + int(t.total) + "</strong>"), numCell(t.perDay, int(t.perDay)), numCell(t.likeRate, t.likeRate === null ? "—" : t.likeRate.toFixed(1))]) };
+    });
+    var goals = TABS.slice(1).reduce(function (o, t) { o[t.id] = goalNumbers(ctx, d, t.id); return o; }, {});
+    var next = window.GuidnicGoals.closest(goals);
+
+    ctx.root.innerHTML = hero(ctx, TABS[0]) +
+      '<div class="kpi-grid">' +
+        ctx.kpi({ label: "Total followers", value: int(sums.followers), sub: signed(sums.followersGained) + " in this range", spark: ctx.spark(combined("followers")) }) +
+        tile("Total views", "views") + tile("Total likes", "likes") + tile("Total comments", "comments") + tile("Total shares", "shares") +
+        ctx.kpi({ label: "Total posts", value: int(sums.posts), sub: "Live now. Scheduled posts are not counted" }) +
+        (next ? ctx.kpi({ label: "Closest to paying", value: next.pct, sub: esc(next.name + ": " + int(next.now) + " of " + int(next.target) + " " + next.what) }) : "") +
+      "</div>" +
+      '<div class="panel-grid">' +
+        '<div class="p-card col-8"><div class="p-card-head"><div><h2>Every platform by day</h2><p class="p-card-sub">Eastern dates. Each platform\'s first day also holds everything from before it was connected.</p></div>' +
+        '<div class="seg-control" id="mtwMetric">' + [["views", "Views"], ["followers", "Followers"], ["likes", "Likes"]].map(function (m) {
+          return '<button type="button" data-m="' + m[0] + '"' + (m[0] === overviewMetric ? ' class="active"' : "") + ">" + m[1] + "</button>";
+        }).join("") + "</div></div>" + ctx.chartBox("mtwAll", true) + "</div>" +
+        '<div class="p-card col-4"><div class="p-card-head"><div><h2>Needs attention</h2><p class="p-card-sub">Checked against the daily plan</p></div></div><div class="attention-list">' + warnings(ctx, all, posts, topics) + "</div></div>" +
+      "</div>" +
+      ctx.card("Platform by platform", "Followers and posts are totals today. The rest was gained in this range. Open a platform for its full page.", platforms) +
+      ctx.card("Which topics win", "Every topic with its views on all platforms added up, all time. Views a day is fairer to new topics. Click a column to sort.", records.length ? '<div id="mtwTop">' + ctx.sortableTable(headers, records) + "</div>" : ctx.empty("No public posts yet", "Each one shows up here within an hour of going live.", null)) +
+      window.GuidnicGoals.overview(ctx, goals) +
+      '<p class="p-card-sub">Each platform counts a view its own way, and one person can follow on more than one, so read the totals as a guide. YouTube does not share its share count with the portal.</p>';
+    if (records.length) ctx.bindTable(document.getElementById("mtwTop"), headers, records);
     wire(ctx, TABS[0]);
+
+    function chart() {
+      var made = ctx.lineOrBar("mtwAll", dates.map(function (x) { return x.slice(5); }), live.map(function (a) {
+        return { label: a.tab.label, data: dailySeries(a.rows, columnFor(a.tab.id, overviewMetric), dates, overviewMetric === "followers"), backgroundColor: COLORS[a.tab.id] };
+      }), { type: "bar" });
+      if (!made) return;
+      made.options.scales.x = { stacked: true };
+      made.options.scales.y.stacked = true;
+      made.update();
+    }
+    chart();
+    document.getElementById("mtwMetric").addEventListener("click", function (e) {
+      var b = e.target.closest("button[data-m]");
+      if (!b) return;
+      overviewMetric = b.getAttribute("data-m");
+      document.querySelectorAll("#mtwMetric button").forEach(function (x) { x.classList.toggle("active", x === b); });
+      chart();
+    });
   }
 
   function paintSocial(ctx, d, tab) {

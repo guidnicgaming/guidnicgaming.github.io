@@ -92,6 +92,23 @@
         table(ctx, rowsFor(platform, have), false) + '<p class="p-card-sub">' + ctx.esc(p.note) +
         ' <a href="' + p.url + '" target="_blank" rel="noopener">Official rules</a></p>');
     },
+    // The program nearest to paying. A program is only as close as its furthest goal; unknown numbers count as not close.
+    closest: function (all) {
+      var best = null;
+      Object.keys(all).forEach(function (id) {
+        var byProgram = {};
+        rowsFor(id, all[id]).forEach(function (r) {
+          var have = number(r.have[r.goal.key]), pct = progress(have, r.goal.target);
+          var row = { name: LABELS[id] + " " + r.goal.program, now: have || 0, target: r.goal.target, what: r.goal.label.toLowerCase(), raw: pct === null ? -1 : pct, pct: pctText(pct) };
+          if (!byProgram[r.goal.program] || row.raw < byProgram[r.goal.program].raw) byProgram[r.goal.program] = row;
+        });
+        Object.keys(byProgram).forEach(function (k) {
+          var row = byProgram[k];
+          if (row.raw >= 0 && row.raw < 100 && (!best || row.raw > best.raw)) best = row;
+        });
+      });
+      return best;
+    },
     // Every platform together. all = { tiktok: {followers, views30, ...}, ... }; platforms left out are not shown.
     overview: function (ctx, all) {
       var rows = [];
