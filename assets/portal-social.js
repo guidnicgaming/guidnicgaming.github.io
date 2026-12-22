@@ -297,9 +297,11 @@
         (canSyncAll ? '<button type="button" class="p-btn p-btn-amber p-btn-sm" id="syncAllSocialBtn">Sync All Social Now</button>' : "") +
       "</div>" +
       renderSyncMessage(ctx, "overview") +
+      '<div id="socialToday"></div>' +
       '<div class="social-columns">' + (cards || ctx.empty("No social accounts assigned", "Ask the CEO to assign a channel in Settings.", "/portal/settings.html#team")) + "</div>" + cadence(ctx) +
       '<div id="socialGoals"></div>' + insights(ctx) + socialForm(ctx);
     bindForm(ctx);
+    window.GuidnicToday.fill(ctx, document.getElementById("socialToday"), ["guidnic"]);
     fillGoals(ctx, accounts(ctx).map(function (a) { return a.id; }), true);
     if (canSyncAll) wireSyncButton("syncAllSocialBtn", "socialSyncMsg", ctx, "overview", syncableIds, "All social channels");
     ctx.root.querySelectorAll(".social-col[data-href]").forEach(function (card) {
@@ -370,6 +372,7 @@
       (canEnter ? '<div style="margin-bottom:18px">' + xEntryForm(ctx) + "</div>" : "") +
       (has
         ? '<div class="kpi-grid">' +
+            '<div class="kpi-card" id="viewsToday"><div class="kpi-label">Views today</div><div class="kpi-value">…</div></div>' +
             ctx.kpi({ label: spec.followerLabel, value: followers == null ? "—" : ctx.P.fmtInt(followers), sub: "Total now", deltaHtml: followers == null ? "" : change(ctx, spec, spec.followers, "latest") }) +
             ctx.kpi({ label: "Views", value: views == null ? "—" : ctx.P.fmtInt(views), sub: viewsLabel(ctx.filters).replace("Views, last", "Last").replace("Views on", "On"), deltaHtml: views == null ? "" : change(ctx, spec, spec.views, "sum") }) +
             (spec.postsField
@@ -383,6 +386,7 @@
         : ctx.empty("No " + account.label + " numbers in this range", canEnter ? "Add today's numbers above to start your chart." : "Try a wider date range, or run a sync.", "/portal/settings.html#sync")) +
       '<div id="socialGoals"></div>';
     fillGoals(ctx, [tab], false);
+    window.GuidnicToday.fillTile(ctx, document.getElementById("viewsToday"), tab);
     if (document.getElementById("postTable")) ctx.bindTable(document.getElementById("postTable"));
     if (canEnter) wireXEntry(ctx, account.slug);
     if (canSync) wireSyncButton("syncChannelBtn", "socialSyncMsg", ctx, tab, tab, account.label);

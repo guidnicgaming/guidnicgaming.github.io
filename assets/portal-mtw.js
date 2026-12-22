@@ -1,5 +1,5 @@
 /* "Made That Way On Purpose": YouTube, TikTok, Instagram and Facebook. Own tables, own syncs, own page.
- * Nothing here is read by Home, Social, Marketing or Revenue, and this page reads no Guidnic numbers. */
+ * Home shows today's views in their own panel (portal-today.js), never added to Guidnic's. Otherwise nothing here is read elsewhere, and this page reads no Guidnic numbers. */
 (function () {
   var CHANNEL_URL = "https://www.youtube.com/@madethatwayonpurpose";
   var HANDLE = "@madethatwayonpurpose";
@@ -133,6 +133,13 @@
       '<div id="mtwMsg" class="form-msg' + (notice ? " " + notice.kind : "") + '" role="status" aria-live="polite" style="margin:0 0 16px;' + (notice ? "" : "display:none") + '">' + (notice ? ctx.esc(notice.text) : "") + "</div>";
   }
 
+  // Today and yesterday, whatever the date filter says. lists = one { rows, key } per platform.
+  function todayTile(ctx, lists) {
+    var today = ctx.P.todayET(), dates = [today, addDays(today, -1)];
+    var got = lists.map(function (x) { return x.rows.length ? dailySeries(x.rows, x.key, dates, false) : [null, null]; });
+    return window.GuidnicToday.tile(ctx, sumOrNull(got.map(function (g) { return g[0]; })), sumOrNull(got.map(function (g) { return g[1]; })));
+  }
+
   function paint(ctx, days, videos) {
     var int = ctx.P.fmtInt, esc = ctx.esc, r = rangeOf(ctx), last = days[days.length - 1];
     if (!last) {
@@ -168,6 +175,7 @@
     ctx.root.innerHTML = hero(ctx, TABS[1]) +
       '<div class="kpi-grid">' +
         ctx.kpi({ label: "Subscribers", value: int(last.subscribers_total), sub: (subsGained >= 0 ? "+" : "−") + int(Math.abs(subsGained)) + " in this range" }) +
+        todayTile(ctx, [{ rows: days, key: "views_total" }]) +
         tile("Views", "views_total", "Gained in this range") +
         tile("Shorts views", "shorts_views_total", "Gained in this range") +
         tile("Long video views", "long_views_total", "Gained in this range") +
@@ -432,6 +440,7 @@
     ctx.root.innerHTML = hero(ctx, TABS[0]) +
       '<div class="kpi-grid">' +
         ctx.kpi({ label: "Total followers", value: int(sums.followers), sub: signed(sums.followersGained) + " in this range", spark: ctx.spark(combined("followers")) }) +
+        todayTile(ctx, live.map(function (a) { return { rows: a.rows, key: "views_total" }; })) +
         tile("Total views", "views") + tile("Total likes", "likes") + tile("Total comments", "comments") + tile("Total shares", "shares") +
         ctx.kpi({ label: "Total posts", value: int(sums.posts), sub: "Live now. Scheduled posts are not counted" }) +
         (next ? ctx.kpi({ label: "Closest to paying", value: next.pct, sub: esc(next.name + ": " + int(next.now) + " of " + int(next.target) + " " + next.what) }) : "") +
@@ -504,6 +513,7 @@
     ctx.root.innerHTML = hero(ctx, tab) + statusLine(ctx, st) +
       '<div class="kpi-grid">' +
         ctx.kpi({ label: "Followers", value: int(last.followers_total), sub: (followersGained >= 0 ? "+" : "−") + int(Math.abs(followersGained)) + " in this range" }) +
+        todayTile(ctx, [{ rows: days, key: "views_total" }]) +
         tile("Views", "views_total") + tile("Likes", "likes_total") + tile("Comments", "comments_total") + tile("Shares", "shares_total") +
         (tab.saves ? tile("Saves", "saves_total") : "") +
         ctx.kpi({ label: "Posts", value: int(last.post_count), sub: "Scheduled posts are not counted until they go live" }) +

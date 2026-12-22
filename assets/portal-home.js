@@ -81,6 +81,7 @@
       var root = ctx.root;
       root.innerHTML =
         '<div class="kpi-grid">' + kpis + "</div>" +
+        '<div id="socialToday"></div>' +
         '<div class="panel-grid">' +
           '<div class="p-card col-8"><div class="p-card-head"><div><h2>Revenue and downloads by day</h2>' +
           '<p class="p-card-sub">' + ctx.esc(rangeLabel(ctx, data)) + ", Eastern time. The newest day or two can be missing until Apple reports them.</p></div>" +
@@ -123,6 +124,7 @@
         paint();
       });
       ctx.bindTable(root);
+      window.GuidnicToday.fill(ctx, document.getElementById("socialToday"), ["guidnic", "mtw"]);
     }
   });
 
