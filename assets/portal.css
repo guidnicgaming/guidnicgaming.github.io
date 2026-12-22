@@ -690,3 +690,7 @@ label .p-input, label .p-select, label .p-textarea { margin-top: 4px; width: 100
 .fm-row input:checked + .fm-track:before { transform: translateX(20px); }
 .fm-row input:focus-visible + .fm-track { outline: 3px solid #f2a51f; outline-offset: 2px; }
 .fm-row input:disabled + .fm-track { opacity: .5; }
+
+/* Social cards: account names carry long handles, e.g. "X (@GuidnicGaming)", so keep titles small and let them wrap. */
+.social-col h2, .channel-grid > .p-card h2 { margin: 0; font-size: 20px; line-height: 1.3; color: var(--navy); }
+.social-col, .channel-grid > .p-card, .market-mini { min-width: 0; overflow-wrap: anywhere; }
