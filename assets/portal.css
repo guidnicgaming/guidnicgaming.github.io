@@ -680,3 +680,13 @@ label .p-input, label .p-select, label .p-textarea { margin-top: 4px; width: 100
   .filter-label { margin-bottom: 0; }
   .filter-label .p-select { width: auto; max-width: 46vw; }
 }
+
+/* Full site metrics switch (Settings > Team) */
+.fm-row { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; font-size: 13px; font-weight: 600; color: var(--navy); cursor: pointer; white-space: nowrap; position: relative; }
+.fm-row input { position: absolute; opacity: 0; width: 44px; height: 24px; margin: 0; cursor: pointer; }
+.fm-track { position: relative; flex: none; width: 44px; height: 24px; border-radius: 999px; background: #c9ced8; transition: background .2s; }
+.fm-track:before { content: ""; position: absolute; left: 3px; top: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; transition: transform .2s; }
+.fm-row input:checked + .fm-track { background: #1d9b72; }
+.fm-row input:checked + .fm-track:before { transform: translateX(20px); }
+.fm-row input:focus-visible + .fm-track { outline: 3px solid #f2a51f; outline-offset: 2px; }
+.fm-row input:disabled + .fm-track { opacity: .5; }

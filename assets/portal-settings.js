@@ -289,12 +289,21 @@
             var item = ctx.P.itemBySlug(s);
             return item ? item.name : s;
           }).join(", ") || "None");
+          var full = "";
+          if (u.role === "manager") {
+            var label = "Full site metrics for " + u.full_name;
+            full = ctx.P.isCEO(ctx.user)
+              ? '<label class="fm-row" title="On: sees the numbers you see for every app, all website traffic and social. Off: only the apps listed."><input type="checkbox" role="switch" class="fm-toggle" aria-label="' + ctx.esc(label) + '" data-id="' + ctx.esc(u.id) + '"' + (u.full_metrics ? " checked" : "") + '><span class="fm-track" aria-hidden="true"></span><span>Full site metrics</span></label>'
+              : '<div class="p-card-sub">Full site metrics: ' + (u.full_metrics ? "on" : "off") + "</div>";
+          }
           var routing = u.email_routing_status === "pending_verification" ? "Verify inbox" : (u.email_routing_status || "");
-          return "<tr><td><strong>" + ctx.esc(u.full_name) + "</strong><div class=\"p-card-sub\">" + ctx.esc(u.email) + "</div></td><td>" + ctx.esc(u.role) + " · " + ctx.esc(u.job_code) + "</td><td>" + ctx.esc(u.guidnic_email || "—") + "<div class=\"p-card-sub\">" + ctx.esc(routing) + "</div></td><td>" + ctx.esc(apps) + "</td><td>" + (u.active ? "Active" : "Disabled") + "</td><td>" +
+          return "<tr><td><strong>" + ctx.esc(u.full_name) + "</strong><div class=\"p-card-sub\">" + ctx.esc(u.email) + "</div></td><td>" + ctx.esc(u.role) + " · " + ctx.esc(u.job_code) + "</td><td>" + ctx.esc(u.guidnic_email || "—") + "<div class=\"p-card-sub\">" + ctx.esc(routing) + "</div></td><td>" + full + ctx.esc(apps) + "</td><td>" + (u.active ? "Active" : "Disabled") + "</td><td>" +
             '<button type="button" class="p-btn p-btn-ghost p-btn-sm edit-member" data-id="' + ctx.esc(u.id) + '">Edit</button> ' +
             (ctx.P.isCEO(ctx.user) && u.id !== ctx.user.id ? '<button type="button" class="p-btn p-btn-ghost p-btn-sm set-pw" data-id="' + ctx.esc(u.id) + '">Set password</button>' : "") +
             "</td></tr>";
-        }).join("") + "</tbody></table></div>" + memberModal(ctx) + pwModal();
+        }).join("") + "</tbody></table></div>" +
+        (ctx.P.isCEO(ctx.user) ? '<p class="p-card-sub" style="margin-top:12px">Full site metrics on: the manager sees every app\'s downloads and revenue, all website traffic, website ad earnings and every social account. Payouts, Made That Way and account settings stay private.</p>' : "") +
+        '<div id="teamMsg" class="form-msg" role="status"></div>' + memberModal(ctx) + pwModal();
       wireTeam(ctx, users);
     }).catch(function (err) {
       body.innerHTML = ctx.empty("Team roster could not load", err.message || "Account management was refused.", null);
@@ -319,7 +328,7 @@
       '<div class="form-grid-2"><label>Role<select class="p-select" id="mRole"><option value="manager">Manager</option><option value="cfo">CFO</option><option value="cmo">CMO</option><option value="ceo">CEO</option></select></label>' +
       '<label>Job code<select class="p-select" id="mJob">' + jobs + "</select></label></div>" +
       '<label>Titled email<input class="p-input" id="mAlias" type="email"></label>' +
-      '<div id="assignWrap"><p class="p-card-sub">Managers only see the apps and channels checked here.</p><div class="check-grid">' + apps + "</div></div>" +
+      '<div id="assignWrap"><p class="p-card-sub">Managers see the apps and channels checked here, unless full site metrics is on for them.</p><div class="check-grid">' + apps + "</div></div>" +
       '<label class="check-chip"><input type="checkbox" id="mDelegate"> Delegate account creation</label>' +
       '<label class="check-chip"><input type="checkbox" id="mActive" checked> Account active</label>' +
       '<div id="memberMsg" class="form-msg"></div><div style="display:flex;gap:8px;justify-content:flex-end"><button type="button" class="p-btn p-btn-ghost" id="closeMember">Cancel</button><button class="p-btn p-btn-primary" type="submit">Save</button></div></form></div></div>';
@@ -369,6 +378,21 @@
         var msg = document.getElementById("memberMsg");
         msg.textContent = err.message || "Could not save.";
         msg.className = "form-msg err";
+      });
+    });
+    document.querySelectorAll(".fm-toggle").forEach(function (box) {
+      box.addEventListener("change", function () {
+        var on = box.checked, member = find(box.getAttribute("data-id")), msg = document.getElementById("teamMsg");
+        box.disabled = true;
+        ctx.P.setManagerFullMetrics(ctx.user, member.id, on).then(function () {
+          member.full_metrics = on;
+          msg.textContent = "Full site metrics are " + (on ? "on" : "off") + " for " + member.full_name + ". They'll see the change when they reload the portal.";
+          msg.className = "form-msg";
+        }).catch(function (err) {
+          box.checked = !on;
+          msg.textContent = err.message || "Could not change the switch.";
+          msg.className = "form-msg err";
+        }).then(function () { box.disabled = false; });
       });
     });
     document.querySelectorAll(".edit-member").forEach(function (b) {

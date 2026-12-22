@@ -371,6 +371,15 @@
     return user.role === "ceo" || user.role === "cfo" || user.role === "cmo";
   }
 
+  // Executives, plus managers the CEO switched on in Settings > Team (table manager_full_metrics).
+  function seesAllMetrics(user) {
+    return Boolean(user && (isExec(user) || (user.role === "manager" && user.full_metrics)));
+  }
+
+  function hasAssignment(user, slug) {
+    return Boolean(user && (isExec(user) || (user.assigned_apps || []).indexOf(slug) !== -1));
+  }
+
   function isCEO(user) {
     return Boolean(user && user.role === "ceo");
   }
@@ -381,7 +390,7 @@
 
   function visibleCatalog(user) {
     if (!user) return [];
-    if (isExec(user)) return currentApps().slice();
+    if (seesAllMetrics(user)) return currentApps().slice();
     var assigned = user.assigned_apps || [];
     return currentApps().filter(function (a) { return assigned.indexOf(a.slug) !== -1; });
   }
@@ -392,13 +401,13 @@
 
   function canAccessApp(user, slug) {
     if (!user) return false;
-    if (isExec(user)) return true;
+    if (seesAllMetrics(user)) return true;
     return (user.assigned_apps || []).indexOf(slug) !== -1;
   }
 
   function canAccessChannel(user, slug) {
     if (!user) return false;
-    if (isExec(user)) return true;
+    if (seesAllMetrics(user)) return true;
     return (user.assigned_apps || []).indexOf(slug) !== -1;
   }
 
@@ -419,13 +428,13 @@
   }
 
   function canAdminSocialChannel(user, channel) {
-    return Boolean(user && canAccessChannel(user, channel) && (isExec(user) || canManageAccounts(user)));
+    return Boolean(user && hasAssignment(user, channel) && (isExec(user) || canManageAccounts(user)));
   }
 
   function getAuthorizedChannels(user) {
     if (!user) return [];
     var chans = CFG.CHANNELS || [];
-    if (isExec(user)) return chans.slice();
+    if (seesAllMetrics(user)) return chans.slice();
     var assigned = user.assigned_apps || [];
     return chans.filter(function (c) { return assigned.indexOf(c.slug) !== -1; });
   }
@@ -438,7 +447,7 @@
     var jobMatch = targets.indexOf("ALL-STAFF") !== -1 || targets.indexOf(user.job_code) !== -1;
     if (!jobMatch) return false;
     if (!report.app_slug) return true;
-    return canAccessApp(user, report.app_slug);
+    return hasAssignment(user, report.app_slug);
   }
 
   /* ---------- Public API: window.GuidnicPortal ---------- */
@@ -451,6 +460,8 @@
     canManageAccounts: canManageAccounts,
     getAuthorizedApps: getAuthorizedApps,
     getCatalog: visibleCatalog,
+    seesAllMetrics: seesAllMetrics,
+    hasAssignment: hasAssignment,
     isSocialRow: isSocialRow,
     getAuthorizedChannels: getAuthorizedChannels,
     canAccessApp: canAccessApp,
@@ -512,12 +523,15 @@
       await Portal.ensureCatalog();
       markInternal();
       var assigned = allAssignableSlugs();
+      var fullMetrics = false;
       if (profile.role === "manager") {
         var asgRes = await sb
           .from("manager_app_assignments")
           .select("app_slug")
           .eq("user_id", session.user.id);
         assigned = (asgRes.data || []).map(function (r) { return r.app_slug; });
+        var fullRes = await sb.from("manager_full_metrics").select("enabled").eq("user_id", session.user.id).maybeSingle();
+        fullMetrics = Boolean(!fullRes.error && fullRes.data && fullRes.data.enabled);
       }
       return {
         id: profile.user_id,
@@ -529,6 +543,7 @@
         job_code: profile.job_code,
         can_manage_accounts: Boolean(profile.role === "ceo" || profile.can_manage_accounts),
         assigned_apps: assigned,
+        full_metrics: fullMetrics,
         active: profile.active,
         last_login_at: profile.last_login_at
       };
@@ -652,7 +667,7 @@
         (events || []).forEach(function (ev) {
           if (!ev.created_at) return;
           var slug = ev.app_slug || resolveSlugFromPath(ev.path);
-          if (!isExec(user) && (!slug || allowedSlugs.indexOf(slug) === -1)) return;
+          if (!seesAllMetrics(user) && (!slug || allowedSlugs.indexOf(slug) === -1)) return;
           var d = ymdInTimeZone(new Date(ev.created_at), TZ);
           if (!d || d < win.compareStart || d > win.end) return;
           if (!siteMap[d]) {
@@ -695,7 +710,7 @@
       }
 
       function keepSiteRow(r) {
-        if (isExec(user)) return true;
+        if (seesAllMetrics(user)) return true;
         return !!(r.app_slug && allowedSlugs.indexOf(r.app_slug) !== -1);
       }
 
@@ -714,7 +729,7 @@
         }
         (dailyRows || []).forEach(function (r) {
           if (!keepSiteRow(r) && r.app_slug) return;
-          if (!isExec(user) && !r.app_slug) return;
+          if (!seesAllMetrics(user) && !r.app_slug) return;
           var d = r.day_et;
           if (!d || d < win.compareStart || d > win.end) return;
           var row = bucket(d);
@@ -955,7 +970,7 @@
       var xDaily = await loadOptionalDaily("x_account_daily_metrics");
       var instagramDaily = await loadOptionalDaily("instagram_account_daily_metrics");
       var redditDaily = await loadOptionalDaily("reddit_account_daily_metrics");
-      var adsenseDaily = isExec(user) ? await loadOptionalDaily("adsense_daily_metrics") : [];
+      var adsenseDaily = seesAllMetrics(user) ? await loadOptionalDaily("adsense_daily_metrics") : [];
       if (fb.error) errors.push({ source: "Meta", message: fb.error });
       if (tt.error) errors.push({ source: "TikTok", message: tt.error });
       if (yt.error) errors.push({ source: "YouTube", message: yt.error });
@@ -1318,6 +1333,9 @@
       var sb = await ensureSupabase();
       var pRes = await sb.from("profiles").select("*").order("role", { ascending: true });
       var aRes = await sb.from("manager_app_assignments").select("*");
+      var fRes = await sb.from("manager_full_metrics").select("user_id,enabled");
+      var fullOn = {};
+      (fRes.data || []).forEach(function (r) { fullOn[r.user_id] = r.enabled; });
       var lRes = await fetchAllRows(function () {
         return sb.from("audit_logs_security").select("*").order("created_at", { ascending: false });
       }, 400);
@@ -1340,6 +1358,7 @@
           job_code: p.job_code,
           can_manage_accounts: Boolean(p.role === "ceo" || p.can_manage_accounts),
           assigned_apps: p.role === "manager" ? (byUser[p.user_id] || []) : allAssignableSlugs(),
+          full_metrics: p.role === "manager" && Boolean(fullOn[p.user_id]),
           active: p.active,
           last_login_at: p.last_login_at
         };
@@ -1352,6 +1371,19 @@
         sync_logs: sRes.data || [],
         audit_error: auditError
       };
+    },
+
+    setManagerFullMetrics: async function (actor, userId, on) {
+      if (!isCEO(actor)) throw new Error("Only the CEO can change full site metrics.");
+      if (!isLive) {
+        var st = loadDemoState();
+        st.users.forEach(function (u) { if (u.id === userId) u.full_metrics = on; });
+        saveDemoState(st);
+        return;
+      }
+      var sb = await ensureSupabase();
+      var res = await sb.from("manager_full_metrics").upsert({ user_id: userId, enabled: on, updated_at: new Date().toISOString(), updated_by: actor.id }, { onConflict: "user_id" });
+      if (res.error) throw new Error(res.error.message || "Could not change the switch.");
     },
 
     defaultEmailForJobCode: function (jobCode) {

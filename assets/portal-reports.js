@@ -84,7 +84,7 @@
         var jobs = (ctx.P.config.JOB_CODES || []).map(function (j) {
           return '<label class="check-chip"><input type="checkbox" name="job" value="' + ctx.esc(j.code) + '">' + ctx.esc(j.label) + "</label>";
         }).join("");
-        var apps = '<option value="">Studio-wide</option>' + ctx.apps.map(function (a) {
+        var apps = '<option value="">Studio-wide</option>' + ctx.apps.filter(function (a) { return ctx.P.hasAssignment(ctx.user, a.slug); }).map(function (a) {
           return '<option value="' + ctx.esc(a.slug) + '">' + ctx.esc(a.name) + "</option>";
         }).join("");
         return '<div class="modal-backdrop" id="composeModal"><div class="modal-card"><h2>New report</h2><form id="composeForm">' +

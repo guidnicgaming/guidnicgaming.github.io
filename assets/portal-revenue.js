@@ -7,12 +7,12 @@
       var t = M.totals(rows);
       var dates = (data.window && data.window.dates) || [];
       var labels = dates.map(function (d) { return d.slice(5); });
-      var asRows = P.isExec(ctx.user) ? (data.adsenseDaily || []) : [];
+      var asRows = P.seesAllMetrics(ctx.user) ? (data.adsenseDaily || []) : [];
       var asTot = adsenseTotals(M, asRows);
-      var includeWebInTop = P.isExec(ctx.user) && (!ctx.filters.app || ctx.filters.app === "all") && asTot.hasRows;
+      var includeWebInTop = P.seesAllMetrics(ctx.user) && (!ctx.filters.app || ctx.filters.app === "all") && asTot.hasRows;
 
       if (!t.hasRows && !asTot.hasRows) {
-        ctx.root.innerHTML = ctx.awaiting("connect") + (P.isExec(ctx.user) ? adsenseBlock(ctx, asRows, asTot) : "");
+        ctx.root.innerHTML = ctx.awaiting("connect") + (P.seesAllMetrics(ctx.user) ? adsenseBlock(ctx, asRows, asTot) : "");
         bindAdSenseSync(ctx);
         return;
       }
@@ -44,7 +44,7 @@
       }
       html += "</div>";
       html += adsBlock(ctx, rows, dates, labels, t);
-      if (P.isExec(ctx.user)) html += adsenseBlock(ctx, asRows, asTot);
+      if (P.seesAllMetrics(ctx.user)) html += adsenseBlock(ctx, asRows, asTot);
       ctx.root.innerHTML = html;
 
       var revSeries = [
@@ -62,7 +62,7 @@
       }
       ctx.lineOrBar("chRev", labels, revSeries, { tick: function (v) { return "$" + v; } });
       paintAds(ctx, rows, dates, labels);
-      if (P.isExec(ctx.user) && asTot.hasRows) paintAdSense(ctx, asRows, dates, labels);
+      if (P.seesAllMetrics(ctx.user) && asTot.hasRows) paintAdSense(ctx, asRows, dates, labels);
       bindPayoutControls(ctx);
       bindAdSenseSync(ctx);
     }
