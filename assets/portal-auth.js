@@ -1011,8 +1011,8 @@
       var countryRes = await fetchAllRows(function () {
         return sb.from("site_events_country_daily").select("*").gte("day_et", fetchFrom).order("day_et", { ascending: true });
       });
-      if (dayRes.error) errors.push({ source: "guidnic.com", message: dayRes.error.message || "Could not load site_events_daily." });
-      if (countryRes.error) errors.push({ source: "Visitor countries", message: countryRes.error.message || "Could not load site_events_country_daily." });
+      if (dayRes.error) errors.push({ source: "guidnic.com", message: dayRes.error.message || "Could not load website visits." });
+      if (countryRes.error) errors.push({ source: "Visitor countries", message: countryRes.error.message || "Could not load visitor countries." });
       var rolled = rollupSiteDaily(dayRes.error ? [] : dayRes.data, countryRes.error ? [] : countryRes.data);
 
       return finish(appRes.data || [], rolled.rows, {

@@ -159,6 +159,18 @@
     });
   }
 
+  // Days with no row for any app, between the first and last day that have one. Apple sends no report for a day without sales.
+  function blankDays(data) {
+    var have = {}, first = null, last = null;
+    (data.appDaily || []).concat(data.appDailyPrev || []).forEach(function (r) {
+      var d = r.metric_date;
+      have[d] = true;
+      if (!first || d < first) first = d;
+      if (!last || d > last) last = d;
+    });
+    return ((data.window && data.window.dates) || []).filter(function (d) { return first && d > first && d < last && !have[d]; });
+  }
+
   function delta(curr, prev) {
     if (curr == null || prev == null) return null;
     if (!isFinite(curr) || !isFinite(prev) || prev === 0) return null;
@@ -323,6 +335,7 @@
     loadAppleRatings: loadAppleRatings,
     engagementAwaiting: engagementAwaiting,
     align: align,
+    blankDays: blankDays,
     delta: delta,
     adFromRow: adFromRow,
     addAd: addAd,

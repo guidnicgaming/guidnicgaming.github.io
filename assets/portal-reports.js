@@ -45,7 +45,7 @@
             "<h3 class=\"report-title\">" + ctx.esc(r.title) + "</h3><p class=\"report-body\">" + ctx.esc(r.body) + "</p>" +
             '<p class="p-card-sub">' + ctx.esc(r.author_name || "") + "</p>" +
             '<form class="comment-form"><input class="p-input" name="comment" placeholder="Reply"><button class="p-btn p-btn-ghost p-btn-sm" type="submit">Reply</button></form></article>';
-        }).join("") : ctx.empty("No reports in this view", "Action Needed reports show first when there are any.", null);
+        }).join("") : ctx.empty("No reports", app === "all" ? "Nobody has written a report yet." : "Nobody has written a report about this app yet.", null);
         body.innerHTML = '<div style="display:flex;justify-content:flex-end;margin-bottom:12px"><button class="p-btn p-btn-amber p-btn-sm" id="composeBtn" type="button">New report</button></div><div class="reports-list">' + cards + "</div>" + composeModal();
         var btn = document.getElementById("composeBtn");
         if (btn) btn.addEventListener("click", function () { document.getElementById("composeModal").classList.add("open"); });
@@ -107,7 +107,7 @@
             body.innerHTML = ctx.empty("Archives could not load", state.archiveError, null);
             return;
           }
-          var kept = state.archives.filter(function (a) { return Number(a.report_count) > 0; });
+          var kept = state.archives.filter(function (a) { return Number(a.report_count) > 0 && (ctx.filters.app === "all" || a.scope === ctx.filters.app); });
           var weeks = {};
           kept.forEach(function (a) {
             var app = ctx.P.appBySlug(a.scope);
@@ -117,13 +117,13 @@
             weeks[key].push(a);
           });
           var keys = Object.keys(weeks).sort().reverse();
-          var html = '<p class="p-card-sub">The catalog runs Mondays at 12:00 PM Eastern. Weeks with zero reports are hidden. Names come from the apps table.</p>';
+          var html = '<p class="p-card-sub">Each week\'s reports are filed on Mondays at noon, Eastern time. Weeks without reports are not listed.</p>';
           if (ctx.P.isCEO(ctx.user)) {
-            html += '<div class="toolbar-group" style="margin:10px 0"><input class="p-input" id="runWeek" type="date"><button class="p-btn p-btn-amber p-btn-sm" id="runCatalog" type="button">Run catalog</button><span id="runMsg"></span></div>';
+            html += '<div class="toolbar-group" style="margin:10px 0"><input class="p-input" id="runWeek" type="date"><button class="p-btn p-btn-amber p-btn-sm" id="runCatalog" type="button">File a week now</button><span id="runMsg"></span></div>';
           }
-          if (!keys.length) html += ctx.empty("No weekly documents", "Every stored week currently lists zero reports.", null);
+          if (!keys.length) html += ctx.empty("Nothing filed yet", ctx.filters.app === "all" ? "No week has any reports so far." : "No week has a report about this app.", null);
           keys.forEach(function (week) {
-            html += '<h3>Week of ' + ctx.esc(week) + '</h3><div class="reports-list">' + weeks[week].map(function (a) {
+            html += '<h3>Week of ' + ctx.esc(ctx.fmtDay(week, true)) + '</h3><div class="reports-list">' + weeks[week].map(function (a) {
               return '<article class="report-card"><strong>' + ctx.esc(a.scope_name || a.scope) + '</strong><p class="p-card-sub">' + ctx.esc(a.title || "") + " · " + ctx.P.fmtInt(a.report_count) + " reports · Action needed " + ctx.P.fmtInt(a.action_needed_count || 0) + '</p><button class="p-btn p-btn-ghost p-btn-sm open-arc" data-id="' + ctx.esc(a.id) + '" type="button">Open</button></article>';
             }).join("") + "</div>";
           });
@@ -135,14 +135,14 @@
                 var name = (ctx.P.appBySlug(doc.scope) || {}).name || doc.scope_name;
                 document.getElementById("arcDoc").innerHTML = '<article class="p-card arc-doc"><h2>' + ctx.esc(name) + "</h2><pre>" + ctx.esc(doc.content_md || "") + "</pre></article>";
               }).catch(function (err) {
-                document.getElementById("arcDoc").innerHTML = ctx.empty("Could not open that document", err.message || "Archive read failed.", null);
+                document.getElementById("arcDoc").innerHTML = ctx.empty("Could not open that document", err.message || "Try again.", null);
               });
             });
           });
           var run = document.getElementById("runCatalog");
           if (run) run.addEventListener("click", function () {
             ctx.P.runReportCatalog(ctx.user, document.getElementById("runWeek").value || null).then(function () { location.reload(); }).catch(function (err) {
-              document.getElementById("runMsg").textContent = err.message || "Catalog failed.";
+              document.getElementById("runMsg").textContent = err.message || "Could not file that week.";
             });
           });
         }).catch(function (err) {

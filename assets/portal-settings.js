@@ -26,19 +26,19 @@
   function renderSync(ctx, body) {
     var sources = (ctx.health && ctx.health.sources) || [];
     var rows = sources.map(function (s) {
-      var state = s.waiting ? "Awaiting approval" : !s.ok ? "Not connected" : s.stale ? "Stale" : "Fresh";
+      var state = s.waiting ? "Awaiting approval" : !s.ok ? "Not connected" : s.stale ? "Out of date" : "Up to date";
       return "<tr><td>" + ctx.esc(s.label) + "</td><td>" + ctx.esc(state) + "</td><td>" + ctx.esc(s.at ? ctx.fmtWhen(s.at) : "—") + "</td><td>" + ctx.esc(s.error || "") + "</td></tr>";
     }).join("");
     var logs = (ctx.health && ctx.health.syncLogs) || [];
     var syncBtn = ctx.P.isCEO(ctx.user)
       ? '<button type="button" class="p-btn p-btn-amber p-btn-sm" id="syncAppsBtn">Sync App Store &amp; AdMob Now</button>'
       : "";
-    body.innerHTML = ctx.card("Integrations", "A source turns stale after 36 hours. YouTube watch time is not connected yet.",
+    body.innerHTML = ctx.card("Where the numbers come from", "Marked out of date after 36 hours without an update. YouTube watch time is not connected yet.",
       '<div id="syncAppsMsg" class="form-msg" role="status" aria-live="polite" style="margin:0 0 12px;display:none"></div>' +
       '<div class="table-scroll"><table class="p-table"><thead><tr><th>Source</th><th>State</th><th>Last update (Eastern)</th><th>Note</th></tr></thead><tbody>' +
-      (rows || "<tr><td colspan=\"4\">No sync timestamps.</td></tr>") + "</tbody></table></div>", syncBtn) +
-      ctx.card("Sync log", "What each automatic sync did. Security events are on the Audit log tab.",
-        logs.length ? auditTable(ctx, logs) : '<p class="p-card-sub">No system sync rows were returned.</p>');
+      (rows || "<tr><td colspan=\"4\">No updates yet.</td></tr>") + "</tbody></table></div>", syncBtn) +
+      ctx.card("Sync log", "What each sync brought in. Account changes are on the Audit log tab.",
+        logs.length ? auditTable(ctx, logs) : '<p class="p-card-sub">No syncs recorded yet.</p>');
 
     var btn = document.getElementById("syncAppsBtn");
     if (btn) {
@@ -58,12 +58,12 @@
             var label = { app_store_connect: "App Store", app_store_analytics: "Apple Analytics", admob: "AdMob" }[r.source] || r.source || "Sync";
             if (r.error) { issues.push(label + ": " + r.error); return; }
             if (r.skipped) { issues.push(label + " skipped: " + r.skipped); return; }
-            var detail = r.rows != null ? (ctx.P.fmtInt(r.rows) + " rows") : "ok";
+            var detail = r.rows != null ? (ctx.P.fmtInt(r.rows) + " entries") : "ok";
             if (r.asc_apps_not_in_portal && r.asc_apps_not_in_portal.length) {
-              issues.push("Not in public.apps: " + r.asc_apps_not_in_portal.join(", "));
+              issues.push("Not in this portal yet: " + r.asc_apps_not_in_portal.join(", "));
             }
             if (r.unmatched_apps && r.unmatched_apps.length) {
-              issues.push("Unmatched AdMob apps: " + r.unmatched_apps.join(", "));
+              issues.push("AdMob apps we could not match: " + r.unmatched_apps.join(", "));
             }
             parts.push(label + " (" + detail + ")");
           });
@@ -92,15 +92,15 @@
         "<td>" + ctx.esc(a.name) + "</td>",
         "<td>" + ctx.esc(a.slug) + "</td>",
         "<td>" + ctx.statusPill(a.status) + "</td>",
-        "<td>" + ctx.esc(a.ascState || "—") + "</td>",
+        "<td>" + ctx.esc(plain(a.ascState) || "—") + "</td>",
         "<td>" + ctx.esc(a.appStoreId || "—") + "</td>",
         "<td>" + ctx.esc(a.releaseCheckedAt ? ctx.fmtWhen(a.releaseCheckedAt) : "—") + "</td>"
       ] };
     });
-    body.innerHTML = ctx.card("Apps table", "This is the only catalog the portal uses. Rejected is shown when asc_state is REJECTED.",
+    body.innerHTML = ctx.card("All apps", "Status comes from App Store Connect and updates by itself.",
       records.length ? ctx.sortableTable([
-        { label: "Name" }, { label: "Slug" }, { label: "Release status" }, { label: "Apple state" }, { label: "App Store ID" }, { label: "Last checked" }
-      ], records) : ctx.empty("No apps", "The apps table returned no rows.", null));
+        { label: "Name" }, { label: "Short name" }, { label: "Status" }, { label: "Apple says" }, { label: "App Store ID" }, { label: "Last checked" }
+      ], records) : ctx.empty("No apps", "No apps have been added yet.", null));
     ctx.bindTable(body);
   }
 
@@ -119,12 +119,12 @@
       if (!sb) throw new Error("Web games need the live database (preview mode has none).");
       return sb.from("web_games").select("*").order("name").then(function (res) {
         if (res.error) throw new Error(/relation|does not exist|schema cache/i.test(res.error.message)
-          ? "The web_games table is missing. Run guidnic-portal-backend/supabase_20261214_web_games_migration.sql in the Supabase SQL editor."
+          ? "Web games are not set up in the database yet."
           : res.error.message);
         draw(sb, res.data || []);
       });
     }).catch(function (err) {
-      body.innerHTML = ctx.empty("Web games could not load", err.message || "The database refused the request.", null);
+      body.innerHTML = ctx.empty("Web games could not load", err.message || "Try refreshing the page.", null);
     });
 
     function draw(sb, rows) {
@@ -211,7 +211,7 @@
         draw(sb, res.data || [], res.count || 0);
       });
     }).catch(function (err) {
-      body.innerHTML = ctx.empty("The launch list could not load", err.message || "The database refused the request.", null);
+      body.innerHTML = ctx.empty("The launch list could not load", err.message || "Try refreshing the page.", null);
     });
 
     function draw(sb, rows, total) {
@@ -253,24 +253,56 @@
 
   function renderAudit(ctx, body) {
     if (!ctx.P.canManageAccounts(ctx.user)) {
-      body.innerHTML = ctx.empty("Audit log is limited", "Security events are loaded for accounts that can manage the team.", "/portal/settings.html#sync");
+      body.innerHTML = ctx.empty("Audit log is limited", "Only people who can manage the team can see this.", "/portal/settings.html#sync");
       return;
     }
-    body.innerHTML = "<p class=\"p-card-sub\">Loading the security view…</p>";
+    body.innerHTML = "<p class=\"p-card-sub\">Loading account changes…</p>";
     ctx.P.fetchTeamAndAudit(ctx.user).then(function (res) {
       if (res.audit_error) body.innerHTML = ctx.empty("Audit log could not load", res.audit_error, null);
-      else body.innerHTML = ctx.card("Security audit", "Read from audit_logs_security. Sync noise is on the Sync tab.", auditTable(ctx, res.audit_logs || []));
+      else body.innerHTML = ctx.card("Account changes", "Who changed what. Sync history is on the Sync health tab.", auditTable(ctx, res.audit_logs || []));
     }).catch(function (err) {
-      body.innerHTML = ctx.empty("Audit log could not load", err.message || "The security view refused this account.", null);
+      body.innerHTML = ctx.empty("Audit log could not load", err.message || "Try refreshing the page.", null);
     });
   }
 
+  // "READY_FOR_SALE" -> "Ready for sale"
+  function plain(text) {
+    var s = String(text || "").replace(/_/g, " ").toLowerCase();
+    return s.charAt(0).toUpperCase() + s.slice(1);
+  }
+
+  var SOURCES = { app_store_connect: "App Store", app_store_analytics: "Apple player data", admob: "AdMob", adsense: "AdSense", facebook_meta: "Facebook", facebook: "Facebook", tiktok: "TikTok", youtube: "YouTube", x: "X", instagram: "Instagram", reddit: "Reddit", payouts: "Payouts" };
+  var FIELDS = { role: "Role", email: "Personal email", guidnic_email: "Work email", job_code: "Job", assigned_apps: "Apps", active: "Active", old_alias: "Old work email", routing_status: "Email status", can_manage_accounts: "Can manage accounts", full_metrics: "Full site metrics" };
+
+  // Turns a stored log entry into a sentence.
+  function detailText(ctx, det) {
+    if (typeof det === "string") { try { det = JSON.parse(det); } catch (e) { return det; } }
+    if (!det || typeof det !== "object") return "";
+    if (Array.isArray(det.results)) {
+      return det.results.filter(Boolean).map(function (r) {
+        var name = SOURCES[r.source] || plain(r.source) || "Sync", problem = r.error || r.skipped;
+        if (problem) return name + ": " + (/_TOKEN|_SECRET|CLIENT_ID|not set|credentials/i.test(problem) ? "not connected" : problem);
+        var n = r.videos_synced != null ? [r.videos_synced, "video"] : r.posts != null ? [r.posts, "post"] : r.daily_rows != null ? [r.daily_rows, "day"] : r.rows != null ? [r.rows, "entry"] : null;
+        return name + ": " + (n ? ctx.P.fmtInt(n[0]) + " " + (Number(n[0]) === 1 ? n[1] : n[1] === "entry" ? "entries" : n[1] + "s") : "done");
+      }).join(" · ");
+    }
+    return Object.keys(det).filter(function (k) { return !/(^|_)id$/.test(k) && det[k] != null && det[k] !== ""; }).map(function (k) {
+      var v = det[k];
+      if (Array.isArray(v)) v = v.map(function (s) { var item = ctx.P.itemBySlug(s); return item ? item.name : String(s); }).join(", ") || "none";
+      else if (typeof v === "boolean") v = v ? "yes" : "no";
+      else if (typeof v === "object") v = JSON.stringify(v);
+      else if (/_status$|^role$/.test(k)) v = plain(v);
+      return (FIELDS[k] || plain(k)) + ": " + v;
+    }).join(" · ");
+  }
+
   function auditTable(ctx, rows) {
-    if (!rows.length) return '<p class="p-card-sub">No rows.</p>';
-    return '<div class="table-scroll"><table class="p-table"><thead><tr><th>Time</th><th>Actor</th><th>Action</th><th>Details</th></tr></thead><tbody>' +
+    if (!rows.length) return '<p class="p-card-sub">Nothing recorded yet.</p>';
+    return '<div class="table-scroll"><table class="p-table"><thead><tr><th>When</th><th>Who</th><th>What</th><th>Details</th></tr></thead><tbody>' +
       rows.map(function (a) {
-        var det = typeof a.details === "object" ? JSON.stringify(a.details) : (a.details || "");
-        return "<tr><td>" + ctx.esc(ctx.fmtWhen(a.created_at)) + "</td><td>" + ctx.esc(a.actor || a.actor_name || "") + "</td><td>" + ctx.esc(a.action || a.category || "") + "</td><td>" + ctx.esc(det) + "</td></tr>";
+        var action = String(a.action || a.category || "").replace(/\d{4}-\d{2}-\d{2}/g, function (d) { return ctx.fmtDay(d, true); }).replace(/ \((ceo|cron|service)\)/, "");
+        var who = a.actor || a.actor_name || (/\(ceo\)/.test(a.action || "") ? "Sync button" : "Automatic");
+        return "<tr><td>" + ctx.esc(ctx.fmtWhen(a.created_at)) + "</td><td>" + ctx.esc(who) + "</td><td>" + ctx.esc(action) + "</td><td>" + ctx.esc(detailText(ctx, a.details)) + "</td></tr>";
       }).join("") + "</tbody></table></div>";
   }
 
@@ -283,7 +315,7 @@
     ctx.P.fetchTeamAndAudit(ctx.user).then(function (res) {
       var users = res.users || [];
       body.innerHTML = '<div style="display:flex;justify-content:flex-end;margin-bottom:12px"><button class="p-btn p-btn-amber p-btn-sm" id="addMember" type="button">Add account</button></div>' +
-        '<div class="table-scroll"><table class="p-table"><thead><tr><th>Member</th><th>Role</th><th>Alias</th><th>Access</th><th>Status</th><th></th></tr></thead><tbody>' +
+        '<div class="p-card"><div class="table-scroll"><table class="p-table"><thead><tr><th>Member</th><th>Role</th><th>Work email</th><th>Access</th><th>Status</th><th></th></tr></thead><tbody>' +
         users.map(function (u) {
           var apps = ctx.P.isExec(u) ? "All apps" : ((u.assigned_apps || []).map(function (s) {
             var item = ctx.P.itemBySlug(s);
@@ -301,7 +333,7 @@
             '<button type="button" class="p-btn p-btn-ghost p-btn-sm edit-member" data-id="' + ctx.esc(u.id) + '">Edit</button> ' +
             (ctx.P.isCEO(ctx.user) && u.id !== ctx.user.id ? '<button type="button" class="p-btn p-btn-ghost p-btn-sm set-pw" data-id="' + ctx.esc(u.id) + '">Set password</button>' : "") +
             "</td></tr>";
-        }).join("") + "</tbody></table></div>" +
+        }).join("") + "</tbody></table></div></div>" +
         (ctx.P.isCEO(ctx.user) ? '<p class="p-card-sub" style="margin-top:12px">Full site metrics on: the manager sees every app\'s downloads and revenue, all website traffic, website ad earnings and every social account. Payouts, Made That Way and account settings stay private.</p>' : "") +
         '<div id="teamMsg" class="form-msg" role="status"></div>' + memberModal(ctx) + pwModal();
       wireTeam(ctx, users);

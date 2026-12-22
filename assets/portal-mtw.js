@@ -118,6 +118,11 @@
     return totalAt(days, end, key) - totalAt(days, addDays(start, -1), key);
   }
 
+  function dayCell(ctx, when) {
+    var day = new Date(when).toLocaleDateString("en-CA", { timeZone: "America/New_York" });
+    return '<td data-sort="' + ctx.esc(day) + '">' + ctx.esc(ctx.fmtDay(day, true)) + "</td>";
+  }
+
   function hero(ctx, tab) {
     var bar = '<div class="lens-tabs" role="tablist" aria-label="Made That Way accounts">' + TABS.map(function (t) {
       return '<a class="lens-tab' + (t === tab ? " active" : "") + '" role="tab" aria-selected="' + (t === tab) + '" href="#' + t.id + '">' + t.label + "</a>";
@@ -156,7 +161,7 @@
         cell('<a href="' + esc(v.video_url) + '" target="_blank" rel="noopener">' + esc(v.title) + "</a>"),
         cell(v.format === "short" ? "Short" : "Video"), cell(int(v.views), true), cell(int(v.likes), true), cell(int(v.comments), true),
         '<td data-sort="' + s + '">' + Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0") + "</td>",
-        cell(esc(new Date(v.published_at).toLocaleDateString("en-CA", { timeZone: "America/New_York" })))
+        dayCell(ctx, v.published_at)
       ] };
     });
 
@@ -184,7 +189,7 @@
     var byDay = {}, dates = [];
     days.forEach(function (d) { byDay[d.metric_date] = d; });
     for (var day = r.start; day <= r.end; day = addDays(day, 1)) dates.push(day);
-    var labels = dates.map(function (d) { return d.slice(5); });
+    var labels = ctx.dayLabels(dates);
     function series(key) {
       // A day after a missed day would hold two days of views, so it stays a gap too (except day one, which starts at 0).
       return dates.map(function (d) { return byDay[d] && (byDay[addDays(d, -1)] || d === days[0].metric_date) ? gained(days, d, d, key) : null; });
@@ -446,11 +451,11 @@
     wire(ctx, TABS[0]);
 
     function chart() {
-      var made = ctx.lineOrBar("mtwAll", dates.map(function (x) { return x.slice(5); }), live.map(function (a) {
+      var made = ctx.lineOrBar("mtwAll", ctx.dayLabels(dates), live.map(function (a) {
         return { label: a.tab.label, data: dailySeries(a.rows, columnFor(a.tab.id, overviewMetric), dates, overviewMetric === "followers"), backgroundColor: COLORS[a.tab.id] };
       }), { type: "bar" });
       if (!made) return;
-      made.options.scales.x = { stacked: true };
+      made.options.scales.x.stacked = true;
       made.options.scales.y.stacked = true;
       made.update();
     }
@@ -493,7 +498,7 @@
       var title = esc(p.title || "Untitled post");
       return { cells: ["<td>" + (/^https:\/\//.test(p.post_url || "") ? '<a href="' + esc(p.post_url) + '" target="_blank" rel="noopener">' + title + "</a>" : title) + "</td>",
         num(p.views), num(p.likes), num(p.comments), num(p.shares)].concat(tab.saves ? [num(p.saves)] : [])
-        .concat(["<td>" + esc(new Date(p.published_at).toLocaleDateString("en-CA", { timeZone: "America/New_York" })) + "</td>"]) };
+        .concat([dayCell(ctx, p.published_at)]) };
     });
 
     ctx.root.innerHTML = hero(ctx, tab) + statusLine(ctx, st) +
@@ -517,7 +522,7 @@
     var byDay = {}, dates = [];
     days.forEach(function (x) { byDay[x.metric_date] = x; });
     for (var day = r.start; day <= r.end; day = addDays(day, 1)) dates.push(day);
-    var labels = dates.map(function (x) { return x.slice(5); });
+    var labels = ctx.dayLabels(dates);
     ctx.lineOrBar("mtwSocialViews", labels, [{ label: "Views", data: dates.map(function (x) {
       var before = byDay[addDays(x, -1)], first = x === days[0].metric_date;
       if (!byDay[x] || byDay[x].views_total === null || !first && (!before || before.views_total === null)) return null;

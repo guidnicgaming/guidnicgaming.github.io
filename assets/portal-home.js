@@ -12,7 +12,7 @@
       var site = M.siteTotals(data.siteDaily, f.app);
       var sitePrev = M.siteTotals(data.siteDailyPrev, f.app);
       var dates = (data.window && data.window.dates) || [];
-      var labels = dates.map(function (d) { return d.slice(5); });
+      var labels = ctx.dayLabels(dates);
       var netSeries = M.align(dates, rows, function (day) { return M.sum(day, "iap_net_revenue") + M.sum(day, "ad_revenue"); });
       var dlSeries = M.align(dates, rows, function (day) { return M.sum(day, "downloads"); });
       var impSeries = M.align(dates, rows, function (day) { return M.sum(day, "ad_impressions"); });
@@ -22,14 +22,14 @@
 
       var kpis = "";
       if (!t.hasRows && !(data.errors || []).some(function (e) { return e.source === "App Store / AdMob"; })) {
-        kpis += ctx.kpi({ label: "Net revenue", awaiting: "Awaiting data", sub: "No App Store or AdMob rows in this range." });
-        kpis += ctx.kpi({ label: "Downloads", awaiting: "Awaiting data", sub: "Sales reports have not landed for these days." });
-        kpis += ctx.kpi({ label: "Ad eCPM", awaiting: "Awaiting data", sub: "No ad impressions in this range." });
+        kpis += ctx.kpi({ label: "Net revenue", awaiting: "Awaiting data", sub: "No sales or ad numbers for these dates." });
+        kpis += ctx.kpi({ label: "Downloads", awaiting: "Awaiting data", sub: "Apple has not sent reports for these dates." });
+        kpis += ctx.kpi({ label: "Earned per 1,000 ads", awaiting: "Awaiting data", sub: "No ads were shown on these dates." });
       } else if (t.hasRows) {
         kpis += ctx.kpi({
           label: "Net revenue",
           value: P.fmtMoney(t.net),
-          sub: "IAP proceeds + AdMob",
+          sub: "Purchases and ads, after Apple's cut",
           deltaHtml: ctx.deltaHtml(M.delta(t.net, tp.hasRows ? tp.net : null)),
           spark: ctx.spark(netSeries)
         });
@@ -41,10 +41,10 @@
           spark: ctx.spark(dlSeries)
         });
         kpis += ctx.kpi({
-          label: "Ad eCPM",
+          label: "Earned per 1,000 ads",
           value: t.rates.ecpm == null ? "—" : ("$" + t.rates.ecpm.toFixed(2)),
           awaiting: t.ad.imps ? null : "Awaiting data",
-          sub: t.ad.imps ? (P.fmtInt(t.ad.imps) + " impressions") : "No impressions in this range.",
+          sub: t.ad.imps ? (P.fmtInt(t.ad.imps) + (t.ad.imps === 1 ? " ad shown" : " ads shown")) : "No ads were shown on these dates.",
           deltaHtml: t.rates.ecpm == null ? "" : ctx.deltaHtml(M.delta(t.rates.ecpm, tp.rates.ecpm)),
           spark: ctx.spark(M.align(dates, rows, function (day) {
             var ad = { req: 0, matched: 0, imps: 0, clicks: 0, earn: 0 };
@@ -54,28 +54,28 @@
         });
       }
       kpis += ctx.kpi({
-        label: "Site → Store",
+        label: "Website to App Store",
         value: site.sessions ? (P.fmtPct(site.ctr) ) : "—",
         awaiting: site.sessions || site.pageviews ? null : "Awaiting data",
-        sub: site.sessions ? (P.fmtInt(site.sessions) + " sessions · " + P.fmtInt(site.clicks) + " store clicks") : "No site sessions in this range.",
+        sub: site.sessions ? (P.fmtInt(site.clicks) + " App Store clicks from " + P.fmtInt(site.sessions) + " visits") : "No website visits on these dates.",
         deltaHtml: site.ctr == null ? "" : ctx.deltaHtml(M.delta(site.ctr, sitePrev.ctr))
       });
       if (socialViews.connected) {
         kpis += ctx.kpi({
           label: "Social views",
           value: P.fmtInt(socialViews.views),
-          sub: socialViews.label,
+          sub: (f.app === "all" ? "" : "All apps · ") + socialViews.label,
           deltaHtml: ctx.deltaHtml(M.delta(socialViews.views, socialPrev.connected ? socialPrev.views : null)),
           spark: ctx.spark(socialViews.series(dates))
         });
       } else if (P.canAccessAnySocial(ctx.user)) {
-        kpis += ctx.kpi({ label: "Social views", awaiting: "Not connected", sub: "No channel has view counts in this range." });
+        kpis += ctx.kpi({ label: "Social views", awaiting: "Not connected", sub: "No views recorded for these dates." });
       }
 
       var attention = buildAttention(ctx, rows, t, data);
       var attentionHtml = '<div class="attention-list">' + (attention.length ? attention.map(function (item) {
         return '<a class="attention-item" href="' + ctx.esc(item.href) + '"><strong>' + ctx.esc(item.title) + '</strong><span>' + ctx.esc(item.detail) + "</span></a>";
-      }).join("") : '<p class="p-card-sub">Nothing in this range needs a closer look.</p>') + "</div>";
+      }).join("") : '<p class="p-card-sub">Nothing needs a closer look right now.</p>') + "</div>";
 
       var metric = "net";
       var root = ctx.root;
@@ -83,11 +83,11 @@
         '<div class="kpi-grid">' + kpis + "</div>" +
         '<div class="panel-grid">' +
           '<div class="p-card col-8"><div class="p-card-head"><div><h2>Revenue and downloads by day</h2>' +
-          '<p class="p-card-sub">Eastern dates. Days with no synced row are gaps, not zeros. Source: App Store sales + AdMob · ' + ctx.esc(rangeLabel(data)) + "</p></div>" +
-          '<div class="seg-control" id="homeMetric"><button type="button" data-m="net" class="active">Net revenue</button><button type="button" data-m="dl">Downloads</button><button type="button" data-m="imps">Ad impressions</button></div></div>' +
-          ctx.chartBox("chHome", true) +
+          '<p class="p-card-sub">' + ctx.esc(rangeLabel(ctx, data)) + ", Eastern time. The newest day or two can be missing until Apple reports them.</p></div>" +
+          '<div class="seg-control" id="homeMetric"><button type="button" data-m="net" class="active">Net revenue</button><button type="button" data-m="dl">Downloads</button><button type="button" data-m="imps">Ads shown</button></div></div>' +
+          ctx.chartBox("chHome", true) + blankNote(ctx, data) +
           '<div class="chart-type-slot"><div class="seg-control" id="homeType"><button type="button" data-t="line" class="active">Line</button><button type="button" data-t="bar">Bar</button></div></div></div>' +
-          '<div class="p-card col-4"><div class="p-card-head"><div><h2>Needs attention</h2><p class="p-card-sub">Only items this range can support</p></div></div>' + attentionHtml + "</div>" +
+          '<div class="p-card col-4"><div class="p-card-head"><div><h2>Needs attention</h2><p class="p-card-sub">Things worth checking</p></div></div>' + attentionHtml + "</div>" +
         "</div>" +
         appTable(ctx, apps, data) +
         marketingStrip(ctx, data);
@@ -95,7 +95,7 @@
       var chartType = "line";
       function paint() {
         var series = metric === "dl" ? dlSeries : metric === "imps" ? impSeries : netSeries;
-        var label = metric === "dl" ? "Downloads" : metric === "imps" ? "Ad impressions" : "Net revenue ($)";
+        var label = metric === "dl" ? "Downloads" : metric === "imps" ? "Ads shown" : "Net revenue";
         ctx.lineOrBar("chHome", labels, [{
           label: label,
           data: series,
@@ -104,7 +104,7 @@
           fill: chartType === "line"
         }], {
           type: chartType,
-          tick: function (v) { return metric === "net" ? "$" + v : v; }
+          fmt: metric === "net" ? "money" : "count"
         });
       }
       paint();
@@ -126,9 +126,13 @@
     }
   });
 
-  function rangeLabel(data) {
+  function rangeLabel(ctx, data) {
     var w = data.window;
-    return w ? (w.start + " – " + w.end) : "";
+    return w ? (ctx.fmtDay(w.start, true) + " to " + ctx.fmtDay(w.end, true)) : "";
+  }
+
+  function blankNote(ctx, data) {
+    return window.GuidnicPortalUI.blankDaysNote(ctx, data);
   }
 
   function socialViewTotal(data) {
@@ -158,20 +162,20 @@
   function buildAttention(ctx, rows, t, data) {
     var items = [];
     if (t.hasRows && (t.appleAwaiting || t.crash.state === "none")) {
-      items.push({ title: "Apple has not sent player data yet", detail: "Daily players, retention and crash-free stay empty until Apple has enough activity to report.", href: "/portal/settings.html#sync" });
+      items.push({ title: "Apple has not sent player data yet", detail: "Daily players, return rates and crash numbers stay empty until enough people use the apps.", href: "/portal/settings.html#sync" });
     }
     syncNotes(ctx).forEach(function (n) { items.push(n); });
     if (t.ad.req >= 20 && t.rates.match != null && t.rates.match < 50) {
-      items.push({ title: "AdMob match rate is low", detail: t.rates.match.toFixed(1) + "% of " + ctx.P.fmtInt(t.ad.req) + " requests matched.", href: "/portal/revenue.html" });
+      items.push({ title: "Many ad requests went unfilled", detail: "Google had an ad ready for only " + t.rates.match.toFixed(1) + "% of " + ctx.P.fmtInt(t.ad.req) + " requests.", href: "/portal/revenue.html" });
     }
     (ctx.health && ctx.health.sources || []).forEach(function (s) {
       if (s.optional || s.error === "Sample data" || (ctx.health && ctx.health.fixture)) return;
-      if (s.stale) items.push({ title: s.label + " is older than 36 hours", detail: s.at ? ("Last update " + ctx.fmtWhen(s.at)) : "No fresh timestamp.", href: "/portal/settings.html#sync" });
+      if (s.stale) items.push({ title: s.label + " is older than 36 hours", detail: s.at ? ("Last update " + ctx.fmtWhen(s.at)) : "No recent update.", href: "/portal/settings.html#sync" });
       else if (s.waiting) items.push({ title: s.label + " is waiting for Google approval", detail: s.error, href: "/portal/settings.html#sync" });
-      else if (!s.ok && s.id !== "appstore") items.push({ title: s.label + " is not connected", detail: s.error || "No rows.", href: "/portal/settings.html#sync" });
+      else if (!s.ok && s.id !== "appstore") items.push({ title: s.label + " is not connected", detail: s.error || "No numbers have arrived.", href: "/portal/settings.html#sync" });
     });
     if (data.ytDaily && data.ytDaily.length && window.GuidnicMetrics.allEmpty(data.ytDaily, function (r) { return r.watch_minutes; }) && window.GuidnicMetrics.allEmpty(data.ytDaily, function (r) { return r.subscribers_gained; })) {
-      items.push({ title: "YouTube Analytics is not connected", detail: "Subscriber totals can still sync. Watch time and subs gained are empty.", href: "/portal/settings.html#sync" });
+      items.push({ title: "YouTube Analytics is not connected", detail: "Subscriber totals still update. Watch time and new subscribers are empty.", href: "/portal/settings.html#sync" });
     }
     (ctx.health && ctx.health.pending || []).forEach(function (p) {
       items.push({ title: "Account waiting on inbox verification", detail: p.full_name || "A team account", href: "/portal/settings.html#team" });
@@ -195,7 +199,7 @@
         if (r.source === "app_store_connect") {
           found[r.source] = true;
           (r.asc_apps_not_in_portal || []).forEach(function (id) {
-            notes.push({ title: "An App Store app is missing here", detail: id + " is in App Store Connect but not in the app catalog, so its sales are not counted.", href: "/portal/settings.html#catalog" });
+            notes.push({ title: "An App Store app is missing here", detail: id + " is in App Store Connect but not in this portal, so its sales are not counted.", href: "/portal/settings.html#catalog" });
           });
         } else if (r.source === "app_store_analytics" && r.per_app) {
           found[r.source] = true;
@@ -211,7 +215,7 @@
   }
 
   function ratingText(rating) {
-    if (!rating || rating.state === "none") return "Not connected";
+    if (!rating || rating.state === "none") return "No ratings yet";
     if (rating.state !== "ok") return "No ratings yet";
     var n = Number(rating.rating);
     var count = rating.reviews || 0;
@@ -219,8 +223,9 @@
     return n.toFixed(1) + " · " + count + (count === 1 ? " rating" : " ratings");
   }
 
+  // Live apps only. The Apps page lists the rest. Picking one app in the filter always shows it.
   function appTable(ctx, apps, data) {
-    var P = ctx.P, M = ctx.M;
+    var P = ctx.P;
     var site = {};
     (data.siteDaily || []).forEach(function (s) {
       Object.keys(s.by_app || {}).forEach(function (slug) {
@@ -229,28 +234,28 @@
         site[slug].clicks += s.by_app[slug].clicks || 0;
       });
     });
-    var records = apps.map(function (g) {
+    var shown = ctx.filters.app === "all" ? apps.filter(function (g) { return /live/i.test(g.app.status || ""); }) : apps;
+    var records = shown.map(function (g) {
       var ctr = site[g.app.slug] && site[g.app.slug].sessions ? (site[g.app.slug].clicks / site[g.app.slug].sessions) * 100 : null;
-      var href = "/portal/app.html?app=" + encodeURIComponent(g.app.slug) + "&range=" + encodeURIComponent(ctx.filters.range);
+      var href = ctx.appHref(g.app.slug);
       return {
         href: href,
         cells: [
-          '<td data-sort="' + ctx.esc(g.app.name) + '"><a class="app-cell" href="' + href + '"><img src="' + ctx.esc(g.app.icon) + '" alt="" onerror="this.src=\'/assets/logo.svg\'"><span>' + ctx.esc(g.app.name) + '</span><span class="row-go" aria-hidden="true">›</span></a></td>',
-          "<td>" + ctx.statusPill(g.app.status) + "</td>",
+          window.GuidnicPortalUI.appCell(ctx, g.app, href),
           numCell(g.hasRows ? P.fmtInt(g.downloads) : "—", g.hasRows ? g.downloads : ""),
           numCell(g.hasRows ? P.fmtMoney(g.net) : "—", g.hasRows ? g.net : ""),
-          numCell(g.ecpm == null ? "—" : ("$" + g.ecpm.toFixed(2)), g.ecpm == null ? "" : g.ecpm),
           numCell(ratingText(g.rating), g.rating && g.rating.state === "ok" ? g.rating.rating : ""),
-          numCell(g.crash.state === "ok" ? P.fmtPct(g.crash.value) : "Awaiting data", g.crash.state === "ok" ? g.crash.value : ""),
+          numCell(g.ecpm == null ? "—" : P.fmtMoney(g.ecpm), g.ecpm == null ? "" : g.ecpm),
           numCell(ctr == null ? "—" : P.fmtPct(ctr), ctr == null ? "" : ctr)
         ]
       };
     });
-    return ctx.card("Apps", "Click an app to open its page.",
-      ctx.sortableTable([
-        { label: "App" }, { label: "Status" }, { label: "Downloads", num: true }, { label: "Net rev", num: true },
-        { label: "eCPM", num: true }, { label: "Rating", num: true }, { label: "Crash-free", num: true }, { label: "Store CTR", num: true }
-      ], records));
+    var all = '<a class="p-btn p-btn-ghost p-btn-sm" href="' + ctx.esc(ctx.link("/portal/apps.html")) + '">See all ' + ctx.apps.length + " apps</a>";
+    return ctx.card(ctx.filters.app === "all" ? "Live apps" : "This app", "Click an app to open its page. Click a heading to sort.",
+      records.length ? ctx.sortableTable([
+        { label: "App" }, { label: "Downloads", num: true }, { label: "Net revenue", num: true }, { label: "Rating", num: true },
+        { label: "Per 1,000 ads", num: true }, { label: "Website to store", num: true }
+      ], records) : ctx.empty("No live apps yet", "Apps show here once they are on the App Store.", null), all);
   }
 
   function numCell(text, sort) {
@@ -265,7 +270,7 @@
       var v = list[0];
       var title = v ? (v.title || v.caption || "Open channel") : "Open channel";
       var meta = v ? (ctx.P.fmtInt(v.views || 0) + " views") : "View the channel";
-      blocks.push('<a class="market-mini" href="/portal/social.html' + ctx.esc(window.GuidnicPortalUI.safeSearch()) + '#' + hash + '"><span>' + ctx.esc(label) + "</span><strong>" + ctx.esc(title) + "</strong><em>" + ctx.esc(meta) + " ›</em></a>");
+      blocks.push('<a class="market-mini" href="' + ctx.esc(ctx.link("/portal/social.html", "#" + hash)) + '"><span>' + ctx.esc(label) + "</span><strong>" + ctx.esc(title) + "</strong><em>" + ctx.esc(meta) + " ›</em></a>");
     }
     if (ctx.P.canAccessFacebook(ctx.user)) top(data.fbPosts, "Facebook", "facebook");
     if (ctx.P.canAccessTikTok(ctx.user)) top(data.tiktokVideos, "TikTok", "tiktok");
@@ -276,7 +281,7 @@
       });
       top(ytThisYear, "YouTube (" + thisYear + ")", "youtube");
     }
-    if (!blocks.length) return ctx.card("Latest from Marketing", "Top post per channel", ctx.empty("Not connected", "No posts are stored for the channels you can see.", "/portal/settings.html#sync"));
-    return ctx.card("Latest from Marketing", "Highest-view post currently stored for each channel you can open.", '<div class="market-row">' + blocks.join("") + '</div><p class="p-card-sub" style="margin-top:12px"><a href="/portal/marketing.html">Open Marketing</a></p>');
+    if (!blocks.length) return ctx.card("Top posts", "The most viewed post on each account.", ctx.empty("Not connected", "There are no posts yet for the accounts you can see.", "/portal/settings.html#sync"));
+    return ctx.card("Top posts", "The most viewed post on each account.", '<div class="market-row">' + blocks.join("") + '</div>');
   }
 })();

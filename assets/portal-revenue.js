@@ -5,8 +5,10 @@
     render: function (ctx) {
       var P = ctx.P, M = ctx.M, data = ctx.data, rows = ctx.filterRows(data.appDaily, ctx.filters.app);
       var t = M.totals(rows);
+      var tp = M.totals(ctx.filterRows(data.appDailyPrev, ctx.filters.app));
+      var asPrev = P.seesAllMetrics(ctx.user) ? adsenseTotals(M, data.adsenseDailyPrev || []) : { earn: 0 };
       var dates = (data.window && data.window.dates) || [];
-      var labels = dates.map(function (d) { return d.slice(5); });
+      var labels = ctx.dayLabels(dates);
       var asRows = P.seesAllMetrics(ctx.user) ? (data.adsenseDaily || []) : [];
       var asTot = adsenseTotals(M, asRows);
       var includeWebInTop = P.seesAllMetrics(ctx.user) && (!ctx.filters.app || ctx.filters.app === "all") && asTot.hasRows;
@@ -18,6 +20,8 @@
       }
       var fee = Math.max(0, (t.iapGross - t.refunds) - t.iapNet);
       var grossAll = t.gross + (includeWebInTop ? asTot.earn : 0);
+      var webPrev = includeWebInTop ? asPrev.earn : 0;
+      var feePrev = Math.max(0, (tp.iapGross - tp.refunds) - tp.iapNet);
       var netAll = t.net + (includeWebInTop ? asTot.earn : 0);
       var afterUa = netAll - t.spend;
       var sku = {};
@@ -27,40 +31,41 @@
         });
       });
       var html = '<div class="kpi-grid">' +
-        ctx.kpi({ label: "Gross revenue", value: P.fmtMoney(grossAll), sub: includeWebInTop ? "IAP customer price + AdMob + AdSense" : "IAP customer price + ad earnings" }) +
-        ctx.kpi({ label: "Apple fee + taxes", value: P.fmtMoney(fee), sub: "Customer price minus proceeds. Tax can push this above 15%. Refunds " + P.fmtMoney(t.refunds) + "." }) +
-        ctx.kpi({ label: "Net revenue", value: P.fmtMoney(netAll), sub: includeWebInTop ? ("IAP proceeds + AdMob + AdSense (" + P.fmtMoney(asTot.earn) + ")") : "IAP proceeds + AdMob" }) +
-        ctx.kpi({ label: "Net after UA spend", value: P.fmtMoney(afterUa), sub: t.spendKnown ? ("Ad spend " + P.fmtMoney(t.spend) + ". Developer fees are not included.") : "No paid spend in this range. Developer fees are not included." }) +
+        ctx.kpi({ label: "Gross revenue", value: P.fmtMoney(grossAll), sub: includeWebInTop ? "What players paid, plus app and website ads" : "What players paid, plus ads", deltaHtml: ctx.deltaHtml(M.delta(grossAll, tp.gross + webPrev)) }) +
+        ctx.kpi({ label: "Apple fee + taxes", value: P.fmtMoney(fee), sub: "Taken before Apple pays us. Refunds: " + P.fmtMoney(t.refunds), deltaHtml: ctx.deltaHtml(M.delta(fee, feePrev)) }) +
+        ctx.kpi({ label: "Net revenue", value: P.fmtMoney(netAll), sub: includeWebInTop ? ("What we keep. Website ads: " + P.fmtMoney(asTot.earn)) : "What we keep: purchases and ads", deltaHtml: ctx.deltaHtml(M.delta(netAll, tp.net + webPrev)) }) +
+        ctx.kpi({ label: "Purchases sold", value: P.fmtInt(t.iapCount), sub: "In-app purchases", deltaHtml: ctx.deltaHtml(M.delta(t.iapCount, tp.iapCount)) }) +
+        (t.spendKnown ? ctx.kpi({ label: "Left after advertising", value: P.fmtMoney(afterUa), sub: "We spent " + P.fmtMoney(t.spend) + " on ads" }) : "") +
         "</div>";
 
-      html += '<div class="panel-grid"><div class="p-card col-7"><div class="p-card-head"><div><h2>Net revenue by day</h2><p class="p-card-sub">Gaps are days the sync has not written. Source: app_daily_metrics' + (includeWebInTop ? " + adsense_daily_metrics" : "") + ' · Eastern window.</p></div></div>' +
-        ctx.chartBox("chRev") + "</div>";
-      html += '<div class="p-card col-5"><div class="p-card-head"><div><h2>IAP units by SKU</h2><p class="p-card-sub">Units already stored on each sales row. Revenue by SKU is not a separate column.</p></div></div>' +
-        (Object.keys(sku).length ? barList(ctx, sku) : ctx.empty("No IAP units", "No SKU breakdown in this range. That matches a period with no purchases.", null)) +
+      html += '<div class="panel-grid"><div class="p-card col-7"><div class="p-card-head"><div><h2>Net revenue by day</h2><p class="p-card-sub">Eastern time. The newest day or two can be missing until Apple reports them.</p></div></div>' +
+        ctx.chartBox("chRev") + window.GuidnicPortalUI.blankDaysNote(ctx, data) + "</div>";
+      html += '<div class="p-card col-5"><div class="p-card-head"><div><h2>What people bought</h2><p class="p-card-sub">Number sold of each in-app purchase.</p></div></div>' +
+        (Object.keys(sku).length ? barList(ctx, sku) : ctx.empty("No purchases", "Nobody bought an in-app purchase on these dates.", null)) +
         "</div>";
 
       if (P.isExec(ctx.user)) {
         html += payoutsBlock(ctx, data.payouts || []);
       }
       html += "</div>";
-      html += adsBlock(ctx, rows, dates, labels, t);
+      html += adsBlock(ctx, rows, t, tp);
       if (P.seesAllMetrics(ctx.user)) html += adsenseBlock(ctx, asRows, asTot);
       ctx.root.innerHTML = html;
 
       var revSeries = [
-        { label: "IAP net ($)", data: M.align(dates, rows, function (day) { return M.sum(day, "iap_net_revenue"); }), borderColor: "#14233a", backgroundColor: "rgba(20,35,58,.15)", fill: true },
-        { label: "AdMob ($)", data: M.align(dates, rows, function (day) { return M.sum(day, "ad_revenue"); }), borderColor: "#f2a51f", backgroundColor: "rgba(242,165,31,.2)", fill: true }
+        { label: "Purchases", data: M.align(dates, rows, function (day) { return M.sum(day, "iap_net_revenue"); }), borderColor: "#14233a", backgroundColor: "rgba(20,35,58,.15)", fill: true },
+        { label: "App ads", data: M.align(dates, rows, function (day) { return M.sum(day, "ad_revenue"); }), borderColor: "#f2a51f", backgroundColor: "rgba(242,165,31,.2)", fill: true }
       ];
       if (includeWebInTop) {
         revSeries.push({
-          label: "AdSense Web ($)",
+          label: "Website ads",
           data: M.align(dates, asRows, function (day) { return M.sum(day, "estimated_earnings"); }),
           borderColor: "#158f77",
           backgroundColor: "rgba(21,143,119,.18)",
           fill: true
         });
       }
-      ctx.lineOrBar("chRev", labels, revSeries, { tick: function (v) { return "$" + v; } });
+      ctx.lineOrBar("chRev", labels, revSeries, { fmt: "money" });
       paintAds(ctx, rows, dates, labels);
       if (P.seesAllMetrics(ctx.user) && asTot.hasRows) paintAdSense(ctx, asRows, dates, labels);
       bindPayoutControls(ctx);
@@ -75,13 +80,13 @@
       ? '<button type="button" class="p-btn p-btn-amber p-btn-sm" id="syncPayoutsBtn">Sync Payouts Now</button>'
       : "";
     var head = '<div class="p-card col-12"><div class="p-card-head"><div><h2>Payouts</h2>' +
-      '<p class="p-card-sub">Monthly Apple App Store net proceeds, Google AdMob / AdSense accruals, and official Google Payments API balances.</p></div>' + syncBtn + '</div>' +
+      '<p class="p-card-sub">What Apple and Google owe us or have paid, month by month.</p></div>' + syncBtn + '</div>' +
       '<div id="syncPayoutsMsg" class="form-msg" role="status" aria-live="polite" style="margin:0 0 12px;display:none"></div>';
 
     if (!payouts.length) {
       return head + ctx.empty(
-        "No payout rows synced yet",
-        "Click Sync Payouts Now (after running the payouts SQL migration) to populate monthly Apple App Store, AdMob, and Google Payments payout rows automatically.",
+        "No payouts yet",
+        "Click Sync Payouts Now to load them.",
         null
       ) + "</div>";
     }
@@ -97,7 +102,7 @@
         : '<span class="pill ' + pillCls + '">' + ctx.esc(st) + "</span>";
       return "<tr><td><strong>" + ctx.esc(p.provider) + "</strong></td><td>" + ctx.esc(p.period) +
         '</td><td class="num"><strong>' + P.fmtMoney(p.amount) + "</strong></td><td>" + statusCell +
-        "</td><td>" + ctx.esc(p.expected_date || "—") +
+        "</td><td>" + ctx.esc(p.expected_date ? ctx.fmtDay(p.expected_date, true) : "—") +
         '</td><td style="font-size:12px;color:var(--muted)">' + ctx.esc(p.note || "") + "</td></tr>";
     }).join("");
 
@@ -171,23 +176,29 @@
     }).join("") + "</div>";
   }
 
-  function adsBlock(ctx, rows, dates, labels, t) {
+  function adsBlock(ctx, rows, t, tp) {
     var r = t.rates;
     var hasReq = t.ad.req > 0;
     var low = hasReq && r.match != null && r.match < 50 && t.ad.req >= 20;
-    var html = '<div class="p-card" style="margin-bottom:18px"><div class="p-card-head"><div><h2>Ads</h2><p class="p-card-sub">AdMob earnings, match, and show rate. ' +
-      (low ? "<strong>Match rate is low.</strong>" : "") + "</p></div></div><div class=\"kpi-grid\">" +
-      ctx.kpi({ label: "Ad earnings", value: ctx.P.fmtMoney(t.ad.earn), sub: "Estimated AdMob revenue" }) +
-      ctx.kpi({ label: "eCPM", value: r.ecpm == null ? "—" : ("$" + r.ecpm.toFixed(2)), awaiting: t.ad.imps ? null : "Awaiting data", sub: "Per 1,000 impressions" }) +
-      ctx.kpi({ label: "Match rate", value: r.match == null ? "—" : ctx.P.fmtPct(r.match), awaiting: hasReq ? null : "Awaiting data", sub: hasReq ? (ctx.P.fmtInt(t.ad.matched) + " of " + ctx.P.fmtInt(t.ad.req) + " requests") : "No ad requests in this range." }) +
-      ctx.kpi({ label: "Show rate", value: r.show == null ? "—" : ctx.P.fmtPct(r.show), awaiting: t.ad.matched ? null : "Awaiting data", sub: "Shown ads divided by matched requests" }) +
-      "</div>" + ctx.chartBox("chAds") + "</div>";
+    var html = '<div class="p-card" style="margin-bottom:18px"><div class="p-card-head"><div><h2>Ads</h2><p class="p-card-sub">From Google AdMob. ' +
+      (low ? "<strong>Many requests went unfilled.</strong>" : "") + "</p></div></div><div class=\"kpi-grid\">" +
+      ctx.kpi({ label: "Ad earnings", value: ctx.P.fmtMoney(t.ad.earn), sub: ctx.P.fmtInt(t.ad.imps) + " ads shown", deltaHtml: ctx.deltaHtml(ctx.M.delta(t.ad.earn, tp.ad.earn)) }) +
+      ctx.kpi({ label: "Earned per 1,000 ads", value: r.ecpm == null ? "—" : ("$" + r.ecpm.toFixed(2)), awaiting: t.ad.imps ? null : "Awaiting data", sub: "Also called eCPM", deltaHtml: ctx.deltaHtml(ctx.M.delta(r.ecpm, tp.rates.ecpm)) }) +
+      ctx.kpi({ label: "Requests filled", value: r.match == null ? "—" : ctx.P.fmtPct(r.match), awaiting: hasReq ? null : "Awaiting data", sub: hasReq ? ("Google had an ad for " + ctx.P.fmtInt(t.ad.matched) + " of " + ctx.P.fmtInt(t.ad.req)) : "No ad requests on these dates.", deltaHtml: hasReq ? ctx.deltaHtml(ctx.M.delta(r.match, tp.rates.match)) : "" }) +
+      ctx.kpi({ label: "Ads shown", value: r.show == null ? "—" : ctx.P.fmtPct(r.show), awaiting: t.ad.matched ? null : "Awaiting data", sub: "Share of filled requests players saw", deltaHtml: t.ad.matched ? ctx.deltaHtml(ctx.M.delta(r.show, tp.rates.show)) : "" }) +
+      "</div>" + ctx.chartPair([{ id: "chEcpm", title: "Earned per 1,000 ads" }, { id: "chMatch", title: "Requests filled" }]) + "</div>";
     html += '<div class="panel-grid">';
-    html += breakdownCard(ctx, rows, "ad_format_breakdown", "Earnings by format");
+    html += breakdownCard(ctx, rows, "ad_format_breakdown", "Earnings by ad type");
     html += breakdownCard(ctx, rows, "ad_country_breakdown", "Earnings by country");
-    html += breakdownCard(ctx, rows, "ad_unit_breakdown", "Earnings by ad unit");
+    html += breakdownCard(ctx, rows, "ad_unit_breakdown", "Earnings by ad spot");
     html += "</div>";
     return html;
+  }
+
+  // "REWARDED_INTERSTITIAL" -> "Rewarded interstitial"
+  function sentence(text) {
+    var s = String(text || "").replace(/_/g, " ").toLowerCase();
+    return s.charAt(0).toUpperCase() + s.slice(1);
   }
 
   function breakdownCard(ctx, rows, key, title) {
@@ -205,23 +216,30 @@
       });
     });
     if (!any || !Object.keys(obj).length) return "";
-    return '<div class="p-card col-4"><div class="p-card-head"><div><h2>' + ctx.esc(title) + '</h2><p class="p-card-sub">Hidden when the source column is empty.</p></div></div>' + barList(ctx, obj, true) + "</div>";
+    var named = {};
+    Object.keys(obj).forEach(function (k) {
+      var name = /country/.test(key) ? ctx.countryName(k) : key === "ad_format_breakdown" ? sentence(k) : k;
+      named[name] = (named[name] || 0) + obj[k];
+    });
+    return '<div class="p-card col-4"><div class="p-card-head"><div><h2>' + ctx.esc(title) + '</h2></div></div>' + barList(ctx, named, true) + "</div>";
   }
 
   function paintAds(ctx, rows, dates, labels) {
     var M = ctx.M;
-    ctx.lineOrBar("chAds", labels, [
-      { label: "Match rate %", data: M.align(dates, rows, function (day) {
+    ctx.lineOrBar("chMatch", labels, [
+      { label: "Requests filled", data: M.align(dates, rows, function (day) {
         var ad = { req: 0, matched: 0, imps: 0, clicks: 0, earn: 0 };
         day.forEach(function (r) { M.addAd(ad, M.adFromRow(r)); });
         return ad.req ? (ad.matched / ad.req) * 100 : null;
-      }), borderColor: "#158f77", backgroundColor: "rgba(21,143,119,.15)", fill: false },
-      { label: "eCPM ($)", data: M.align(dates, rows, function (day) {
+      }), borderColor: "#158f77", backgroundColor: "rgba(21,143,119,.15)", fill: true }
+    ], { fmt: "pct" });
+    ctx.lineOrBar("chEcpm", labels, [
+      { label: "Earned per 1,000 ads", data: M.align(dates, rows, function (day) {
         var ad = { req: 0, matched: 0, imps: 0, clicks: 0, earn: 0 };
         day.forEach(function (r) { M.addAd(ad, M.adFromRow(r)); });
         return ad.imps ? (ad.earn / ad.imps) * 1000 : null;
-      }), borderColor: "#e35d3f", fill: false }
-    ]);
+      }), borderColor: "#14233a", backgroundColor: "rgba(20,35,58,.12)", fill: true }
+    ], { fmt: "money" });
   }
 
   function adsenseTotals(M, rows) {
@@ -244,27 +262,27 @@
     var syncBtn = ctx.P.isCEO(ctx.user)
       ? '<button type="button" class="p-btn p-btn-amber p-btn-sm" id="syncAdSenseBtn">Sync AdSense Now</button>'
       : "";
-    var head = '<div class="p-card" style="margin-top:18px;margin-bottom:18px"><div class="p-card-head"><div><h2>AdSense (Website &amp; Web Games)</h2>' +
-      '<p class="p-card-sub">Google AdSense earnings, RPM, impressions, and clicks for guidnic.com. Source: adsense_daily_metrics.</p></div>' + syncBtn + '</div>' +
+    var head = '<div class="p-card" style="margin-top:18px;margin-bottom:18px"><div class="p-card-head"><div><h2>Website ads</h2>' +
+      '<p class="p-card-sub">Google AdSense on guidnic.com and the web games.</p></div>' + syncBtn + '</div>' +
       '<div id="syncAdSenseMsg" class="form-msg" role="status" aria-live="polite" style="margin:0 0 12px;display:none"></div>';
 
     if (!a.hasRows) {
       return head + ctx.empty(
-        "Awaiting AdSense data",
-        "Google has not reported any ad activity for guidnic.com in this range. Until Google approves the site, AdSense reports stay empty. Check approval in AdSense under Sites.",
+        "No website ad earnings yet",
+        "This stays empty until Google approves guidnic.com. You can check that in AdSense under Sites.",
         "/portal/settings.html#sync"
       ) + "</div>";
     }
 
     var html = head + '<div class="kpi-grid">' +
-      ctx.kpi({ label: "AdSense earnings", value: ctx.P.fmtMoney(a.earn), sub: "Estimated website & web-game ad revenue" }) +
-      ctx.kpi({ label: "Page RPM", value: a.pageRpm == null ? "—" : ("$" + a.pageRpm.toFixed(2)), awaiting: a.pageViews ? null : "Awaiting data", sub: a.impRpm == null ? "Per 1,000 pageviews" : ("Impression RPM $" + a.impRpm.toFixed(2)) }) +
-      ctx.kpi({ label: "Ad impressions", value: ctx.P.fmtInt(a.imps), sub: a.ctr == null ? "No impressions in this range" : ("CTR " + ctx.P.fmtPct(a.ctr) + " · " + ctx.P.fmtInt(a.clicks) + " clicks") }) +
-      ctx.kpi({ label: "Monetized pageviews", value: ctx.P.fmtInt(a.pageViews), sub: "Across guidnic.com & web games" }) +
-      "</div>" + ctx.chartBox("chAdSense") + "</div>";
+      ctx.kpi({ label: "Website ad earnings", value: ctx.P.fmtMoney(a.earn), sub: "Google's estimate" }) +
+      ctx.kpi({ label: "Earned per 1,000 pages", value: a.pageRpm == null ? "—" : ("$" + a.pageRpm.toFixed(2)), awaiting: a.pageViews ? null : "Awaiting data", sub: a.impRpm == null ? "Pages with ads" : ("$" + a.impRpm.toFixed(2) + " per 1,000 ads") }) +
+      ctx.kpi({ label: "Ads shown", value: ctx.P.fmtInt(a.imps), sub: a.ctr == null ? "None on these dates" : (ctx.P.fmtInt(a.clicks) + " clicks (" + ctx.P.fmtPct(a.ctr) + ")") }) +
+      ctx.kpi({ label: "Pages with ads", value: ctx.P.fmtInt(a.pageViews), sub: "Website and web games" }) +
+      "</div>" + ctx.chartPair([{ id: "chAdSense", title: "Earnings" }, { id: "chAdSenseRpm", title: "Earned per 1,000 pages" }]) + "</div>";
 
-    var unitsCard = breakdownCard(ctx, rows, "ad_unit_breakdown", "AdSense by ad unit");
-    var countriesCard = breakdownCard(ctx, rows, "country_breakdown", "AdSense by country");
+    var unitsCard = breakdownCard(ctx, rows, "ad_unit_breakdown", "Website ads by spot");
+    var countriesCard = breakdownCard(ctx, rows, "country_breakdown", "Website ads by country");
     if (unitsCard || countriesCard) {
       html += '<div class="panel-grid">' + unitsCard + countriesCard + "</div>";
     }
@@ -275,14 +293,16 @@
     var M = ctx.M;
     ctx.lineOrBar("chAdSense", labels, [
       {
-        label: "AdSense earnings ($)",
+        label: "Website ad earnings",
         data: M.align(dates, rows, function (day) { return M.sum(day, "estimated_earnings"); }),
         borderColor: "#158f77",
         backgroundColor: "rgba(21,143,119,.18)",
         fill: true
-      },
+      }
+    ], { fmt: "money" });
+    ctx.lineOrBar("chAdSenseRpm", labels, [
       {
-        label: "Page RPM ($)",
+        label: "Earned per 1,000 pages",
         data: M.align(dates, rows, function (day) {
           var e = M.sum(day, "estimated_earnings") || 0;
           var pv = M.sum(day, "page_views") || 0;
@@ -291,7 +311,7 @@
         borderColor: "#f2a51f",
         fill: false
       }
-    ], { tick: function (v) { return "$" + v; } });
+    ], { fmt: "money" });
   }
 
   function bindAdSenseSync(ctx) {
@@ -315,7 +335,7 @@
           msg.textContent = "AdSense not connected yet: " + r.skipped + ". Run adsense_connect.py once to save credentials.";
         } else {
           msg.className = "form-msg ok";
-          msg.textContent = "Synced AdSense (" + ctx.P.fmtInt(r.rows || 0) + " daily rows). Refreshing…";
+          msg.textContent = "Synced AdSense (" + ctx.P.fmtInt(r.rows || 0) + " days). Refreshing…";
           setTimeout(function () { window.location.reload(); }, 900);
         }
         btn.disabled = false;

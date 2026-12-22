@@ -24,9 +24,9 @@
   }
 
   function awaiting(kind) {
-    if (kind === "apple") return empty("Awaiting Apple data", "Apple App Analytics has not delivered this measure yet. A zero here would be the column default, not a player count.", "/portal/settings.html#sync");
-    if (kind === "connect") return empty("Not connected", "This source has no measurements yet.", "/portal/settings.html#sync");
-    return empty("Awaiting data", "Nothing has been measured for this card in the selected range.", "/portal/settings.html#sync");
+    if (kind === "apple") return empty("Awaiting Apple data", "Apple only shares player numbers once enough people use the app. They will show up here by themselves.", "/portal/settings.html#sync");
+    if (kind === "connect") return empty("Not connected", "There are no numbers for this yet.", "/portal/settings.html#sync");
+    return empty("Awaiting data", "There is nothing to show for these dates.", "/portal/settings.html#sync");
   }
 
   function statusPill(status) {
@@ -36,7 +36,7 @@
   }
 
   function deltaHtml(pct) {
-    if (pct == null || !isFinite(pct)) return '<span class="delta-none">No prior period</span>';
+    if (pct == null || !isFinite(pct)) return '<span class="delta-none">No earlier data</span>';
     var up = pct > 0.05;
     var down = pct < -0.05;
     var cls = up ? "delta-up" : down ? "delta-down" : "delta-none";
@@ -86,7 +86,7 @@
 
   function chartBox(id, tall) {
     if (chartFailed()) {
-      return '<div class="chart-missing">Charts failed to load. The numbers on this page are still from the database. Refresh, and if it continues the Chart.js file at /assets/vendor/chart.umd.min.js did not load.</div>';
+      return '<div class="chart-missing">The charts could not load. The numbers on this page are still right. Refresh to try again.</div>';
     }
     return '<div class="chart-box' + (tall ? " tall" : "") + '"><canvas id="' + esc(id) + '"></canvas></div>';
   }
@@ -107,12 +107,53 @@
     return chart;
   }
 
+  var MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+  // "2026-12-04" -> "Dec 4", or "Dec 4, 2025" outside this year when withYear is set.
+  function fmtDay(value, withYear) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(value || ""));
+    if (!m || !MONTHS[Number(m[2]) - 1]) return String(value || "");
+    var text = MONTHS[Number(m[2]) - 1] + " " + Number(m[3]);
+    var now = window.GuidnicPortal && window.GuidnicPortal.todayET ? window.GuidnicPortal.todayET().slice(0, 4) : "";
+    return withYear && m[1] !== now ? text + ", " + m[1] : text;
+  }
+
+  function dayLabels(dates) {
+    return (dates || []).map(function (d) { return fmtDay(d); });
+  }
+
+  function countryName(code) {
+    if (!/^[A-Za-z]{2}$/.test(String(code || ""))) return String(code || "");
+    try { return new Intl.DisplayNames(["en"], { type: "region" }).of(String(code).toUpperCase()) || code; } catch (e) { return code; }
+  }
+
+  // Two or more charts side by side, so numbers of different sizes never share one scale.
+  function chartPair(items) {
+    return '<div class="chart-pair">' + items.map(function (it) {
+      return '<div><h3 class="chart-title">' + esc(it.title) + "</h3>" + chartBox(it.id) + "</div>";
+    }).join("") + "</div>";
+  }
+
+  function chartNumber(fmt, v, axis) {
+    var n = Number(v);
+    if (fmt === "money" && axis && n === 0) return "$0";
+    if (fmt === "money") return "$" + n.toLocaleString("en-US", { minimumFractionDigits: axis && Math.abs(n) >= 10 ? 0 : 2, maximumFractionDigits: 2 });
+    if (fmt === "pct") return n.toLocaleString("en-US", { maximumFractionDigits: 1 }) + "%";
+    return n.toLocaleString("en-US");
+  }
+
+  // opts.fmt: "count" (default), "money" or "pct". Every chart starts at zero so small moves stay small.
   function lineOrBar(id, labels, datasets, opts) {
     opts = opts || {};
     var type = opts.type || "line";
+    var fmt = opts.fmt || "count";
     datasets.forEach(function (ds) {
       ds.spanGaps = false;
       if (ds.tension == null) ds.tension = 0.3;
+      if (type !== "bar") {
+        ds.cubicInterpolationMode = "monotone";
+        ds.pointRadius = labels.length > 45 ? 0 : 2.5;
+      }
       if (type === "bar") { ds.fill = false; ds.tension = 0; }
     });
     return mountChart(id, {
@@ -122,10 +163,16 @@
         responsive: true,
         maintainAspectRatio: false,
         interaction: { mode: "index", intersect: false },
-        plugins: { legend: { position: "bottom", labels: { boxWidth: 12, font: { size: 11 } } } },
+        plugins: {
+          legend: { display: datasets.length > 1, position: "bottom", labels: { boxWidth: 12, font: { size: 12 } } },
+          tooltip: { callbacks: { label: function (item) { return " " + item.dataset.label + ": " + chartNumber(fmt, item.parsed.y); } } }
+        },
         scales: {
+          x: { grid: { display: false }, ticks: { maxRotation: 0, autoSkip: true, autoSkipPadding: 16 } },
           y: {
-            ticks: { callback: opts.tick || function (v) { return v; } }
+            beginAtZero: true,
+            suggestedMax: fmt === "pct" ? 100 : undefined,
+            ticks: { precision: fmt === "count" ? 0 : undefined, maxTicksLimit: 6, callback: function (v) { return chartNumber(fmt, v, true); } }
           }
         }
       }
@@ -157,13 +204,36 @@
     return text ? "?" + text : "";
   }
 
-  function writeFilters(f) {
+  // The filters to carry to another page, so picking 7 days on one page keeps 7 days on the next.
+  function filterQuery(f, dropApp) {
     var q = new URLSearchParams();
     q.set("range", f.range);
     if (f.range === "custom" && f.from) q.set("from", f.from);
     if (f.range === "custom" && f.to) q.set("to", f.to);
-    if (f.app && f.app !== "all") q.set("app", f.app);
+    if (!dropApp && f.app && f.app !== "all") q.set("app", f.app);
     if (f.compare === "off") q.set("compare", "off");
+    if (window.GuidnicPortal && window.GuidnicPortal.localFixture) q.set("fixture", "1");
+    return q;
+  }
+
+  // An app's own page, keeping the dates and comparison in use.
+  function appHref(slug, f) {
+    var q = filterQuery(f, true);
+    q.set("app", slug);
+    return "/portal/app.html?" + q.toString();
+  }
+
+  function updateNavLinks(f, page) {
+    var text = "?" + filterQuery(f, page === "app").toString();
+    document.querySelectorAll(".portal-header a[data-nav]").forEach(function (a) {
+      a.setAttribute("href", a.getAttribute("data-nav") + text);
+    });
+  }
+
+  function writeFilters(f) {
+    var q = filterQuery(f);
+    var old = new URLSearchParams(window.location.search);
+    ["tab", "view"].forEach(function (key) { if (old.get(key)) q.set(key, old.get(key)); });
     var next = window.location.pathname + "?" + q.toString() + (window.location.hash || "");
     window.history.replaceState(null, "", next);
   }
@@ -193,7 +263,7 @@
     return '<div class="source-chips" aria-label="Data freshness">' + sources.map(function (s) {
       var sample = s.error === "Sample data";
       var cls = sample ? "chip-note" : s.waiting ? "chip-warn" : (!s.ok ? "chip-bad" : s.stale ? "chip-warn" : "chip-ok");
-      var mark = sample ? "Sample" : s.waiting ? "Awaiting approval" : (!s.ok ? "Not connected" : s.stale ? "Stale" : "Fresh");
+      var mark = sample ? "Sample" : s.waiting ? "Awaiting approval" : (!s.ok ? "Not connected" : s.stale ? "Out of date" : "Up to date");
       var title = s.error ? s.error : (s.at ? ("Updated " + fmtWhen(s.at)) : mark);
       return '<span class="source-chip ' + cls + '" title="' + esc(title) + '">' + esc(s.label) + " · " + mark + "</span>";
     }).join("") + '<span class="source-chip chip-note">Dates in Eastern time</span></div>';
@@ -230,13 +300,16 @@
     table.querySelectorAll("th").forEach(function (th) {
       th.addEventListener("click", function () {
         var col = Number(th.getAttribute("data-col"));
-        var dir = th.getAttribute("data-dir") === "asc" ? "desc" : "asc";
+        var was = th.getAttribute("data-dir");
+        var dir = was ? (was === "asc" ? "desc" : "asc") : (th.classList.contains("num") ? "desc" : "asc");
         table.querySelectorAll("th").forEach(function (other) { other.removeAttribute("data-dir"); });
         th.setAttribute("data-dir", dir);
         var rows = Array.prototype.slice.call(body.querySelectorAll("tr"));
         rows.sort(function (a, b) {
           var av = (a.children[col] && a.children[col].getAttribute("data-sort")) || (a.children[col] ? a.children[col].textContent : "");
           var bv = (b.children[col] && b.children[col].getAttribute("data-sort")) || (b.children[col] ? b.children[col].textContent : "");
+          var ae = av === "" || av === "—", be = bv === "" || bv === "—";
+          if (ae || be) return ae && be ? 0 : ae ? 1 : -1;
           var an = Number(String(av).replace(/[$,%]/g, ""));
           var bn = Number(String(bv).replace(/[$,%]/g, ""));
           var cmp = (!isNaN(an) && !isNaN(bn) && String(av) !== "" && String(bv) !== "") ? an - bn : String(av).localeCompare(String(bv));
@@ -252,6 +325,19 @@
     });
   }
 
+  function appCell(ctx, app, href) {
+    return '<td data-sort="' + esc(app.name) + '"><a class="app-cell" href="' + esc(href) + '"><img src="' + esc(app.icon) + '" alt="" onerror="this.src=\'/assets/logo.svg\'"><span>' + esc(app.name) + '</span><span class="row-go" aria-hidden="true">›</span></a></td>';
+  }
+
+  // Says why a day is empty, instead of leaving an unexplained gap in the chart.
+  function blankDaysNote(ctx, data) {
+    var days = ctx.M.blankDays(data);
+    if (!days.length) return "";
+    var names = days.slice(0, 5).map(function (d) { return fmtDay(d); });
+    var text = days.length > 5 ? names.join(", ") + " and " + (days.length - 5) + " more days" : names.length > 1 ? names.slice(0, -1).join(", ") + " and " + names[names.length - 1] : names[0];
+    return '<p class="p-card-sub chart-note">Nothing was reported for ' + esc(text) + ". Apple sends no report for a day without sales, so " + (days.length > 1 ? "these were" : "this was") + " most likely " + (days.length > 1 ? "quiet days" : "a quiet day") + ", not a fault.</p>";
+  }
+
   function csvFrom(filename, headers, rows) {
     window.GuidnicPortal.downloadCSV(filename, headers, rows);
   }
@@ -261,7 +347,7 @@
     { id: "revenue", label: "Revenue", href: "/portal/revenue.html" },
     { id: "apps", label: "Apps", href: "/portal/apps.html" },
     { id: "social", label: "Social", href: "/portal/social.html" },
-    { id: "marketing", label: "Marketing", href: "/portal/marketing.html" },
+    { id: "website", label: "Website", href: "/portal/website.html" },
     { id: "mtw", label: "Made That Way", href: "/portal/made-that-way.html", execOnly: true },
     { id: "reports", label: "Reports", href: "/portal/reports.html" },
     { id: "settings", label: "Settings", href: "/portal/settings.html" }
@@ -272,7 +358,7 @@
       return !item.execOnly || window.GuidnicPortal.isExec(user);
     }).map(function (item) {
       var active = page === item.id || (page === "app" && item.id === "apps");
-      return '<a class="' + (active ? "active" : "") + '" href="' + item.href + '">' + item.label + "</a>";
+      return '<a class="' + (active ? "active" : "") + '"' + (active ? ' aria-current="page"' : "") + ' data-nav="' + item.href + '" href="' + item.href + '">' + item.label + "</a>";
     }).join("");
   }
 
@@ -281,7 +367,7 @@
     var role = (P.config.ROLES && P.config.ROLES[user.role]) || { label: user.role, color: "#f2a51f" };
     var name = user.full_name || user.email || "Signed in";
     return '<header class="portal-header"><div class="portal-header-inner">' +
-      '<a class="brand" href="/portal/home.html"><img class="brand-logo" src="/assets/logo.svg" alt="" width="30" height="30">Guidnic Portal</a>' +
+      '<a class="brand" data-nav="/portal/home.html" href="/portal/home.html"><img class="brand-logo" src="/assets/logo.svg" alt="" width="30" height="30">Guidnic Portal</a>' +
       '<nav class="portal-nav" aria-label="Portal">' +
       navLinks(user, page) +
       "</nav>" +
@@ -292,11 +378,31 @@
       "</div></div></header>";
   }
 
-  function filterBar(filters, apps, hideApp) {
+  // Only the filters that change something on that page.
+  var FILTERS = {
+    home: ["range", "compare", "app"],
+    revenue: ["range", "compare", "app"],
+    website: ["range", "compare", "app"],
+    app: ["range", "compare"],
+    social: ["range", "compare"],
+    mtw: ["range", "compare"],
+    apps: ["range"],
+    reports: ["app"]
+  };
+
+  function filterBar(filters, apps, page) {
     var P = window.GuidnicPortal;
     var today = P.todayET ? P.todayET() : "";
-    return '<div class="portal-filterbar"><div class="portal-wrap filterbar-inner">' +
-      '<div class="seg-control" id="rangeControl" role="group" aria-label="Date range">' +
+    var show = FILTERS[page] || [];
+    if (page === "app") {
+      var tab = new URLSearchParams(window.location.search).get("tab");
+      if (tab === "reports") return "";
+      if (tab === "retention" || tab === "game") show = ["range"];
+    }
+    if (!show.length) return "";
+    function has(name) { return show.indexOf(name) !== -1; }
+    return '<div class="portal-filterbar"><div class="portal-wrap"><div class="filterbar-inner">' +
+      (!has("range") ? "" : '<div class="seg-control" id="rangeControl" role="group" aria-label="Date range">' +
       ["7", "30", "90"].map(function (n) {
         return '<button type="button" data-range="' + n + '"' + (filters.range === n ? ' class="active"' : "") + ">" + n + "D</button>";
       }).join("") +
@@ -305,17 +411,17 @@
       '<div class="custom-range"' + (filters.range === "custom" ? "" : ' hidden') + ">" +
       '<input class="p-input" id="filterFrom" type="date" value="' + esc(filters.from) + '" aria-label="From">' +
       '<input class="p-input" id="filterTo" type="date" value="' + esc(filters.to || today) + '" aria-label="To">' +
-      "</div>" +
-      '<label class="filter-label">Compare <select class="p-select" id="filterCompare">' +
-      '<option value="prev"' + (filters.compare !== "off" ? " selected" : "") + ">Previous period</option>" +
-      '<option value="off"' + (filters.compare === "off" ? " selected" : "") + ">Off</option></select></label>" +
-      (hideApp ? "" : ('<label class="filter-label">App <select class="p-select" id="filterApp">' +
+      "</div>") +
+      (!has("compare") ? "" : '<label class="filter-label"><span>Compare</span> <select class="p-select" id="filterCompare" aria-label="Compare with">' +
+      '<option value="prev"' + (filters.compare !== "off" ? " selected" : "") + ">vs previous period</option>" +
+      '<option value="off"' + (filters.compare === "off" ? " selected" : "") + ">No comparison</option></select></label>") +
+      (!has("app") ? "" : ('<label class="filter-label"><span>App</span> <select class="p-select" id="filterApp" aria-label="App">' +
       '<option value="all"' + (filters.app === "all" ? " selected" : "") + ">All apps</option>" +
       (apps || []).map(function (a) {
         return '<option value="' + esc(a.slug) + '"' + (filters.app === a.slug ? " selected" : "") + ">" + esc(a.name) + "</option>";
       }).join("") +
       "</select></label>")) +
-      "</div></div>";
+      "</div></div></div>";
   }
 
   function boot(opts) {
@@ -329,7 +435,7 @@
     }
 
     if (window.__supabaseFailed) {
-      fail("The database client failed to load, so this page cannot read Supabase.");
+      fail("This page could not connect to the database. Refresh to try again.");
       return;
     }
 
@@ -349,12 +455,22 @@
           filters.app = "all";
         }
         mount.innerHTML = headerHtml(user, opts.page) +
-          (opts.page === "settings" ? "" : filterBar(filters, apps, opts.page === "social" || opts.page === "mtw")) +
+          filterBar(filters, apps, opts.page) +
           '<div class="portal-wrap" id="bannerSlot"></div>' +
           '<main class="portal-main"><div class="portal-wrap" id="pageRoot">Loading…</div></main>' +
           '<footer class="site-footer"><div class="wrap"><span>© ' + new Date().getFullYear() + " Guidnic LLC</span>" +
           '<span><a href="/">Guidnic Home</a><a href="/portal/home.html">Portal</a></span></div></footer>';
 
+        updateNavLinks(filters, opts.page);
+        // Links inside the page keep the filters too.
+        mount.addEventListener("click", function (e) {
+          var a = e.target.closest ? e.target.closest('a[href^="/portal/"]') : null;
+          if (!a) return;
+          var url = new URL(a.href);
+          if (url.pathname === "/portal/login.html" || url.searchParams.has("range")) return;
+          filterQuery(filters, opts.page === "app").forEach(function (value, key) { if (!url.searchParams.has(key)) url.searchParams.set(key, value); });
+          a.setAttribute("href", url.pathname + url.search + url.hash);
+        }, true);
         document.getElementById("portalSignOut").addEventListener("click", function () {
           P.signOut().then(function () { window.location.href = "/portal/login.html"; });
         });
@@ -366,6 +482,7 @@
         function applyFilters(next) {
           filters = next;
           writeFilters(filters);
+          updateNavLinks(filters, opts.page);
           document.querySelectorAll("#rangeControl button").forEach(function (b) {
             b.classList.toggle("active", b.getAttribute("data-range") === filters.range);
           });
@@ -376,7 +493,8 @@
         }
 
         if (opts.page !== "settings") {
-          document.getElementById("rangeControl").addEventListener("click", function (e) {
+          var rangeEl = document.getElementById("rangeControl");
+          if (rangeEl) rangeEl.addEventListener("click", function (e) {
             var btn = e.target.closest("button[data-range]");
             if (!btn) return;
             filters.range = btn.getAttribute("data-range");
@@ -387,15 +505,14 @@
             applyFilters(filters);
           });
           var appSel = document.getElementById("filterApp");
-          if (appSel && opts.page !== "app") {
+          if (appSel) {
             appSel.addEventListener("change", function () {
               filters.app = appSel.value;
               applyFilters(filters);
             });
-          } else if (appSel) {
-            appSel.closest("label").style.display = "none";
           }
-          document.getElementById("filterCompare").addEventListener("change", function (e) {
+          var compareEl = document.getElementById("filterCompare");
+          if (compareEl) compareEl.addEventListener("change", function (e) {
             filters.compare = e.target.value;
             applyFilters(filters);
           });
@@ -422,7 +539,7 @@
           var jobs = [];
           var wantAnalytics = opts.analytics !== false && opts.page !== "settings" && opts.page !== "reports";
           jobs.push(wantAnalytics ? P.fetchAnalytics(user, analyticsOpts(filters)) : Promise.resolve(null));
-          jobs.push(opts.page === "reports" || opts.hideHealth ? Promise.resolve(null) : P.fetchSyncHealth(user).catch(function () { return null; }));
+          jobs.push(opts.hideHealth ? Promise.resolve(null) : P.fetchSyncHealth(user).catch(function () { return null; }));
           jobs.push(M && M.loadAppleRatings ? M.loadAppleRatings() : Promise.resolve(null));
           Promise.all(jobs).then(function (pair) {
             var data = pair[0];
@@ -445,10 +562,16 @@
               kpi: kpi,
               card: card,
               chartBox: chartBox,
+              chartPair: chartPair,
+              fmtDay: fmtDay,
+              dayLabels: dayLabels,
+              countryName: countryName,
+              appHref: function (slug) { return appHref(slug, filters); },
+              link: function (path, hash) { return path + "?" + filterQuery(filters, opts.page === "app").toString() + (hash || ""); },
               mountChart: mountChart,
               lineOrBar: lineOrBar,
               statusPill: statusPill,
-              deltaHtml: deltaHtml,
+              deltaHtml: function (pct) { return filters.compare === "off" ? "" : deltaHtml(pct); },
               spark: spark,
               fmtWhen: fmtWhen,
               sortableTable: sortableTable,
@@ -477,8 +600,10 @@
               filters: currentFilters(), apps: P.getAuthorizedApps(user),
               catalog: P.getCatalog ? P.getCatalog(user) : P.getAuthorizedApps(user),
               data: null, health: health,
-              esc: esc, empty: empty, awaiting: awaiting, kpi: kpi, card: card, chartBox: chartBox,
-              mountChart: mountChart, lineOrBar: lineOrBar, statusPill: statusPill, deltaHtml: deltaHtml,
+              esc: esc, empty: empty, awaiting: awaiting, kpi: kpi, card: card, chartBox: chartBox, fmtDay: fmtDay, dayLabels: dayLabels, countryName: countryName,
+              appHref: function (slug) { return appHref(slug, filters); },
+              link: function (path, hash) { return path + "?" + filterQuery(filters).toString() + (hash || ""); },
+              mountChart: mountChart, lineOrBar: lineOrBar, statusPill: statusPill, deltaHtml: function (pct) { return filters.compare === "off" ? "" : deltaHtml(pct); },
               spark: spark, fmtWhen: fmtWhen, sortableTable: sortableTable, bindTable: bindTable,
               csvFrom: csvFrom, filterRows: filterRows, reload: draw, V: V
             });
@@ -495,6 +620,9 @@
   window.GuidnicPortalUI = {
     boot: boot,
     safeSearch: safeSearch,
+    fmtDay: fmtDay,
+    appCell: appCell,
+    blankDaysNote: blankDaysNote,
     esc: esc,
     empty: empty,
     awaiting: awaiting,
