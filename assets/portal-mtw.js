@@ -438,6 +438,7 @@
     var next = window.GuidnicGoals.closest(goals);
 
     ctx.root.innerHTML = hero(ctx, TABS[0]) +
+      '<div id="socialToday"></div>' +
       '<div class="kpi-grid">' +
         ctx.kpi({ label: "Total followers", value: int(sums.followers), sub: signed(sums.followersGained) + " in this range", spark: ctx.spark(combined("followers")) }) +
         todayTile(ctx, live.map(function (a) { return { rows: a.rows, key: "views_total" }; })) +
@@ -456,6 +457,7 @@
       ctx.card("Which topics win", "Every topic with its views on all platforms added up, all time. Views a day is fairer to new topics. Click a column to sort.", records.length ? '<div id="mtwTop">' + ctx.sortableTable(headers, records) + "</div>" : ctx.empty("No public posts yet", "Each one shows up here within an hour of going live.", null)) +
       window.GuidnicGoals.overview(ctx, goals) +
       '<p class="p-card-sub">Each platform counts a view its own way, and one person can follow on more than one, so read the totals as a guide. YouTube does not share its share count with the portal.</p>';
+    window.GuidnicToday.fill(ctx, document.getElementById("socialToday"), ["mtw"]);
     if (records.length) ctx.bindTable(document.getElementById("mtwTop"), headers, records);
     wire(ctx, TABS[0]);
 

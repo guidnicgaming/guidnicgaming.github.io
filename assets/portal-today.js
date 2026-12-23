@@ -1,4 +1,4 @@
-/* Social views for today (Eastern), whatever the date filter says. Used by Home and Social.
+/* Social views for today (Eastern), whatever the date filter says. Used by Home, Social and Made That Way.
  * Guidnic and Made That Way are shown side by side and never added together. */
 (function () {
   var GUIDNIC = [
@@ -87,7 +87,7 @@
       var mine = GUIDNIC.filter(function (x) { return !x.tabOnly && P[x.access](user); });
       if (mine.length) groups.push({ name: "Guidnic", href: brands.length > 1 ? ctx.link("/portal/social.html") : "", items: mine });
     }
-    if (brands.indexOf("mtw") >= 0 && P.isExec(user)) groups.push({ name: "Made That Way On Purpose", href: "/portal/made-that-way.html", items: MTW });
+    if (brands.indexOf("mtw") >= 0 && P.isExec(user)) groups.push({ name: "Made That Way On Purpose", href: brands.length > 1 ? "/portal/made-that-way.html" : "", items: MTW });
     if (!slot || !groups.length) return;
     slot.innerHTML = '<p class="p-card-sub">Loading today\'s social views…</p>';
     Promise.all(groups.map(function (g) {
