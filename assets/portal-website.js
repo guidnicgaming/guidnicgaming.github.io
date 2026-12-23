@@ -9,14 +9,15 @@
       var before = M.siteTotals(data.siteDailyPrev, ctx.filters.app);
       var app = one ? P.appBySlug(ctx.filters.app) : null;
       if (!site.sessions && !site.pageviews) {
-        ctx.root.innerHTML = ctx.card("Website visits", "", ctx.empty("No visits", app ? "Nobody opened the " + app.name + " page on these dates." : (P.seesAllMetrics(ctx.user) ? "Nobody visited guidnic.com on these dates." : "Nobody opened your apps' pages on these dates."), null)) + (one ? byApp(ctx, data) : "");
+        ctx.root.innerHTML = '<div id="siteToday"></div>' + ctx.card("Website visits", "", ctx.empty("No visits", app ? "Nobody opened the " + app.name + " page on these dates." : (P.seesAllMetrics(ctx.user) ? "Nobody visited guidnic.com on these dates." : "Nobody opened your apps' pages on these dates."), null)) + (one ? byApp(ctx, data) : "");
+        window.GuidnicToday.fillSite(ctx, document.getElementById("siteToday"));
         return;
       }
       function tile(label, now, was, text, sub) {
         return ctx.kpi({ label: label, value: text, sub: sub, deltaHtml: ctx.deltaHtml(M.delta(now, was)) });
       }
       var hasCountries = Object.keys(site.countries).length > 0;
-      ctx.root.innerHTML = '<div class="kpi-grid">' +
+      ctx.root.innerHTML = '<div id="siteToday"></div><div class="kpi-grid">' +
           tile("Visits", site.sessions, before.sessions, P.fmtInt(site.sessions), app ? "To the " + ctx.esc(app.name) + " page" : P.seesAllMetrics(ctx.user) ? "To guidnic.com" : "To your apps' pages") +
           tile("Pages viewed", site.pageviews, before.pageviews, P.fmtInt(site.pageviews), "All pages opened") +
           tile("App Store clicks", site.clicks, before.clicks, P.fmtInt(site.clicks), "From the website") +
@@ -27,6 +28,7 @@
         (hasCountries ? '<div class="p-card col-5"><div class="p-card-head"><div><h2>Where visitors are</h2><p class="p-card-sub">Visits by country, when we can tell.</p></div></div>' + bars(ctx, named(ctx, site.countries)) + "</div>" : "") +
         "</div>";
       bindApps(ctx);
+      window.GuidnicToday.fillSite(ctx, document.getElementById("siteToday"));
 
       var dates = (data.window && data.window.dates) || [], byDay = {};
       (data.siteDaily || []).forEach(function (r) { byDay[r.metric_date] = r; });

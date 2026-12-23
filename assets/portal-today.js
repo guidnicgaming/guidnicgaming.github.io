@@ -1,5 +1,6 @@
 /* Social views for today (Eastern), whatever the date filter says. Used by Home, Social and Made That Way.
- * Guidnic and Made That Way are shown side by side and never added together. */
+ * Guidnic and Made That Way are shown side by side and never added together.
+ * fillSite does the same for page views on guidnic.com, for the Website page. */
 (function () {
   var GUIDNIC = [
     { id: "youtube", label: "YouTube", table: "yt_channel_daily_metrics", access: "canAccessYouTube" },
@@ -114,5 +115,52 @@
     });
   }
 
-  window.GuidnicToday = { fill: fill, tile: tile, fillTile: fillTile };
+  // Rows from site_events_daily, which counts live. No row means nobody visited, so that is a real zero.
+  function readSite(ctx) {
+    if (ctx.P.localFixture) {
+      var rows = [];
+      [0, 1].forEach(function (n) {
+        rows.push({ day_et: daysAgo(ctx, n), app_slug: null, is_total: false, pageviews: 30 + n * 6, sessions: 20, appstore_clicks: 1 });
+        ctx.P.getAuthorizedApps(ctx.user).slice(0, 3).forEach(function (app, i) {
+          rows.push({ day_et: daysAgo(ctx, n), app_slug: app.slug, is_total: false, pageviews: 9 - i * 2 + n, sessions: 4, appstore_clicks: 1 });
+        });
+      });
+      return Promise.resolve(rows);
+    }
+    return ctx.P.getClient().then(function (sb) {
+      return sb.from("site_events_daily").select("day_et, app_slug, pageviews, is_total").gte("day_et", daysAgo(ctx, 1)).lte("day_et", daysAgo(ctx, 0));
+    }).then(function (res) {
+      if (res.error) throw res.error;
+      return res.data || [];
+    });
+  }
+
+  function fillSite(ctx, slot) {
+    if (!slot) return;
+    var P = ctx.P, all = P.seesAllMetrics(ctx.user), today = daysAgo(ctx, 0);
+    slot.innerHTML = '<p class="p-card-sub">Loading today\'s website views…</p>';
+    readSite(ctx).then(function (rows) {
+      var pages = {}, sum = { today: 0, yesterday: 0 };
+      rows.forEach(function (r) {
+        if (r.is_total || !P.canAccessApp(ctx.user, r.app_slug)) return;
+        var key = r.app_slug || "", day = r.day_et === today ? "today" : "yesterday", views = Number(r.pageviews || 0);
+        if (!pages[key]) pages[key] = { today: 0, yesterday: 0 };
+        pages[key][day] += views;
+        sum[day] += views;
+      });
+      function cells(x) { return '<td class="num">' + P.fmtInt(x.today) + '</td><td class="num">' + P.fmtInt(x.yesterday) + "</td>"; }
+      var keys = Object.keys(pages).sort(function (a, b) { return pages[b].today - pages[a].today || pages[b].yesterday - pages[a].yesterday; });
+      slot.innerHTML = '<div class="panel-grid"><div class="p-card col-12"><div class="p-card-head"><div><h2>' + (all ? "guidnic.com" : "Your apps' pages") + '</h2><p class="p-card-sub">Website views today</p></div></div>' +
+        '<div class="kpi-value">' + P.fmtInt(sum.today) + "</div>" +
+        '<div class="table-scroll"><table class="p-table"><thead><tr><th>Page</th><th class="num">Today so far</th><th class="num">Yesterday</th></tr></thead><tbody>' +
+        keys.map(function (k) {
+          var app = k && P.appBySlug(k);
+          return "<tr><td>" + ctx.esc(k ? (app ? app.name : k.replace(/-/g, " ").replace(/\b\w/g, function (c) { return c.toUpperCase(); })) : "Home and other pages") + "</td>" + cells(pages[k]) + "</tr>";
+        }).join("") +
+        '</tbody><tfoot style="font-weight:700"><tr><td>Total</td>' + cells(sum) + "</tr></tfoot></table></div>" +
+        '<p class="p-card-sub">Pages opened, Eastern time. Team devices are not counted.</p></div></div>';
+    }).catch(function () { slot.innerHTML = '<p class="p-card-sub">Could not load today\'s website views.</p>'; });
+  }
+
+  window.GuidnicToday = { fill: fill, tile: tile, fillTile: fillTile, fillSite: fillSite };
 })();
