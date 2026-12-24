@@ -1,19 +1,41 @@
 {
-  "fetched_at": "2026-12-24T06:46:16.430Z",
+  "fetched_at": "2026-12-24T12:41:19.506Z",
   "apps": {
     "6842313468": {
       "name": "Cubed Loose Ends",
       "avg_rating": 5,
       "rating_count": 3,
-      "review_count": 0,
-      "reviews": [],
+      "review_count": 3,
+      "reviews": [
+        {
+          "author": "Roni3331",
+          "rating": 5,
+          "title": "Fun game",
+          "content": "Good game to play",
+          "updated": "2026-12-13T09:46:25-07:00"
+        },
+        {
+          "author": "Lele_sag",
+          "rating": 5,
+          "title": "Fun fun fun",
+          "content": "This is exactly the type of game that I can keep coming back to over and over again.",
+          "updated": "2026-12-10T09:39:45-07:00"
+        },
+        {
+          "author": "XxSnoopyxX",
+          "rating": 5,
+          "title": "Nice calm and relaxing. Challenging at times",
+          "content": "This game is really fun and relaxing. Great add ons and fun levels. Me and my family have been challenging each other’s times on dailies and hard levels.",
+          "updated": "2026-12-08T08:38:28-07:00"
+        }
+      ],
       "slug": "cubed-loose-ends",
       "store_url": "https://apps.apple.com/us/app/cubed-loose-ends-3d-puzzle/id6842313468"
     },
     "6843211545": {
       "name": "Kingsmoor",
       "avg_rating": 5,
-      "rating_count": 2,
+      "rating_count": 3,
       "review_count": 2,
       "reviews": [
         {
