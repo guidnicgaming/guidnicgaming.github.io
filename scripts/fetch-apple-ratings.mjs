@@ -3,7 +3,9 @@
  * No dependencies. Run: node scripts/fetch-apple-ratings.mjs
  *
  * A failed lookup or review feed keeps that app's previous entry so a
- * transient Apple error does not wipe the committed snapshot.
+ * transient Apple error does not wipe the committed snapshot. Apple's review
+ * feed also often answers normally but with no reviews in it, so an empty feed
+ * keeps the saved reviews while the app still has ratings.
  */
 import { readFile, writeFile, mkdir } from "node:fs/promises";
 import { dirname, join } from "node:path";
@@ -122,12 +124,19 @@ export async function fetchApp(app) {
   return snapshot;
 }
 
+/** New ratings, but the saved reviews when Apple's feed came back empty. */
+export function keepReviews(fresh, old) {
+  if (fresh.reviews.length || !fresh.rating_count) return fresh;
+  if (!old || !old.reviews || !old.reviews.length) return fresh;
+  return { ...fresh, review_count: old.reviews.length, reviews: old.reviews };
+}
+
 export async function buildSnapshot(apps, previous, fetchOne) {
   const prior = (previous && previous.apps) || {};
   const next = {};
   for (const app of apps) {
     try {
-      next[app.id] = await fetchOne(app);
+      next[app.id] = keepReviews(await fetchOne(app), prior[app.id]);
     } catch (err) {
       if (prior[app.id]) {
         next[app.id] = prior[app.id];
@@ -190,6 +199,17 @@ function selfTest() {
   if (list.length !== 1 || list[0].title !== "T") throw new Error("array entry kept the app stub or dropped the review");
   if (reviewEntries({}).length !== 0 || reviewEntries(null).length !== 0) {
     throw new Error("missing entry should yield no reviews");
+  }
+  const old = { rating_count: 2, review_count: 1, reviews: [{ title: "Old" }] };
+  const emptied = keepReviews({ avg_rating: 4.5, rating_count: 4, review_count: 0, reviews: [] }, old);
+  if (emptied.reviews.length !== 1 || emptied.review_count !== 1 || emptied.rating_count !== 4 || emptied.avg_rating !== 4.5) {
+    throw new Error("empty feed wiped saved reviews or blocked new ratings");
+  }
+  if (keepReviews({ rating_count: 3, review_count: 1, reviews: [{ title: "New" }] }, old).reviews[0].title !== "New") {
+    throw new Error("new reviews did not replace saved ones");
+  }
+  if (keepReviews({ rating_count: 0, review_count: 0, reviews: [] }, old).reviews.length !== 0) {
+    throw new Error("reviews kept for an app with no ratings");
   }
   return buildSnapshot(
     [
