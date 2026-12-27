@@ -349,6 +349,7 @@
     { id: "social", label: "Guidnic", href: "/portal/social.html" },
     { id: "website", label: "Website", href: "/portal/website.html" },
     { id: "mtw", label: "Made That Way", href: "/portal/made-that-way.html", execOnly: true },
+    { id: "tla", label: "They Loved Anyway", href: "/portal/they-loved-anyway.html", execOnly: true },
     { id: "reports", label: "Reports", href: "/portal/reports.html" },
     { id: "settings", label: "Settings", href: "/portal/settings.html" }
   ];
@@ -386,6 +387,7 @@
     app: ["range", "compare"],
     social: ["range", "compare"],
     mtw: ["range", "compare"],
+    tla: ["range", "compare"],
     apps: ["range"],
     reports: ["app"]
   };

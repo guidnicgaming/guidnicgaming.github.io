@@ -1,4 +1,4 @@
-/* The "Month, week, day" tab on Social and Made That Way. Each page passes in only its own accounts, so the two are never added together.
+/* The "Month, week, day" tab on Social and the channel pages. Each page passes in only its own accounts, so the two are never added together.
  * The address holds what is open (#zoom/week/2026-12-21), so Back and reload work. Weeks run Monday to Sunday, Eastern time. */
 (function () {
   var LEVELS = [["month", "Month"], ["week", "Week"], ["day", "Day"]];

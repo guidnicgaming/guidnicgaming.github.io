@@ -1782,6 +1782,9 @@
       if (user && isExec(user)) {
         specs.push({ id: "mtw-youtube", label: "Made That Way: YouTube", table: "mtw_channel_daily" });
         specs.push({ id: "mtw-social", label: "Made That Way: TikTok, Instagram, Facebook", table: "mtw_social_daily" });
+        specs.push({ id: "tla-youtube", label: "They Loved Anyway: YouTube", table: "tla_channel_daily" });
+        // Not raised on Home until its first numbers arrive.
+        specs.push({ id: "tla-social", label: "They Loved Anyway: TikTok, Instagram, Facebook", table: "tla_social_daily", optionalUntilConnected: true });
       }
       var sources = [];
       for (var i = 0; i < specs.length; i++) {
@@ -1797,7 +1800,7 @@
         sources.push({
           id: spec.id,
           label: spec.label,
-          optional: !!spec.optional,
+          optional: !!spec.optional || (!!spec.optionalUntilConnected && !row),
           at: at,
           ok: !res.error && !!row,
           stale: ageH != null && ageH > 36,

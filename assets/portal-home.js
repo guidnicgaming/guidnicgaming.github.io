@@ -124,7 +124,7 @@
         paint();
       });
       ctx.bindTable(root);
-      window.GuidnicToday.fill(ctx, document.getElementById("socialToday"), ["guidnic", "mtw"]);
+      window.GuidnicToday.fill(ctx, document.getElementById("socialToday"), ["guidnic", "mtw", "tla"]);
     }
   });
 

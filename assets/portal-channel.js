@@ -1,22 +1,30 @@
-/* "Made That Way On Purpose": YouTube, TikTok, Instagram and Facebook. Own tables, own syncs, own page.
- * Home shows today's views in their own panel (portal-today.js), never added to Guidnic's. Otherwise nothing here is read elsewhere, and this page reads no Guidnic numbers. */
+/* One page per video channel outside Guidnic: YouTube, TikTok, Instagram and Facebook.
+ * The page picks its channel with <body data-channel="mtw">. Each channel has its own tables (mtw_*, tla_*) and its own syncs (sync-mtw-*, sync-tla-*).
+ * Home shows today's views in a panel per channel (portal-today.js), never added together. Otherwise nothing here is read elsewhere, and this page reads no Guidnic numbers. */
 (function () {
-  var CHANNEL_URL = "https://www.youtube.com/@madethatwayonpurpose";
-  var HANDLE = "@madethatwayonpurpose";
+  // plan: shown when an account goes quiet; leave it out if the channel has no daily schedule.
+  // stories: posts carry the couple they are about (the topic column), because titles differ on every platform.
+  var CHANNELS = {
+    mtw: { name: "Made That Way On Purpose", handle: "madethatwayonpurpose", plan: "The plan is one Short every day at 12 PM Eastern." },
+    tla: { name: "They Loved Anyway", handle: "theylovedanyway", stories: true }
+  };
+  var ID = document.body.getAttribute("data-channel"), CHANNEL = CHANNELS[ID];
+  var CHANNEL_URL = "https://www.youtube.com/@" + CHANNEL.handle;
+  var HANDLE = "@" + CHANNEL.handle;
   var TABS = [
     { id: "overview", label: "All accounts" },
     { id: "zoom", label: "Month, week, day" },
     { id: "youtube", label: "YouTube", url: CHANNEL_URL, followerLabel: "Subscribers" },
-    { id: "tiktok", label: "TikTok", url: "https://www.tiktok.com/@madethatwayonpurpose", followerLabel: "Followers", note: "TikTok does not share saves or watch time with the portal. Those are in TikTok Studio." },
-    { id: "instagram", label: "Instagram", url: "https://www.instagram.com/madethatwayonpurpose/", followerLabel: "Followers", saves: true },
-    { id: "facebook", label: "Facebook", url: "https://www.facebook.com/madethatwayonpurpose", followerLabel: "Followers" }
+    { id: "tiktok", label: "TikTok", url: "https://www.tiktok.com/@" + CHANNEL.handle, followerLabel: "Followers", note: "TikTok does not share saves or watch time with the portal. Those are in TikTok Studio." },
+    { id: "instagram", label: "Instagram", url: "https://www.instagram.com/" + CHANNEL.handle + "/", followerLabel: "Followers", saves: true },
+    { id: "facebook", label: "Facebook", url: "https://www.facebook.com/" + CHANNEL.handle, followerLabel: "Followers" }
   ];
   // The four platforms, without the two tabs that show them together.
   var PLATFORMS = TABS.slice(2);
   var notice = null;
 
   window.GuidnicPortalUI.boot({
-    page: "mtw",
+    page: ID,
     charts: true,
     analytics: false,
     hideHealth: true,
@@ -39,9 +47,9 @@
           else paintSocial(ctx, d, tab);
         }
         show();
-        if (window.__mtwHash) window.removeEventListener("hashchange", window.__mtwHash);
-        window.__mtwHash = function () { notice = null; show(); };
-        window.addEventListener("hashchange", window.__mtwHash);
+        if (window.__channelHash) window.removeEventListener("hashchange", window.__channelHash);
+        window.__channelHash = function () { notice = null; show(); };
+        window.addEventListener("hashchange", window.__channelHash);
       }).catch(function (err) {
         ctx.root.innerHTML = hero(ctx, currentTab()) + ctx.empty("Could not load this channel", (err && err.message) || "Try refreshing the page.", null);
       });
@@ -71,8 +79,8 @@
         if ((res.data || []).length < page) return out;
       }
     }
-    var pair = await Promise.all([all("mtw_channel_daily", "metric_date"), all("mtw_video_metrics", "published_at"),
-      all("mtw_social_daily", "metric_date"), all("mtw_social_posts", "published_at"), all("mtw_social_status", "platform")]);
+    var pair = await Promise.all([all(ID + "_channel_daily", "metric_date"), all(ID + "_video_metrics", "published_at"),
+      all(ID + "_social_daily", "metric_date"), all(ID + "_social_posts", "published_at"), all(ID + "_social_status", "platform")]);
     return { days: pair[0], videos: pair[1], socialDays: pair[2], posts: pair[3], status: pair[4] };
   }
 
@@ -129,13 +137,13 @@
   }
 
   function hero(ctx, tab) {
-    var bar = '<div class="lens-tabs" role="tablist" aria-label="Made That Way accounts">' + TABS.map(function (t) {
+    var bar = '<div class="lens-tabs" role="tablist" aria-label="' + CHANNEL.name + ' accounts">' + TABS.map(function (t) {
       return '<a class="lens-tab' + (t === tab ? " active" : "") + '" role="tab" aria-selected="' + (t === tab) + '" href="#' + t.id + '">' + t.label + "</a>";
     }).join("") + "</div>";
-    return bar + '<div class="app-hero"><div><p class="eyebrow">' + (tab.url ? tab.label : "YouTube and socials") + '</p><h1>Made That Way On Purpose</h1>' +
+    return bar + '<div class="app-hero"><div><p class="eyebrow">' + (tab.url ? tab.label : "YouTube and socials") + '</p><h1>' + CHANNEL.name + "</h1>" +
       '<p>' + HANDLE + (tab.url ? ' · <a href="' + tab.url + '" target="_blank" rel="noopener">Open ' + (tab.id === "youtube" ? "channel" : "profile") + "</a>" : "") + ' · Counted separately from Guidnic</p></div>' +
-      (ctx.P.isCEO(ctx.user) ? '<div style="margin-left:auto"><button type="button" class="p-btn p-btn-amber p-btn-sm" id="mtwSync">Sync now</button></div>' : "") + "</div>" +
-      '<div id="mtwMsg" class="form-msg' + (notice ? " " + notice.kind : "") + '" role="status" aria-live="polite" style="margin:0 0 16px;' + (notice ? "" : "display:none") + '">' + (notice ? ctx.esc(notice.text) : "") + "</div>";
+      (ctx.P.isCEO(ctx.user) ? '<div style="margin-left:auto"><button type="button" class="p-btn p-btn-amber p-btn-sm" id="channelSync">Sync now</button></div>' : "") + "</div>" +
+      '<div id="channelMsg" class="form-msg' + (notice ? " " + notice.kind : "") + '" role="status" aria-live="polite" style="margin:0 0 16px;' + (notice ? "" : "display:none") + '">' + (notice ? ctx.esc(notice.text) : "") + "</div>";
   }
 
   // Today and yesterday, whatever the date filter says. lists = one { rows, key } per platform.
@@ -188,8 +196,8 @@
         tile("Comments", "comments_total", "Gained in this range") +
         ctx.kpi({ label: "Public videos", value: int(last.video_count), sub: "Scheduled videos are not counted until they go live" }) +
       "</div>" +
-      ctx.card("Daily views", "New views each day, Eastern time. Days without a sync are gaps.", ctx.chartBox("mtwViews")) +
-      ctx.card("Subscribers", "Running total at the end of each day.", ctx.chartBox("mtwSubs")) +
+      ctx.card("Daily views", "New views each day, Eastern time. Days without a sync are gaps.", ctx.chartBox("channelViews")) +
+      ctx.card("Subscribers", "Running total at the end of each day.", ctx.chartBox("channelSubs")) +
       window.GuidnicGoals.card(ctx, "youtube", goalNumbers(ctx, { days: days }, "youtube")) +
       ctx.card("Videos", "All-time numbers for every public video. Click a column to sort.", records.length ? ctx.sortableTable(headers, records) : ctx.empty("No public videos yet", "Each one shows up here within an hour of going live.", null)) +
       '<p class="p-card-sub">Last synced ' + esc(ctx.fmtWhen(last.updated_at)) + ". Syncs every hour. YouTube rounds public subscriber counts once a channel passes 1,000.</p>";
@@ -207,11 +215,11 @@
       // A day after a missed day would hold two days of views, so it stays a gap too (except day one, which starts at 0).
       return dates.map(function (d) { return byDay[d] && (byDay[addDays(d, -1)] || d === days[0].metric_date) ? gained(days, d, d, key) : null; });
     }
-    ctx.lineOrBar("mtwViews", labels, [
+    ctx.lineOrBar("channelViews", labels, [
       { label: "Shorts", data: series("shorts_views_total"), backgroundColor: "#14233a" },
       { label: "Long videos", data: series("long_views_total"), backgroundColor: "#f2a51f" }
     ], { type: "bar" });
-    ctx.lineOrBar("mtwSubs", labels, [
+    ctx.lineOrBar("channelSubs", labels, [
       { label: "Subscribers", data: dates.map(function (d) { return byDay[d] ? Number(byDay[d].subscribers_total) : null; }), borderColor: "#14233a", backgroundColor: "rgba(20,35,58,.12)", fill: true }
     ]);
   }
@@ -294,21 +302,21 @@
     return got.length ? got.reduce(function (n, v) { return n + Number(v); }, 0) : null;
   }
 
-  // Titles and captions all open with the same question on every platform, so the question is the topic.
-  function topicOf(title) {
-    var text = String(title || "").trim(), end = text.indexOf("?");
+  // The sync names the story where it can. Otherwise titles and captions open with the same question on every platform, so the question is the topic.
+  function topicOf(p) {
+    var text = String(p.topic || p.title || "").trim(), end = p.topic ? -1 : text.indexOf("?");
     return end > 0 ? text.slice(0, end + 1) : text;
   }
 
-  function topicKey(title) {
-    return topicOf(title).toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+  function topicKey(p) {
+    return topicOf(p).toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
   }
 
   function allPosts(d) {
     return d.videos.map(function (v) {
-      return { platform: "youtube", short: v.format === "short", title: v.title, url: v.video_url, views: v.views, likes: v.likes, seconds: v.duration_seconds, at: v.published_at };
+      return { platform: "youtube", short: v.format === "short", title: v.title, topic: v.topic, url: v.video_url, views: v.views, likes: v.likes, seconds: v.duration_seconds, at: v.published_at };
     }).concat(d.posts.map(function (p) {
-      return { platform: p.platform, short: true, title: p.title, url: p.post_url, views: p.views, likes: p.likes, seconds: p.duration_seconds, at: p.published_at };
+      return { platform: p.platform, short: true, title: p.title, topic: p.topic, url: p.post_url, views: p.views, likes: p.likes, seconds: p.duration_seconds, at: p.published_at };
     }));
   }
 
@@ -316,9 +324,9 @@
   function topicsOf(posts) {
     var map = {};
     posts.forEach(function (p) {
-      var key = topicKey(p.title);
+      var key = topicKey(p);
       if (!key) return;
-      var t = map[key] || (map[key] = { key: key, title: topicOf(p.title), on: {}, total: 0, likes: 0, first: p.at });
+      var t = map[key] || (map[key] = { key: key, title: topicOf(p), on: {}, total: 0, likes: 0, first: p.at });
       var slot = t.on[p.platform] || (t.on[p.platform] = { views: null, url: p.url });
       if (hasNumber(p.views)) {
         slot.views = (slot.views || 0) + Number(p.views);
@@ -333,6 +341,11 @@
       t.likeRate = t.total ? t.likes / t.total * 100 : null;
       return t;
     }).sort(function (a, b) { return b.total - a.total; });
+  }
+
+  // Clips cut from a long video are extras, not part of a daily plan. A story has a Short and a long film, and its Short goes everywhere.
+  function shouldBeEverywhere(posts) {
+    return posts[CHANNEL.stories ? "some" : "every"](function (p) { return p.short; });
   }
 
   // What this channel can act on: failed syncs, a daily Short that did not go out, TikTok's length rule, the AI label.
@@ -350,15 +363,14 @@
       var missing = topics.filter(function (x) {
         var age = now - Date.parse(x.first);
         return age > 3 * hour && age < 14 * 24 * hour && !x.on[t.id] &&
-          // Clips cut from a long video are extras, not part of the daily plan.
-          posts.filter(function (p) { return topicKey(p.title) === x.key; }).every(function (p) { return p.short; }) &&
+          shouldBeEverywhere(posts.filter(function (p) { return topicKey(p) === x.key; })) &&
           (t.id !== "youtube" || Object.keys(x.on).length > 1);
       });
       if (missing.length) {
         add(t.id, (missing.length === 1 ? "1 Short is" : missing.length + " Shorts are") + " not on " + t.label, missing.slice(0, 3).map(function (x) { return x.title; }).join(" ") + (missing.length > 3 ? " and more." : ""));
       } else {
         var newest = Math.max.apply(null, mine.map(function (p) { return Date.parse(p.at); }));
-        if (mine.length && now - newest > 30 * hour) add(t.id, "Nothing new on " + t.label + " for over a day", "The plan is one Short every day at 12 PM Eastern.");
+        if (CHANNEL.plan && mine.length && now - newest > 30 * hour) add(t.id, "Nothing new on " + t.label + " for over a day", CHANNEL.plan);
       }
       if (t.id === "tiktok" && mine.length && !mine.some(function (p) { return Number(p.seconds) >= 60; })) {
         add("tiktok", "TikTok can't pay for our videos yet", "Only videos of 1 minute or longer earn. None of our " + mine.length + " are that long.");
@@ -430,7 +442,7 @@
       all.map(function (a) { return row('<td><a href="#' + a.tab.id + '">' + a.tab.label + "</a></td>", a); }).join("") +
       '</tbody><tfoot style="font-weight:700">' + row("<td>All together</td>", sums) + "</tfoot></table></div>";
 
-    var headers = [{ label: "Topic" }].concat(PLATFORMS.map(function (t) { return { label: t.label, num: true }; }))
+    var headers = [{ label: CHANNEL.stories ? "Story" : "Topic" }].concat(PLATFORMS.map(function (t) { return { label: t.label, num: true }; }))
       .concat([{ label: "All views", num: true }, { label: "Views a day", num: true }, { label: "Likes per 100 views", num: true }]);
     function numCell(v, text) { return '<td class="num" data-sort="' + (hasNumber(v) ? v : -1) + '">' + text + "</td>"; }
     var records = topics.map(function (t) {
@@ -453,21 +465,21 @@
       "</div>" +
       '<div class="panel-grid">' +
         '<div class="p-card col-8"><div class="p-card-head"><div><h2>Every platform by day</h2><p class="p-card-sub">Eastern dates. Each platform\'s first day also holds everything from before it was connected.</p></div>' +
-        '<div class="seg-control" id="mtwMetric">' + [["views", "Views"], ["followers", "Followers"], ["likes", "Likes"]].map(function (m) {
+        '<div class="seg-control" id="channelMetric">' + [["views", "Views"], ["followers", "Followers"], ["likes", "Likes"]].map(function (m) {
           return '<button type="button" data-m="' + m[0] + '"' + (m[0] === overviewMetric ? ' class="active"' : "") + ">" + m[1] + "</button>";
-        }).join("") + "</div></div>" + ctx.chartBox("mtwAll", true) + "</div>" +
-        '<div class="p-card col-4"><div class="p-card-head"><div><h2>Needs attention</h2><p class="p-card-sub">Checked against the daily plan</p></div></div><div class="attention-list">' + warnings(ctx, all, posts, topics) + "</div></div>" +
+        }).join("") + "</div></div>" + ctx.chartBox("channelAll", true) + "</div>" +
+        '<div class="p-card col-4"><div class="p-card-head"><div><h2>Needs attention</h2><p class="p-card-sub">' + (CHANNEL.plan ? "Checked against the daily plan" : "Syncs and missing posts") + '</p></div></div><div class="attention-list">' + warnings(ctx, all, posts, topics) + "</div></div>" +
       "</div>" +
       ctx.card("Platform by platform", "Followers and posts are totals today. The rest was gained in this range. Open a platform for its full page.", platforms) +
-      ctx.card("Which topics win", "Every topic with its views on all platforms added up, all time. Views a day is fairer to new topics. Click a column to sort.", records.length ? '<div id="mtwTop">' + ctx.sortableTable(headers, records) + "</div>" : ctx.empty("No public posts yet", "Each one shows up here within an hour of going live.", null)) +
+      ctx.card(CHANNEL.stories ? "Which stories win" : "Which topics win", "Every " + (CHANNEL.stories ? "story" : "topic") + " with its views on all platforms added up, all time. Views a day is fairer to new ones. Click a column to sort.", records.length ? '<div id="channelTop">' + ctx.sortableTable(headers, records) + "</div>" : ctx.empty("No public posts yet", "Each one shows up here within an hour of going live.", null)) +
       window.GuidnicGoals.overview(ctx, goals) +
       '<p class="p-card-sub">Each platform counts a view its own way, and one person can follow on more than one, so read the totals as a guide. YouTube does not share its share count with the portal.</p>';
-    window.GuidnicToday.fill(ctx, document.getElementById("socialToday"), ["mtw"]);
-    if (records.length) ctx.bindTable(document.getElementById("mtwTop"), headers, records);
+    window.GuidnicToday.fill(ctx, document.getElementById("socialToday"), [ID]);
+    if (records.length) ctx.bindTable(document.getElementById("channelTop"), headers, records);
     wire(ctx, TABS[0]);
 
     function chart() {
-      var made = ctx.lineOrBar("mtwAll", ctx.dayLabels(dates), live.map(function (a) {
+      var made = ctx.lineOrBar("channelAll", ctx.dayLabels(dates), live.map(function (a) {
         return { label: a.tab.label, data: dailySeries(a.rows, columnFor(a.tab.id, overviewMetric), dates, overviewMetric === "followers"), backgroundColor: COLORS[a.tab.id] };
       }), { type: "bar" });
       if (!made) return;
@@ -476,11 +488,11 @@
       made.update();
     }
     chart();
-    document.getElementById("mtwMetric").addEventListener("click", function (e) {
+    document.getElementById("channelMetric").addEventListener("click", function (e) {
       var b = e.target.closest("button[data-m]");
       if (!b) return;
       overviewMetric = b.getAttribute("data-m");
-      document.querySelectorAll("#mtwMetric button").forEach(function (x) { x.classList.toggle("active", x === b); });
+      document.querySelectorAll("#channelMetric button").forEach(function (x) { x.classList.toggle("active", x === b); });
       chart();
     });
   }
@@ -542,8 +554,8 @@
         (tab.saves ? tile("Saves", "saves_total") : "") +
         ctx.kpi({ label: "Posts", value: int(last.post_count), sub: "Scheduled posts are not counted until they go live" }) +
       "</div>" +
-      ctx.card("Daily views", "New views each day, Eastern time. The first day also holds everything before the portal was connected.", ctx.chartBox("mtwSocialViews")) +
-      ctx.card("Followers", "Running total at the end of each day.", ctx.chartBox("mtwSocialFollowers")) +
+      ctx.card("Daily views", "New views each day, Eastern time. The first day also holds everything before the portal was connected.", ctx.chartBox("channelSocialViews")) +
+      ctx.card("Followers", "Running total at the end of each day.", ctx.chartBox("channelSocialFollowers")) +
       window.GuidnicGoals.card(ctx, tab.id, goalNumbers(ctx, d, tab.id)) +
       ctx.card("Posts", "All-time numbers for every public post. Click a column to sort.", records.length ? ctx.sortableTable(headers, records) : ctx.empty("No public posts yet", "Each one shows up here within an hour of going live.", null)) +
       '<p class="p-card-sub">Last synced ' + esc(ctx.fmtWhen(last.updated_at)) + ". Syncs every hour." + (tab.note ? " " + esc(tab.note) : "") + "</p>";
@@ -557,19 +569,19 @@
     days.forEach(function (x) { byDay[x.metric_date] = x; });
     for (var day = r.start; day <= r.end; day = addDays(day, 1)) dates.push(day);
     var labels = ctx.dayLabels(dates);
-    ctx.lineOrBar("mtwSocialViews", labels, [{ label: "Views", data: dates.map(function (x) {
+    ctx.lineOrBar("channelSocialViews", labels, [{ label: "Views", data: dates.map(function (x) {
       var before = byDay[addDays(x, -1)], first = x === days[0].metric_date;
       if (!byDay[x] || byDay[x].views_total === null || !first && (!before || before.views_total === null)) return null;
       return gained(days, x, x, "views_total");
     }), backgroundColor: "#14233a" }], { type: "bar" });
-    ctx.lineOrBar("mtwSocialFollowers", labels, [{ label: "Followers", data: dates.map(function (x) {
+    ctx.lineOrBar("channelSocialFollowers", labels, [{ label: "Followers", data: dates.map(function (x) {
       return byDay[x] ? Number(byDay[x].followers_total) : null;
     }), borderColor: "#14233a", backgroundColor: "rgba(20,35,58,.12)", fill: true }]);
   }
 
   // Each tab syncs only its own account; "All accounts" and "Month, week, day" sync the four together.
   function wire(ctx, tab) {
-    var btn = document.getElementById("mtwSync");
+    var btn = document.getElementById("channelSync");
     if (!btn) return;
     var everything = tab.id === "overview" || tab.id === "zoom";
     btn.addEventListener("click", function () {
@@ -582,10 +594,10 @@
         });
       }
       function youtube(sb) {
-        return call(sb, "sync-mtw-youtube", {}).then(function () { return []; }, function () { return ["YouTube could not sync."]; });
+        return call(sb, "sync-" + ID + "-youtube", {}).then(function () { return []; }, function () { return ["YouTube could not sync."]; });
       }
       function social(sb, sources) {
-        return call(sb, "sync-mtw-social", { sources: sources }).then(function (data) {
+        return call(sb, "sync-" + ID + "-social", { sources: sources }).then(function (data) {
           return (data.results || []).filter(function (x) { return x.state === "error" || x.state === "not_connected" && !everything; }).map(function (x) { return x.message; });
         }, function () { return ["The social accounts could not sync."]; });
       }

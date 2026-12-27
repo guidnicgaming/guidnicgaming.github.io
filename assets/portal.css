@@ -574,6 +574,13 @@
 .portal-nav a.nav-channel { color: #fde3a7; font-weight: 600; font-size: 13px; }
 .portal-nav a.nav-channel.active { color: #fff; background: rgba(242,165,31,.28); }
 .portal-header-tools { display: flex; align-items: center; gap: 8px; flex: none; }
+/* Nine links do not fit beside the logo and buttons: a wider header on big screens, a second row on the rest. */
+@media (min-width: 1400px) { .portal-header-inner { max-width: 1340px; } }
+@media (max-width: 1399px) {
+  .portal-header-inner { flex-wrap: wrap; row-gap: 6px; }
+  .portal-nav { order: 3; flex: 1 0 100%; margin: 0 -10px; }
+  .portal-header-tools { margin-left: auto; }
+}
 .portal-header .nav-user-pill { margin-left: 0; }
 .portal-filterbar { background: transparent; padding-top: 16px; }
 .filterbar-inner { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 10px 12px; }

@@ -1,5 +1,5 @@
-/* Social views for today (Eastern), whatever the date filter says. Used by Home, Social and Made That Way.
- * Guidnic and Made That Way are shown side by side and never added together.
+/* Social views for today (Eastern), whatever the date filter says. Used by Home, Social and the channel pages.
+ * Guidnic and each channel are shown side by side and never added together.
  * fillSite does the same for page views on guidnic.com, for the Website page. */
 (function () {
   var GUIDNIC = [
@@ -11,11 +11,14 @@
     { id: "reddit", label: "Reddit", table: "reddit_account_daily_metrics", tabOnly: true }
   ];
   // These tables hold running totals, so a day's views are that day minus the day before.
-  var MTW = [
-    { id: "youtube", label: "YouTube", table: "mtw_channel_daily", running: true },
-    { id: "tiktok", label: "TikTok", table: "mtw_social_daily", platform: "tiktok", running: true },
-    { id: "instagram", label: "Instagram", table: "mtw_social_daily", platform: "instagram", running: true },
-    { id: "facebook", label: "Facebook", table: "mtw_social_daily", platform: "facebook", running: true }
+  function channelItems(id) {
+    return [{ id: "youtube", label: "YouTube", table: id + "_channel_daily", running: true }].concat([["tiktok", "TikTok"], ["instagram", "Instagram"], ["facebook", "Facebook"]].map(function (p) {
+      return { id: p[0], label: p[1], table: id + "_social_daily", platform: p[0], running: true };
+    }));
+  }
+  var CHANNELS = [
+    { id: "mtw", name: "Made That Way On Purpose", href: "/portal/made-that-way.html" },
+    { id: "tla", name: "They Loved Anyway", href: "/portal/they-loved-anyway.html" }
   ];
 
   function known(v) { return v !== null && v !== undefined; }
@@ -64,7 +67,7 @@
     return got.length ? got.reduce(function (n, x) { return n + x[key]; }, 0) : null;
   }
 
-  function panel(ctx, name, href, list, wide) {
+  function panel(ctx, name, href, list, count) {
     var esc = ctx.esc;
     function text(v) { return known(v) ? ctx.P.fmtInt(v) : "—"; }
     function num(v) { return '<td class="num">' + text(v) + "</td>"; }
@@ -72,7 +75,7 @@
     var at = list.map(function (x) { return x.at; }).sort().pop();
     var waiting = names(function (x) { return !x.failed && !known(x.today); }), failed = names(function (x) { return x.failed; });
     var notes = (at ? "Updated " + ctx.fmtWhen(at) + ". " : "") + (waiting ? "No number for today yet: " + waiting + ". " : "") + (failed ? "Could not load: " + failed + "." : "");
-    return '<div class="p-card ' + (wide ? "col-12" : "col-6") + '"><div class="p-card-head"><div><h2>' + esc(name) + '</h2><p class="p-card-sub">Social views today</p></div>' +
+    return '<div class="p-card ' + (count === 1 ? "col-12" : count === 2 ? "col-6" : "col-4") + '"><div class="p-card-head"><div><h2>' + esc(name) + '</h2><p class="p-card-sub">Social views today</p></div>' +
       (href ? '<a class="p-btn p-btn-ghost p-btn-sm" href="' + esc(href) + '">Open</a>' : "") + "</div>" +
       '<div class="kpi-value">' + text(total(list, "today")) + "</div>" +
       '<div class="table-scroll"><table class="p-table"><thead><tr><th>Platform</th><th class="num">Today so far</th><th class="num">Yesterday</th></tr></thead><tbody>' +
@@ -81,21 +84,23 @@
       '<p class="p-card-sub">' + esc(notes) + "</p></div>";
   }
 
-  // brands: "guidnic", "mtw". Each person only gets the accounts they may see.
+  // brands: "guidnic", "mtw", "tla". Each person only gets the accounts they may see.
   function fill(ctx, slot, brands) {
     var P = ctx.P, user = ctx.user, groups = [];
     if (brands.indexOf("guidnic") >= 0) {
       var mine = GUIDNIC.filter(function (x) { return !x.tabOnly && P[x.access](user); });
       if (mine.length) groups.push({ name: "Guidnic", href: brands.length > 1 ? ctx.link("/portal/social.html") : "", items: mine });
     }
-    if (brands.indexOf("mtw") >= 0 && P.isExec(user)) groups.push({ name: "Made That Way On Purpose", href: brands.length > 1 ? "/portal/made-that-way.html" : "", items: MTW });
+    CHANNELS.forEach(function (c) {
+      if (brands.indexOf(c.id) >= 0 && P.isExec(user)) groups.push({ name: c.name, href: brands.length > 1 ? c.href : "", items: channelItems(c.id) });
+    });
     if (!slot || !groups.length) return;
     slot.innerHTML = '<p class="p-card-sub">Loading today\'s social views…</p>';
     Promise.all(groups.map(function (g) {
       return Promise.all(g.items.map(function (item) { return read(ctx, item); }));
     })).then(function (lists) {
       slot.innerHTML = '<div class="panel-grid">' + groups.map(function (g, i) {
-        return panel(ctx, g.name, g.href, lists[i].filter(function (x) { return !(x.item.hideEmpty && x.empty); }), groups.length === 1);
+        return panel(ctx, g.name, g.href, lists[i].filter(function (x) { return !(x.item.hideEmpty && x.empty); }), groups.length);
       }).join("") + "</div>";
     });
   }

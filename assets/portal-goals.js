@@ -1,4 +1,4 @@
-/* "Road to getting paid": what each platform asks for before it pays, for Guidnic (Social) and Made That Way.
+/* "Road to getting paid": what each platform asks for before it pays, for Guidnic (Social) and the channel pages.
  * Shared rules only. Each page passes in its own numbers, so the two brands are never mixed.
  * Rules read on the platforms' own help pages on CHECKED; re-check them before applying. */
 (function () {
