@@ -18,16 +18,17 @@
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"VideoGame","name":"Brass Bookmark: Cozy Sudoku","url":"https://guidnic.com/brass-bookmark/play/","description":"Free cozy Sudoku in your browser. Solve puzzles to unlock illustrated pocket books chapter by chapter.","genre":["Puzzle","Sudoku","Logic"],"gamePlatform":["Web browser"],"applicationCategory":"Game","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"publisher":{"@type":"Organization","name":"Guidnic Gaming","url":"https://guidnic.com/"}}
 </script>
+<link rel="stylesheet" href="/assets/play-guide.css?v=20261227a">
 <style>
   body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center; text-align: center; padding: 24px; box-sizing: border-box;
     font-family: Georgia, "Times New Roman", serif; background: #fbf7f0; color: #14233a; }
-  main { max-width: 460px; visibility: hidden; }
+  main { max-width: 760px; visibility: hidden; }
   .ready main { visibility: visible; }
   h1 { font-size: 30px; margin: 0 0 10px; }
   p { color: #5b6677; line-height: 1.5; margin: 0 0 18px; }
   .links { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
-  a { display: inline-block; padding: 12px 22px; border-radius: 999px; background: #14233a; color: #fbf7f0; text-decoration: none; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; font-weight: 700; font-size: 15px; }
-  a.secondary { background: transparent; color: #14233a; border: 1.5px solid #d4cab8; }
+  .links a { display: inline-block; padding: 12px 22px; border-radius: 999px; background: #14233a; color: #fbf7f0; text-decoration: none; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; font-weight: 700; font-size: 15px; }
+  .links a.secondary { background: transparent; color: #14233a; border: 1.5px solid #d4cab8; }
 </style>
 <noscript><style>main { visibility: visible; }</style></noscript>
 </head>
@@ -40,8 +41,40 @@
     <a href="/brass-bookmark/">About Brass Bookmark</a>
     <a class="secondary" href="/">See our games</a>
   </div>
+  <section class="pg" id="playGuide" aria-label="How to play">
+<h2>How to play Brass Bookmark</h2>
+<p>Brass Bookmark is Sudoku with a book at the end of it. Pick a book, solve one board, and its first illustrated chapter opens for you to read. There are two kinds of board here.</p>
+<h3>Classic 9×9</h3>
+<p>Fill the grid so that each row, each column and each 3×3 box holds the numbers 1 to 9 once. Choose Gentle, Classic or Clever. Gentle boards start with more numbers filled in.</p>
+<h3>6×6 Brass Bookmark</h3>
+<p>This is a smaller board that uses 1 to 6. A brass ribbon runs from corner to corner, and the numbers along it can't repeat either. It takes less time than a full grid and is a good way to learn how a diagonal works.</p>
+<h2>The buttons</h2>
+<ul>
+<li><strong>Notes</strong> lets you pencil small numbers into a square while you decide.</li>
+<li><strong>Undo</strong> takes back your last entry, and <strong>Erase</strong> clears a square.</li>
+<li><strong>Hint</strong> points to a square and tells you which number fits there.</li>
+<li><strong>New Puzzle</strong> gives you a fresh board of the same kind.</li>
+</ul>
+<h2>Tips for your first board</h2>
+<h3>Start where it's crowded</h3>
+<p>A row, column or box with only two or three gaps is the easiest place to begin. Write down what's missing, then check each gap against the lines that cross it.</p>
+<h3>Take one number at a time</h3>
+<p>Pick a number that already appears often, such as a 7 that's in six boxes. For each box without it, cross off the rows and columns that already have a 7. Often just one square is left.</p>
+<h3>Read the ribbon like a row</h3>
+<p>On the 6×6 board, squares under the ribbon answer to four rules instead of three. More numbers are ruled out there, so look at them early.</p>
+<h3>Don't guess</h3>
+<p>If you're stuck, there's a square you haven't checked yet. Pencil in the options for the emptiest box and look for a number that fits in only one place.</p>
+<h2>The books</h2>
+<p>You can choose from six books in the browser: Scorpio, Aquarius, Aries, The Quiet World of Tea, Maps of the Night Sky and Cats of the Bookshop. Solving a board opens Chapter 1. The iPhone and iPad app, which is on the way, will have 26 books and 130 chapters.</p>
+<h2>Questions</h2>
+<h3>Is there a time limit?</h3>
+<p>No. There's no clock to beat, so take as long as you like.</p>
+<h3>Do I need an account?</h3>
+<p>No. The game runs in your browser with no sign-up.</p>
+<p>Learn more in <a href="/guides/sudoku-for-beginners/">Sudoku for beginners</a> and <a href="/guides/diagonal-sudoku/">how to solve diagonal Sudoku</a>.</p>
+</section>
 </main>
 <script src="/assets/portal-config.js"></script>
-<script src="/assets/webgame-loader.js?v=20261219b" data-slug="brass-bookmark"></script>
+<script src="/assets/webgame-loader.js?v=20261227a" data-slug="brass-bookmark"></script>
 </body>
 </html>

@@ -18,7 +18,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://guidnic.com/assets/og/gate-slide.jpg">
 <script type="application/ld+json">
-{"@context": "https://schema.org", "@type": "Article", "headline": "How to solve sliding block puzzles", "description": "A simple method for color-gate sliding block puzzles: start from the exits, find the block that has to go first, and cut wasted moves to reach Par.", "datePublished": "2026-12-19", "dateModified": "2026-12-19", "mainEntityOfPage": "https://guidnic.com/guides/sliding-block-puzzles/", "image": "https://guidnic.com/assets/og/gate-slide.jpg", "author": {"@type": "Organization", "name": "Guidnic Gaming", "url": "https://guidnic.com/"}, "publisher": {"@type": "Organization", "name": "Guidnic Gaming", "url": "https://guidnic.com/"}}
+{"@context": "https://schema.org", "@type": "Article", "headline": "How to solve sliding block puzzles", "description": "A simple method for color-gate sliding block puzzles: start from the exits, find the block that has to go first, and cut wasted moves to reach Par.", "datePublished": "2026-12-19", "dateModified": "2026-12-27", "mainEntityOfPage": "https://guidnic.com/guides/sliding-block-puzzles/", "image": "https://guidnic.com/assets/og/gate-slide.jpg", "author": {"@type": "Organization", "name": "Guidnic Gaming", "url": "https://guidnic.com/"}, "publisher": {"@type": "Organization", "name": "Guidnic Gaming", "url": "https://guidnic.com/"}}
 </script>
 </head>
 <body>
@@ -54,6 +54,29 @@
 <p>If you finish over Par, look for a block you moved twice. Either it could have waited until its lane was open, or a different order would have left its first spot free. Undo back to that moment and try the other order.</p>
 <h2>When you're stuck</h2>
 <ul><li>Pick the block that seems most trapped, and list only what's in its way.</li><li>Try the first move you've been ruling out.</li><li>Reset. A fresh look at the opening position often shows the order.</li></ul>
+<h2>A worked example</h2>
+<p>This is the first Gate Slide board in the browser, with a letter for each block.</p>
+<figure><div class="boards"><div class="bd s" style="grid-template-columns:repeat(5,auto)" role="img" aria-label="A five by five board. C, two squares wide, is at the left of the second row. A, two squares tall, is next to it in the third column. T, two squares tall, is in the fourth column. K, two squares wide, is under A in the fourth row."><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class="hi">C</i><i class="hi">C</i><i class="lo">A</i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class="lo">A</i><i class="x">T</i><i class=""></i><i class=""></i><i class="dk">K</i><i class="dk">K</i><i class="x">T</i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></div></div><figcaption>C (coral) leaves to the right, A (amber) goes down, T (teal) goes up and K (cobalt) goes left.</figcaption></figure>
+<p>Take each block in turn and ask what it's waiting for:</p>
+<ul>
+<li>C needs the second row to the right, and A is standing in it. C waits for A.</li>
+<li>A needs to go straight down, and K is under it. A waits for K.</li>
+<li>K has nothing to its left. It can leave now.</li>
+<li>T has nothing above it. It can leave now too.</li>
+</ul>
+<p>Reading that list from the bottom gives the answer: K, A, C, with T at any point. Four blocks leave in four moves, and that's Par.</p>
+<h2>Other kinds of sliding puzzle</h2>
+<p>The same habit of asking what each piece is waiting for helps in the older games too, though the goals differ.</p>
+<ul>
+<li><strong>Parking puzzles</strong>, such as Rush Hour, let each car move only along its own line. You need to free one car, so ignore anything that isn't in its way or blocking something that is.</li>
+<li><strong>Klotski</strong> asks you to bring one large block to the exit. The empty space is tiny, so plan where the gaps will be, not where the blocks will be.</li>
+<li><strong>The 15 puzzle</strong> has numbered tiles and one gap. Solve the top row, then the left column, and repeat on the smaller square that's left.</li>
+</ul>
+<h2>Questions</h2>
+<h3>Can a sliding block puzzle be impossible?</h3>
+<p>Some can. Exactly half of all arrangements of the 15 puzzle can't be solved. In Gate Slide a solver finishes every board before you see it, so there's always an answer.</p>
+<h3>Is it better to plan everything first or to start moving?</h3>
+<p>Plan until you find a block that's free, move it, and look again. The board gets simpler with each block that leaves, so you rarely need the whole plan at once.</p>
 <aside class="guide-cta"><img src="/assets/icons/gate-slide-264.jpg" alt="" width="72" height="72" loading="lazy"><div><strong>Try a board now</strong><p>Five Gate Slide boards and a Daily Gate, free in your browser.</p></div><div class="card-actions"><a class="btn-sm" href="/gate-slide/play/" aria-label="Play Gate Slide free online">▶ Play online</a><a class="btn-sm alt" href="https://apps.apple.com/us/app/gate-slide-block-escape/id6844095977" target="_blank" rel="noopener" aria-label="Get Gate Slide on the App Store">App Store</a></div></aside>
 <h2>More guides</h2>
 <ul><li><a href="/guides/checkers-strategy/">Checkers strategy for beginners</a></li><li><a href="/guides/diagonal-sudoku/">How to solve diagonal Sudoku</a></li><li><a href="/guides/tripeaks-solitaire/">Tips for one-up, one-down solitaire</a></li></ul>
@@ -63,7 +86,7 @@
 <footer class="site-footer">
   <div class="wrap">
     <span>© 2026 Guidnic LLC</span>
-    <span><a href="/">Home</a><a href="/daily/">Daily Four</a><a href="/guides/">Guides</a><a href="/press/">Press</a><a href="/website-privacy.html">Privacy</a><a href="/terms.html">Terms</a></span>
+    <span><a href="/">Home</a><a href="/daily/">Daily Four</a><a href="/guides/">Guides</a><a href="/about/">About</a><a href="/press/">Press</a><a href="/website-privacy.html">Privacy</a><a href="/terms.html">Terms</a></span>
   </div>
 </footer>
 <script src="/assets/nav.js?v=20261219a" defer></script>

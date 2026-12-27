@@ -12,6 +12,9 @@
   var shellTitle = document.title;
   var shellDescEl = document.querySelector('meta[name="description"]');
   var shellDesc = shellDescEl ? shellDescEl.content : "";
+  // "How to play" text in the shell page. It moves below the game once the game loads.
+  var guideEl = document.getElementById("playGuide");
+  var guide = guideEl ? '<link rel="stylesheet" href="/assets/play-guide.css?v=20261227a">' + guideEl.outerHTML : "";
 
   function comingSoon() {
     // Game switched off (or unreachable): keep this placeholder out of search results.
@@ -35,6 +38,12 @@
     if (shellDesc) html = html.replace(/<meta[^>]+name=["']description["'][^>]*>/i, '<meta name="description" content="' + attr(shellDesc) + '">');
     if (!/<link[^>]+rel=["']canonical["']/i.test(html)) {
       html = html.replace(/<head([^>]*)>/i, '<head$1>\n<link rel="canonical" href="' + canonical + '">');
+    }
+    if (guide) {
+      var end = html.lastIndexOf("</main>");
+      var foot = end < 0 ? -1 : html.lastIndexOf("<footer", end);
+      var at = foot >= 0 ? foot : end;
+      if (at >= 0) html = html.slice(0, at) + guide + html.slice(at);
     }
     return html;
   }

@@ -18,7 +18,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://guidnic.com/assets/og/tiktaktwist-play.jpg">
 <script type="application/ld+json">
-{"@context": "https://schema.org", "@type": "Article", "headline": "How to win infinite tic tac toe", "description": "We solved three-mark tic tac toe completely. The first player can force a win from an edge square, and only one kind of reply survives the others.", "datePublished": "2026-12-19", "dateModified": "2026-12-19", "mainEntityOfPage": "https://guidnic.com/guides/infinite-tic-tac-toe/", "image": "https://guidnic.com/assets/og/tiktaktwist-play.jpg", "author": {"@type": "Organization", "name": "Guidnic Gaming", "url": "https://guidnic.com/"}, "publisher": {"@type": "Organization", "name": "Guidnic Gaming", "url": "https://guidnic.com/"}}
+{"@context": "https://schema.org", "@type": "Article", "headline": "How to win infinite tic tac toe", "description": "We solved three-mark tic tac toe completely. The first player can force a win from an edge square, and only one kind of reply survives the others.", "datePublished": "2026-12-19", "dateModified": "2026-12-27", "mainEntityOfPage": "https://guidnic.com/guides/infinite-tic-tac-toe/", "image": "https://guidnic.com/assets/og/tiktaktwist-play.jpg", "author": {"@type": "Organization", "name": "Guidnic Gaming", "url": "https://guidnic.com/"}, "publisher": {"@type": "Organization", "name": "Guidnic Gaming", "url": "https://guidnic.com/"}}
 </script>
 </head>
 <body>
@@ -62,6 +62,29 @@
 <p>Every mark you place lasts for your next two moves and goes when you make the third after it. Put a mark where it will still matter by then.</p>
 <h2>About these results</h2>
 <p>We worked backward from every finished position, with each side placing one mark a turn and the oldest removed as the fourth goes down. You can't play on the square your oldest mark is about to leave. Some versions of the game allow that, so their best moves may differ.</p>
+<h2>A full winning game, move by move</h2>
+<p>Here's one line our solver plays against a center reply. X opens on the top edge.</p>
+<ol>
+<li>X top middle, O center.</li>
+<li>X top left, threatening the top row. O blocks at top right.</li>
+<li>X bottom left. X's top middle mark is about to go, but top left and bottom left threaten the left side, so O blocks at middle left.</li>
+<li>X bottom right. Now the bottom row is the threat, and O blocks at bottom middle.</li>
+<li>X middle right. X holds bottom left, bottom right and middle right. The right side needs only the top right square, where O's oldest mark is sitting.</li>
+<li>O has to move, and that oldest mark vanishes. O can't play back onto the square it's leaving. X takes top right and wins.</li>
+</ol>
+<p>The last step shows how this game differs from the ordinary one. O's own block disappeared because O had to take a turn. When a line you want is held by your opponent's oldest mark, it's already open.</p>
+<h2>How different is it from ordinary tic tac toe?</h2>
+<table><tr><th>First move</th><th>Ordinary game</th><th>Infinite game</th></tr>
+<tr><td>Center</td><td>Draw with good play</td><td>Goes on forever with good play</td></tr>
+<tr><td>Corner</td><td>Draw with good play</td><td>Goes on forever with good play</td></tr>
+<tr><td>Edge</td><td>Draw with good play</td><td>First player wins</td></tr></table>
+<p>Of the 66,682 positions we checked, the player about to move can force a win in 45,709, which is more than two thirds. In 13,388 that player loses against perfect play, and in the other 7,585 neither side can force anything. Having the move is worth a lot, so a threat that makes your opponent respond is better than a quiet move.</p>
+<h2>Questions</h2>
+<h3>Can the game really last forever?</h3>
+<p>Yes, if both players avoid mistakes after a center or corner opening. Between people it rarely does, because someone loses track of which mark is next to go.</p>
+<h3>Does it have other names?</h3>
+<p>You may see it called vanishing, disappearing or three-mark tic tac toe. Check the rules before you play, since some versions let you move onto the square your oldest mark is leaving.</p>
+<p>Want the ordinary game instead? Read <a href="/guides/tic-tac-toe-strategy/">how to never lose at tic tac toe</a>.</p>
 <aside class="guide-cta"><img src="/assets/icons/tiktaktwist-264.jpg" alt="" width="72" height="72" loading="lazy"><div><strong>Try it on our board</strong><p>Play against the computer or a friend, free in your browser.</p></div><div class="card-actions"><a class="btn-sm" href="/tiktaktwist/play/" aria-label="Play Tik Tak Twist free online">▶ Play online</a><a class="btn-sm alt" href="https://apps.apple.com/us/app/tik-tak-twist-tic-tac-toe/id6844680604" target="_blank" rel="noopener" aria-label="Get Tik Tak Twist on the App Store">App Store</a></div></aside>
 <h2>More guides</h2>
 <ul><li><a href="/guides/ultimate-tic-tac-toe/">Ultimate tic tac toe strategy</a></li><li><a href="/guides/sliding-block-puzzles/">How to solve sliding block puzzles</a></li><li><a href="/guides/checkers-strategy/">Checkers strategy for beginners</a></li></ul>
@@ -71,7 +94,7 @@
 <footer class="site-footer">
   <div class="wrap">
     <span>© 2026 Guidnic LLC</span>
-    <span><a href="/">Home</a><a href="/daily/">Daily Four</a><a href="/guides/">Guides</a><a href="/press/">Press</a><a href="/website-privacy.html">Privacy</a><a href="/terms.html">Terms</a></span>
+    <span><a href="/">Home</a><a href="/daily/">Daily Four</a><a href="/guides/">Guides</a><a href="/about/">About</a><a href="/press/">Press</a><a href="/website-privacy.html">Privacy</a><a href="/terms.html">Terms</a></span>
   </div>
 </footer>
 <script src="/assets/nav.js?v=20261219a" defer></script>

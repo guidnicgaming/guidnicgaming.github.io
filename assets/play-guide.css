@@ -1,0 +1,10 @@
+/* "How to play" text under each web game. Takes its colors from the page around it. */
+.pg { box-sizing: border-box; max-width: 760px; margin: 44px auto 0; padding: 28px 4px 0; border-top: 1px solid color-mix(in srgb, currentColor 22%, transparent); font-size: 16px; line-height: 1.65; text-align: left; }
+.pg * { box-sizing: border-box; }
+.pg h2 { margin: 34px 0 8px; font-size: 23px; line-height: 1.25; letter-spacing: -.01em; color: inherit; }
+.pg h2:first-child { margin-top: 0; }
+.pg h3 { margin: 20px 0 4px; font-size: 17px; line-height: 1.35; color: inherit; }
+.pg p { margin: 0 0 14px; color: inherit; opacity: .9; }
+.pg ul, .pg ol { margin: 0 0 14px; padding-left: 22px; opacity: .9; }
+.pg li { margin: 6px 0; }
+.pg a { display: inline; padding: 0; background: none; border-radius: 0; font: inherit; font-weight: 600; color: inherit; text-decoration: underline; text-underline-offset: 3px; }
