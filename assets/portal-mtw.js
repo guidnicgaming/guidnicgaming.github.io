@@ -5,11 +5,14 @@
   var HANDLE = "@madethatwayonpurpose";
   var TABS = [
     { id: "overview", label: "All accounts" },
+    { id: "zoom", label: "Month, week, day" },
     { id: "youtube", label: "YouTube", url: CHANNEL_URL, followerLabel: "Subscribers" },
     { id: "tiktok", label: "TikTok", url: "https://www.tiktok.com/@madethatwayonpurpose", followerLabel: "Followers", note: "TikTok does not share saves or watch time with the portal. Those are in TikTok Studio." },
     { id: "instagram", label: "Instagram", url: "https://www.instagram.com/madethatwayonpurpose/", followerLabel: "Followers", saves: true },
     { id: "facebook", label: "Facebook", url: "https://www.facebook.com/madethatwayonpurpose", followerLabel: "Followers" }
   ];
+  // The four platforms, without the two tabs that show them together.
+  var PLATFORMS = TABS.slice(2);
   var notice = null;
 
   window.GuidnicPortalUI.boot({
@@ -29,7 +32,9 @@
             if (chart) chart.destroy();
           });
           var tab = currentTab();
+          window.GuidnicZoom.syncFilterBar();
           if (tab.id === "overview") paintOverview(ctx, d);
+          else if (tab.id === "zoom") paintZoom(ctx, d, tab);
           else if (tab.id === "youtube") paint(ctx, d.days, d.videos);
           else paintSocial(ctx, d, tab);
         }
@@ -44,7 +49,7 @@
   });
 
   function currentTab() {
-    var id = (window.location.hash || "").slice(1).toLowerCase();
+    var id = (window.location.hash || "").slice(1).toLowerCase().split("/")[0];
     return TABS.filter(function (t) { return t.id === id; })[0] || TABS[0];
   }
 
@@ -143,8 +148,8 @@
   function paint(ctx, days, videos) {
     var int = ctx.P.fmtInt, esc = ctx.esc, r = rangeOf(ctx), last = days[days.length - 1];
     if (!last) {
-      ctx.root.innerHTML = hero(ctx, TABS[1]) + ctx.empty("No numbers yet", "The first sync has not run. It runs every hour.", null);
-      wire(ctx, TABS[1]);
+      ctx.root.innerHTML = hero(ctx, PLATFORMS[0]) + ctx.empty("No numbers yet", "The first sync has not run. It runs every hour.", null);
+      wire(ctx, PLATFORMS[0]);
       return;
     }
     var len = Math.round((Date.parse(r.end) - Date.parse(r.start)) / 864e5) + 1;
@@ -172,7 +177,7 @@
       ] };
     });
 
-    ctx.root.innerHTML = hero(ctx, TABS[1]) +
+    ctx.root.innerHTML = hero(ctx, PLATFORMS[0]) +
       '<div class="kpi-grid">' +
         ctx.kpi({ label: "Subscribers", value: int(last.subscribers_total), sub: (subsGained >= 0 ? "+" : "−") + int(Math.abs(subsGained)) + " in this range" }) +
         todayTile(ctx, [{ rows: days, key: "views_total" }]) +
@@ -192,7 +197,7 @@
       var tableCard = Array.prototype.slice.call(ctx.root.querySelectorAll("table.sticky-first")).pop();
       ctx.bindTable(tableCard.parentNode, headers, records);
     }
-    wire(ctx, TABS[1]);
+    wire(ctx, PLATFORMS[0]);
 
     var byDay = {}, dates = [];
     days.forEach(function (d) { byDay[d.metric_date] = d; });
@@ -371,7 +376,7 @@
     for (var day = r.start; day <= r.end; day = addDays(day, 1)) dates.push(day);
     var prev = { start: addDays(r.start, -dates.length), end: addDays(r.start, -1) };
 
-    var all = TABS.slice(1).map(function (t) {
+    var all = PLATFORMS.map(function (t) {
       var rows = platformRows(d, t), last = rows[rows.length - 1], yt = t.id === "youtube";
       var out = { tab: t, rows: rows, last: last, status: d.status.filter(function (x) { return x.platform === t.id; })[0] };
       if (!last) return out;
@@ -425,16 +430,16 @@
       all.map(function (a) { return row('<td><a href="#' + a.tab.id + '">' + a.tab.label + "</a></td>", a); }).join("") +
       '</tbody><tfoot style="font-weight:700">' + row("<td>All together</td>", sums) + "</tfoot></table></div>";
 
-    var headers = [{ label: "Topic" }].concat(TABS.slice(1).map(function (t) { return { label: t.label, num: true }; }))
+    var headers = [{ label: "Topic" }].concat(PLATFORMS.map(function (t) { return { label: t.label, num: true }; }))
       .concat([{ label: "All views", num: true }, { label: "Views a day", num: true }, { label: "Likes per 100 views", num: true }]);
     function numCell(v, text) { return '<td class="num" data-sort="' + (hasNumber(v) ? v : -1) + '">' + text + "</td>"; }
     var records = topics.map(function (t) {
-      return { cells: ['<td style="min-width:150px">' + esc(t.title) + "</td>"].concat(TABS.slice(1).map(function (tab) {
+      return { cells: ['<td style="min-width:150px">' + esc(t.title) + "</td>"].concat(PLATFORMS.map(function (tab) {
         var slot = t.on[tab.id], text = slot ? shown(ctx, slot.views) : '<span class="p-card-sub">Not posted</span>';
         return numCell(slot ? slot.views : null, slot && /^https:\/\//.test(slot.url || "") ? '<a href="' + esc(slot.url) + '" target="_blank" rel="noopener">' + text + "</a>" : text);
       })).concat([numCell(t.total, "<strong>" + int(t.total) + "</strong>"), numCell(t.perDay, int(t.perDay)), numCell(t.likeRate, t.likeRate === null ? "—" : t.likeRate.toFixed(1))]) };
     });
-    var goals = TABS.slice(1).reduce(function (o, t) { o[t.id] = goalNumbers(ctx, d, t.id); return o; }, {});
+    var goals = PLATFORMS.reduce(function (o, t) { o[t.id] = goalNumbers(ctx, d, t.id); return o; }, {});
     var next = window.GuidnicGoals.closest(goals);
 
     ctx.root.innerHTML = hero(ctx, TABS[0]) +
@@ -478,6 +483,23 @@
       document.querySelectorAll("#mtwMetric button").forEach(function (x) { x.classList.toggle("active", x === b); });
       chart();
     });
+  }
+
+  function paintZoom(ctx, d, tab) {
+    window.GuidnicZoom.paint(ctx, {
+      head: hero(ctx, tab),
+      platforms: PLATFORMS.map(function (t) {
+        var p = window.GuidnicZoom.platform(t.id, t.label, platformRows(d, t), {
+          running: true, views: "views_total", followers: columnFor(t.id, "followers"),
+          interactions: ["likes_total", "comments_total"].concat(t.id === "youtube" ? [] : ["shares_total", "saves_total"])
+        });
+        p.listed = true;
+        return p;
+      }),
+      posts: allPosts(d),
+      notes: ["Each platform's first day also holds everything from before it was connected."]
+    });
+    wire(ctx, tab);
   }
 
   function paintSocial(ctx, d, tab) {
@@ -545,10 +567,11 @@
     }), borderColor: "#14233a", backgroundColor: "rgba(20,35,58,.12)", fill: true }]);
   }
 
-  // Each tab syncs only its own account; "All accounts" syncs the four together.
+  // Each tab syncs only its own account; "All accounts" and "Month, week, day" sync the four together.
   function wire(ctx, tab) {
     var btn = document.getElementById("mtwSync");
     if (!btn) return;
+    var everything = tab.id === "overview" || tab.id === "zoom";
     btn.addEventListener("click", function () {
       btn.disabled = true;
       btn.textContent = "Syncing…";
@@ -563,18 +586,18 @@
       }
       function social(sb, sources) {
         return call(sb, "sync-mtw-social", { sources: sources }).then(function (data) {
-          return (data.results || []).filter(function (x) { return x.state === "error" || x.state === "not_connected" && tab.id !== "overview"; }).map(function (x) { return x.message; });
+          return (data.results || []).filter(function (x) { return x.state === "error" || x.state === "not_connected" && !everything; }).map(function (x) { return x.message; });
         }, function () { return ["The social accounts could not sync."]; });
       }
       var run = ctx.P.localFixture ? Promise.resolve([]) : ctx.P.getClient().then(function (sb) {
         var jobs = [];
-        if (tab.id === "youtube" || tab.id === "overview") jobs.push(youtube(sb));
-        if (tab.id !== "youtube") jobs.push(social(sb, tab.id === "overview" ? ["tiktok", "instagram", "facebook"] : [tab.id]));
+        if (tab.id === "youtube" || everything) jobs.push(youtube(sb));
+        if (tab.id !== "youtube") jobs.push(social(sb, everything ? ["tiktok", "instagram", "facebook"] : [tab.id]));
         return Promise.all(jobs).then(function (lists) { return [].concat.apply([], lists); });
       });
       run.then(function (issues) {
         issues = issues.filter(function (m, i) { return issues.indexOf(m) === i; });
-        notice = issues.length ? { kind: "err", text: issues.join(" ") } : { kind: "ok", text: tab.id === "overview" ? "All connected accounts synced." : tab.label + " synced." };
+        notice = issues.length ? { kind: "err", text: issues.join(" ") } : { kind: "ok", text: everything ? "All connected accounts synced." : tab.label + " synced." };
       }).catch(function () {
         notice = { kind: "err", text: "Could not sync. The hourly sync will try again." };
       }).then(function () { ctx.reload(); });

@@ -160,13 +160,16 @@
     charts: true,
     render: function (ctx) {
       goalRows = {};
+      zoomData = null;
       function paint() {
         document.querySelectorAll("canvas").forEach(function (canvas) {
           var existing = window.Chart && window.Chart.getChart && window.Chart.getChart(canvas);
           if (existing) existing.destroy();
         });
         var tab = channelTab();
+        window.GuidnicZoom.syncFilterBar();
         if (tab === "overview") paintColumns(ctx);
+        else if (tab === "zoom") paintZoom(ctx);
         else paintChannel(ctx, tab);
       }
       paint();
@@ -177,6 +180,7 @@
   });
 
   function channelTab() {
+    if (window.GuidnicZoom.isOpen()) return "zoom";
     var hash = (window.location.hash || "").replace("#", "").toLowerCase();
     var list = (window.GUIDNIC_PORTAL_CONFIG && window.GUIDNIC_PORTAL_CONFIG.SOCIAL_ACCOUNTS) || [];
     var found = list.filter(function (item) {
@@ -186,7 +190,7 @@
   }
 
   function tabBar(ctx, tab) {
-    var items = [{ id: "overview", label: "All accounts", href: "#overview" }];
+    var items = [{ id: "overview", label: "All accounts", href: "#overview" }, { id: "zoom", label: "Month, week, day", href: "#zoom" }];
     accounts(ctx).forEach(function (account) {
       if (!account.metrics) return;
       items.push({ id: account.id, label: account.label, href: "#" + account.id });
@@ -246,6 +250,73 @@
       box.innerHTML = overview ? window.GuidnicGoals.overview(ctx, all) : window.GuidnicGoals.card(ctx, ids[0], all[ids[0]]);
     }).catch(function () {
       box.innerHTML = ctx.card("Road to getting paid", "", '<p class="p-card-sub">Could not load these numbers. Try refreshing the page.</p>');
+    });
+  }
+
+  // "Month, week, day" can go back further than the page's date filter, so it reads its own rows.
+  var ZOOM = {
+    youtube: { daily: "yt_channel_daily_metrics", interactions: ["likes", "comments", "shares"], posts: "yt_video_metrics", url: "video_url", since: "2026-12-01T00:00:00Z" },
+    tiktok: { daily: "tiktok_account_daily_metrics", interactions: ["likes", "comments", "shares", "saves"], posts: "tiktok_video_metrics", url: "share_url" },
+    instagram: { daily: "instagram_account_daily_metrics", interactions: ["engagement"] },
+    facebook: { daily: "fb_page_daily_metrics", interactions: ["engagements"], posts: "fb_post_metrics", url: "permalink_url" },
+    x: { daily: "x_account_daily_metrics", interactions: ["engagement"] },
+    reddit: { daily: "reddit_account_daily_metrics", interactions: [] }
+  };
+  var zoomData = null;
+
+  function loadZoom(ctx) {
+    if (zoomData) return zoomData;
+    var mine = accounts(ctx).filter(function (a) { return a.metrics && ZOOM[a.id]; });
+    async function all(sb, table, order, since) {
+      for (var out = [], from = 0; ; from += 1000) {
+        var q = sb.from(table).select("*").order(order, { ascending: true });
+        if (since) q = q.gte(order, since);
+        var res = await q.range(from, from + 999);
+        if (res.error) throw new Error(res.error.message);
+        out = out.concat(res.data || []);
+        if ((res.data || []).length < 1000) return out;
+      }
+    }
+    async function read(a) {
+      var z = ZOOM[a.id], rows, posts;
+      if (ctx.P.localFixture) {
+        var demo = window.GuidnicPortalDemo.getDemoMetrics();
+        rows = demo[a.metrics.daily] || [];
+        posts = demo[a.metrics.posts] || [];
+      } else {
+        var sb = await ctx.P.getClient();
+        rows = await all(sb, z.daily, "metric_date");
+        posts = z.posts ? await all(sb, z.posts, "published_at", z.since) : [];
+      }
+      // Instagram's number is always "the last 24 hours", so until the day is over it is mostly yesterday.
+      if (a.id === "instagram") rows = rows.filter(function (r) { return r.metric_date < ctx.P.todayET(); });
+      var p = window.GuidnicZoom.platform(a.id, a.label, rows, {
+        views: a.metrics.views, followers: a.metrics.followers, interactions: z.interactions, posts: z.posts ? null : a.metrics.postsField
+      });
+      p.listed = !!z.posts;
+      return { platform: p, posts: posts.map(function (x) {
+        return { platform: a.id, title: x.title || x.caption, url: x[z.url], views: x.views, likes: a.id === "facebook" ? x.reactions : x.likes, at: x.published_at };
+      }) };
+    }
+    zoomData = Promise.all(mine.map(read)).then(function (list) {
+      return { platforms: list.map(function (x) { return x.platform; }), posts: [].concat.apply([], list.map(function (x) { return x.posts; })) };
+    });
+    return zoomData;
+  }
+
+  function paintZoom(ctx) {
+    if (!zoomData) ctx.root.innerHTML = tabBar(ctx, "zoom") + '<p class="p-card-sub">Loading…</p>';
+    loadZoom(ctx).then(function (d) {
+      if (!window.GuidnicZoom.isOpen()) return;
+      var has = {};
+      d.platforms.forEach(function (p) { if (p.first) has[p.id] = true; });
+      var notes = [];
+      if (has.instagram) notes.push("Instagram's numbers for today are added once the day is over.");
+      if (has.youtube) notes.push("YouTube rounds subscriber counts above 1,000, so small gains may not show.");
+      window.GuidnicZoom.paint(ctx, { head: tabBar(ctx, "zoom"), platforms: d.platforms, posts: d.posts, notes: notes });
+    }).catch(function (err) {
+      zoomData = null;
+      if (window.GuidnicZoom.isOpen()) ctx.root.innerHTML = tabBar(ctx, "zoom") + ctx.empty("Could not load these numbers", (err && err.message) || "Try refreshing the page.", null);
     });
   }
 
