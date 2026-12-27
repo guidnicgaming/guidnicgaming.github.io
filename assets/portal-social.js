@@ -288,8 +288,6 @@
         rows = await all(sb, z.daily, "metric_date");
         posts = z.posts ? await all(sb, z.posts, "published_at", z.since) : [];
       }
-      // Instagram's number is always "the last 24 hours", so until the day is over it is mostly yesterday.
-      if (a.id === "instagram") rows = rows.filter(function (r) { return r.metric_date < ctx.P.todayET(); });
       var p = window.GuidnicZoom.platform(a.id, a.label, rows, {
         views: a.metrics.views, followers: a.metrics.followers, interactions: z.interactions, posts: z.posts ? null : a.metrics.postsField
       });
@@ -311,7 +309,7 @@
       var has = {};
       d.platforms.forEach(function (p) { if (p.first) has[p.id] = true; });
       var notes = [];
-      if (has.instagram) notes.push("Instagram's numbers for today are added once the day is over.");
+      if (has.instagram) notes.push("Instagram counts its days in Pacific time, so its day starts and ends at 3 AM Eastern.");
       if (has.youtube) notes.push("YouTube rounds subscriber counts above 1,000, so small gains may not show.");
       window.GuidnicZoom.paint(ctx, { head: tabBar(ctx, "zoom"), platforms: d.platforms, posts: d.posts, notes: notes });
     }).catch(function (err) {
@@ -435,7 +433,7 @@
     var canSync = ctx.P.isCEO(ctx.user);
     var canEnter = tab === "x" && ctx.P.canAdminSocialChannel(ctx.user, account.slug);
     ctx.root.innerHTML = tabBar(ctx, tab) +
-      '<div class="app-hero"><div><p class="eyebrow">Social</p><h1>' + ctx.esc(account.label) + "</h1><p>" + ctx.esc(account.handle || "") +
+      '<div class="app-hero"><div><p class="eyebrow">Guidnic</p><h1>' + ctx.esc(account.label) + "</h1><p>" + ctx.esc(account.handle || "") +
       (account.url ? ' · <a href="' + ctx.esc(account.url) + '" target="_blank" rel="noopener">Open profile</a>' : "") + "</p></div>" +
       (canSync ? '<div style="margin-left:auto"><button type="button" class="p-btn p-btn-amber p-btn-sm" id="syncChannelBtn">Sync ' + ctx.esc(account.label) + " Now</button></div>" : "") +
       "</div>" +

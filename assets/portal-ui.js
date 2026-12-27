@@ -346,7 +346,7 @@
     { id: "home", label: "Home", href: "/portal/home.html" },
     { id: "revenue", label: "Revenue", href: "/portal/revenue.html" },
     { id: "apps", label: "Apps", href: "/portal/apps.html" },
-    { id: "social", label: "Social", href: "/portal/social.html" },
+    { id: "social", label: "Guidnic", href: "/portal/social.html" },
     { id: "website", label: "Website", href: "/portal/website.html" },
     { id: "mtw", label: "Made That Way", href: "/portal/made-that-way.html", execOnly: true },
     { id: "reports", label: "Reports", href: "/portal/reports.html" },
