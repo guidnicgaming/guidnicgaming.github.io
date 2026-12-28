@@ -321,3 +321,9 @@ section:has(> .wrap > .shots) { padding-bottom: 0; }
 .site-footer .social a { display: grid; place-items: center; width: 44px; height: 44px; margin: 0; }
 .social a:hover { color: #fff; }
 @media (max-width: 620px) { .home-games .game-card-main img { width: 64px; height: 64px; } .home-games .games { gap: 14px; } }
+
+/* "Play free" is the main menu action on every page (2026-12-28) */
+.nav a[href="/#play"], .nav a[href="/#play"]:hover, .nav a[href="/#play"]:active { background: var(--amber); color: var(--navy); font-weight: 700; border-radius: 10px; }
+.nav a[href="/#play"]:hover { filter: brightness(1.08); }
+@media (min-width: 761px) { .nav a[href="/#play"] { padding: 7px 14px; } }
+@media (max-width: 760px) { .nav a[href="/#play"] { margin-bottom: 4px; text-align: center; } }
