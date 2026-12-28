@@ -307,10 +307,12 @@ section:has(> .wrap > .shots) { padding-bottom: 0; }
 }
 .home-games .game-card-main img { width: 72px; height: 72px; border-radius: 16px; }
 .home-games .game-card p.card-rating { margin: 0; }
-.guides-line { margin: 26px 0 0; color: var(--muted); }
-.guides-line a, .home-footer #contact { display: inline-block; padding: 8px 0; }
+.home-footer #contact { display: inline-block; padding: 8px 0; }
 .signup-band { padding: 48px 0; }
-.signup-band h2 { margin-bottom: 12px; }
+.signup-band h2 { font-size: 24px; margin-bottom: 12px; }
+.signup-band p { margin: 0 0 14px; color: var(--muted); }
+.signup-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 36px 56px; }
+@media (max-width: 900px) { .signup-grid { grid-template-columns: 1fr; } }
 .home-footer .wrap { align-items: center; }
 .home-footer hr { flex: 0 0 100%; height: 0; margin: 0; border: 0; }
 .home-footer p { margin: 0; }
