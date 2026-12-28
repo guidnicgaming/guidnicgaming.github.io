@@ -269,6 +269,8 @@
     return /sync|metric|cron/.test(blob);
   }
 
+  var historyCache = {};
+
   function splitWindow(rows, dateKey, win) {
     var cur = [], prev = [];
     (rows || []).forEach(function (r) {
@@ -640,6 +642,8 @@
       var opts = (daysOrOpts && typeof daysOrOpts === "object") ? daysOrOpts : { days: daysOrOpts || 30 };
       await Portal.ensureCatalog();
       var win = dateWindow(opts.days || 30, { start: opts.start || null, end: opts.end || null });
+      if (opts.only) win.compareStart = win.start;
+      function want(group) { return !opts.only || opts.only.indexOf(group) !== -1; }
       var allowedSlugs = getAuthorizedApps(user).map(function (a) { return a.slug; });
       var errors = [];
 
@@ -818,9 +822,26 @@
 
       function finish(appRows, siteRows, extra) {
         extra = extra || {};
-        var appsSplit = splitWindow(appRows, "metric_date", win);
-        var siteSplit = splitWindow(siteRows, "metric_date", win);
-        function splitExtra(rows) { return splitWindow(rows || [], "metric_date", win); }
+        // Percent changes only use finished days, against the same number of days before.
+        // Today is never finished, and Apple can be up to three days behind.
+        var yesterday = addIsoDays(todayET(), -1), oldest = addIsoDays(todayET(), -3), salesEnd = "";
+        (appRows || []).forEach(function (r) {
+          if (r.metric_date > salesEnd && (Number(r.downloads) || Number(r.redownloads) || Number(r.iap_purchases) || Number(r.iap_gross_revenue))) salesEnd = r.metric_date;
+        });
+        salesEnd = !salesEnd || salesEnd > yesterday ? yesterday : salesEnd < oldest ? oldest : salesEnd;
+        function fair(rows, lastDone) {
+          var split = splitWindow(rows, "metric_date", win), end = lastDone < win.end ? lastDone : win.end;
+          var days = Math.round((Date.parse(end) - Date.parse(win.start)) / 864e5) + 1;
+          var first = (rows || []).reduce(function (d, r) { return !d || r.metric_date < d ? r.metric_date : d; }, "");
+          // Numbers that began partway through the earlier period would make growth look bigger than it is.
+          var full = days > 0 && first && first <= addIsoDays(win.compareStart, 3), prevEnd = addIsoDays(win.compareStart, days - 1);
+          split.done = split.current.filter(function (r) { return r.metric_date <= end; });
+          split.previous = full ? split.previous.filter(function (r) { return r.metric_date <= prevEnd; }) : [];
+          return split;
+        }
+        var appsSplit = fair(appRows, salesEnd);
+        var siteSplit = fair(siteRows, yesterday);
+        function splitExtra(rows) { return fair(rows || [], yesterday); }
         var fb = splitExtra(extra.fbDaily);
         var tt = splitExtra(extra.tiktokDaily);
         var yt = splitExtra(extra.ytDaily);
@@ -855,6 +876,13 @@
           redditDaily: rdSplit.current,
           redditDailyPrev: rdSplit.previous,
           socialInsights: hideIncompleteInsights(extra.socialInsights),
+          done: {
+            appDaily: appsSplit.done, siteDaily: siteSplit.done, adsenseDaily: asSplit.done, fbDaily: fb.done, tiktokDaily: tt.done,
+            ytDaily: yt.done, xDaily: xSplit.done, instagramDaily: igSplit.done, redditDaily: rdSplit.done
+          },
+          salesEnd: salesEnd,
+          otherEnd: yesterday,
+          loadedAt: new Date().toISOString(),
           window: win,
           errors: errors,
           catalogError: catalogError,
@@ -930,13 +958,13 @@
       var sb = await ensureSupabase();
       var fetchFrom = addIsoDays(win.compareStart, -1);
 
-      var appRes = await fetchAllRows(function () {
+      var appRes = !want("app") ? { data: [] } : await fetchAllRows(function () {
         return sb.from("app_daily_metrics").select("*").gte("metric_date", fetchFrom).order("metric_date", { ascending: true });
       });
       if (appRes.error) errors.push({ source: "App Store / AdMob", message: appRes.error.message || "Could not load daily app metrics." });
 
       var payoutRows = [];
-      if (isExec(user)) {
+      if (want("payouts") && isExec(user)) {
         var payRes = await fetchAllRows(function () {
           return sb.from("payouts").select("*").order("expected_date", { ascending: false });
         });
@@ -945,7 +973,7 @@
       }
 
       async function loadSocial(allowed, table, dateCol, orderCol) {
-        if (!allowed) return { rows: [], error: null };
+        if (!allowed || !want("social")) return { rows: [], error: null };
         var res = await fetchAllRows(function () {
           return sb.from(table).select("*").gte(dateCol, fetchFrom).order(orderCol || dateCol, { ascending: true });
         });
@@ -956,7 +984,8 @@
       var fb = await loadSocial(canAccessFacebook(user), "fb_page_daily_metrics", "metric_date");
       var tt = await loadSocial(canAccessTikTok(user), "tiktok_account_daily_metrics", "metric_date");
       var yt = await loadSocial(canAccessYouTube(user), "yt_channel_daily_metrics", "metric_date");
-      async function loadOptionalDaily(table) {
+      async function loadOptionalDaily(table, group) {
+        if (!want(group || "social")) return [];
         try {
           var res = await fetchAllRows(function () {
             return sb.from(table).select("*").gte("metric_date", fetchFrom).order("metric_date", { ascending: true });
@@ -970,25 +999,25 @@
       var xDaily = await loadOptionalDaily("x_account_daily_metrics");
       var instagramDaily = await loadOptionalDaily("instagram_account_daily_metrics");
       var redditDaily = await loadOptionalDaily("reddit_account_daily_metrics");
-      var adsenseDaily = seesAllMetrics(user) ? await loadOptionalDaily("adsense_daily_metrics") : [];
+      var adsenseDaily = seesAllMetrics(user) ? await loadOptionalDaily("adsense_daily_metrics", "adsense") : [];
       if (fb.error) errors.push({ source: "Meta", message: fb.error });
       if (tt.error) errors.push({ source: "TikTok", message: tt.error });
       if (yt.error) errors.push({ source: "YouTube", message: yt.error });
 
       var fbPosts = [], tiktokVideos = [], ytVideos = [];
-      if (canAccessFacebook(user)) {
+      if (want("posts") && canAccessFacebook(user)) {
         var fbP = await fetchAllRows(function () {
           return sb.from("fb_post_metrics").select("*").order("published_at", { ascending: false });
         });
         if (!fbP.error) fbPosts = (fbP.data || []).slice(0, 80);
       }
-      if (canAccessTikTok(user)) {
+      if (want("posts") && canAccessTikTok(user)) {
         var ttV = await fetchAllRows(function () {
           return sb.from("tiktok_video_metrics").select("*").order("published_at", { ascending: false });
         });
         if (!ttV.error) tiktokVideos = (ttV.data || []).slice(0, 120);
       }
-      if (canAccessYouTube(user)) {
+      if (want("posts") && canAccessYouTube(user)) {
         var ytV = await fetchAllRows(function () {
           // Only Guidnic-era uploads; the channel also holds 2010-2014 tutorials that would otherwise top every list.
           return sb.from("yt_video_metrics").select("*").gte("published_at", "2026-12-01T00:00:00Z").order("published_at", { ascending: false });
@@ -997,7 +1026,7 @@
       }
 
       var socialInsights = [];
-      if (canAccessAnySocial(user)) {
+      if (want("posts") && canAccessAnySocial(user)) {
         var insRes = await fetchAllRows(function () {
           return sb.from("social_daily_insights").select("*").order("insight_date", { ascending: false });
         });
@@ -1005,10 +1034,10 @@
         else socialInsights = insRes.data || [];
       }
 
-      var dayRes = await fetchAllRows(function () {
+      var dayRes = !want("site") ? { data: [] } : await fetchAllRows(function () {
         return sb.from("site_events_daily").select("*").gte("day_et", fetchFrom).order("day_et", { ascending: true });
       });
-      var countryRes = await fetchAllRows(function () {
+      var countryRes = !want("site") || opts.only ? { data: [] } : await fetchAllRows(function () {
         return sb.from("site_events_country_daily").select("*").gte("day_et", fetchFrom).order("day_et", { ascending: true });
       });
       if (dayRes.error) errors.push({ source: "guidnic.com", message: dayRes.error.message || "Could not load website visits." });
@@ -1746,6 +1775,22 @@
       if (res.error) throw new Error(res.error.message || "Could not update payout status.");
       return true;
     },
+
+    // Thirteen months of daily rows for the swipe charts, whatever the page's date filter says.
+    // groups: "app", "adsense", "social", "site". Kept until clearHistory, so changing a filter does not load it again.
+    fetchHistory: function (user, groups) {
+      var key = groups.join("+");
+      if (!historyCache[key]) {
+        var today = todayET();
+        historyCache[key] = Portal.fetchAnalytics(user, { start: addIsoDays(today, -398), end: today, only: groups }).then(function (data) {
+          if (data.errors.length) throw new Error(data.errors[0].message);
+          return data;
+        });
+        historyCache[key].catch(function () { delete historyCache[key]; });
+      }
+      return historyCache[key];
+    },
+    clearHistory: function () { historyCache = {}; },
 
     fetchSyncHealth: async function (user) {
       if (!isLive) {

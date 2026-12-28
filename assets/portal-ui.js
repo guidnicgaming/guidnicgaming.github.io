@@ -1,6 +1,8 @@
 /* Portal shell: header, filters, empty states, charts, tables. */
 (function () {
   var charts = [];
+  // True while the page redraws itself with fresh numbers: charts appear without an animation.
+  var quiet = false;
   var V = (window.GUIDNIC_PORTAL_CONFIG && window.GUIDNIC_PORTAL_CONFIG.ASSET_VERSION) || "20261210f";
 
   function esc(s) {
@@ -127,13 +129,6 @@
     try { return new Intl.DisplayNames(["en"], { type: "region" }).of(String(code).toUpperCase()) || code; } catch (e) { return code; }
   }
 
-  // Two or more charts side by side, so numbers of different sizes never share one scale.
-  function chartPair(items) {
-    return '<div class="chart-pair">' + items.map(function (it) {
-      return '<div><h3 class="chart-title">' + esc(it.title) + "</h3>" + chartBox(it.id) + "</div>";
-    }).join("") + "</div>";
-  }
-
   function chartNumber(fmt, v, axis) {
     var n = Number(v);
     if (fmt === "money" && axis && n === 0) return "$0";
@@ -162,6 +157,7 @@
       options: {
         responsive: true,
         maintainAspectRatio: false,
+        animation: quiet ? false : undefined,
         interaction: { mode: "index", intersect: false },
         plugins: {
           legend: { display: datasets.length > 1, position: "bottom", labels: { boxWidth: 12, font: { size: 12 } } },
@@ -269,6 +265,17 @@
     }).join("") + '<span class="source-chip chip-note">Dates in Eastern time</span></div>';
   }
 
+  // One line that says what the percent changes compare.
+  function fairNote(data, filters, page) {
+    if (filters.compare === "off" || (FILTERS[page] || []).indexOf("compare") === -1) return "";
+    // The video channels load their own numbers.
+    if (!data) return "Percent changes count finished days only, against the same number of days before.";
+    if (data.window.end <= data.salesEnd) return "";
+    var sales = fmtDay(data.salesEnd), other = fmtDay(data.otherEnd);
+    if (page === "website" || page === "social" || sales === other) return "Percent changes count finished days only, through " + other + ", against the same number of days before.";
+    return "Percent changes count finished days only: sales and app ads through " + sales + ", everything else through " + other + ".";
+  }
+
   function errorBanner(items) {
     var rows = (items || []).filter(Boolean);
     if (!rows.length) return "";
@@ -327,15 +334,6 @@
 
   function appCell(ctx, app, href) {
     return '<td data-sort="' + esc(app.name) + '"><a class="app-cell" href="' + esc(href) + '"><img src="' + esc(app.icon) + '" alt="" onerror="this.src=\'/assets/logo.svg\'"><span>' + esc(app.name) + '</span><span class="row-go" aria-hidden="true">›</span></a></td>';
-  }
-
-  // Says why a day is empty, instead of leaving an unexplained gap in the chart.
-  function blankDaysNote(ctx, data) {
-    var days = ctx.M.blankDays(data);
-    if (!days.length) return "";
-    var names = days.slice(0, 5).map(function (d) { return fmtDay(d); });
-    var text = days.length > 5 ? names.join(", ") + " and " + (days.length - 5) + " more days" : names.length > 1 ? names.slice(0, -1).join(", ") + " and " + names[names.length - 1] : names[0];
-    return '<p class="p-card-sub chart-note">Nothing was reported for ' + esc(text) + ". Apple sends no report for a day without sales, so " + (days.length > 1 ? "these were" : "this was") + " most likely " + (days.length > 1 ? "quiet days" : "a quiet day") + ", not a fault.</p>";
   }
 
   function csvFrom(filename, headers, rows) {
@@ -403,7 +401,7 @@
     }
     if (!show.length) return "";
     function has(name) { return show.indexOf(name) !== -1; }
-    return '<div class="portal-filterbar"><div class="portal-wrap"><div class="filterbar-inner">' +
+    return '<div class="portal-filterbar' + (has("range") && (has("compare") || has("app")) ? " has-more" : "") + '"><div class="portal-wrap"><div class="filterbar-inner">' +
       (!has("range") ? "" : '<div class="seg-control" id="rangeControl" role="group" aria-label="Date range">' +
       ["7", "30", "90"].map(function (n) {
         return '<button type="button" data-range="' + n + '"' + (filters.range === n ? ' class="active"' : "") + ">" + n + "D</button>";
@@ -464,6 +462,9 @@
           '<span><a href="/">Guidnic Home</a><a href="/portal/home.html">Portal</a></span></div></footer>';
 
         updateNavLinks(filters, opts.page);
+        // On a phone the menu is one row that slides, so bring the open page into view.
+        var nav = document.querySelector(".portal-nav"), here = nav && nav.querySelector("a.active");
+        if (here) nav.scrollLeft = here.offsetLeft - nav.offsetLeft - (nav.clientWidth - here.offsetWidth) / 2;
         // Links inside the page keep the filters too.
         mount.addEventListener("click", function (e) {
           var a = e.target.closest ? e.target.closest('a[href^="/portal/"]') : null;
@@ -490,8 +491,7 @@
           });
           var custom = document.querySelector(".custom-range");
           if (custom) custom.hidden = filters.range !== "custom";
-          destroyCharts();
-          draw();
+          draw("filter");
         }
 
         if (opts.page !== "settings") {
@@ -530,10 +530,59 @@
           if (toEl) toEl.addEventListener("change", customChanged);
         }
 
-        function draw() {
-          destroyCharts();
-          var root = document.getElementById("pageRoot");
-          root.innerHTML = "Loading…";
+        var REFRESH = 5 * 60e3, lastDrawn = 0, drawing = 0, dirty = false;
+        document.getElementById("pageRoot").addEventListener("input", function (e) { if (e.target.closest("form")) dirty = true; });
+
+        // A refresh never interrupts someone who is typing, picking, selecting text or waiting for a sync.
+        function busy() {
+          var root = document.getElementById("pageRoot"), at = document.activeElement;
+          var picked = window.getSelection && String(window.getSelection());
+          return dirty || !!picked || !!document.querySelector(".modal-backdrop") ||
+            !!(at && /^(INPUT|TEXTAREA|SELECT)$/.test(at.tagName) && root.contains(at)) ||
+            Array.prototype.some.call(root.querySelectorAll("button:disabled"), function (b) { return /^Syncing/.test(b.textContent); });
+        }
+
+        function liveNote(text, bad) {
+          var el = document.getElementById("liveNote");
+          if (!el) return;
+          el.textContent = text || "Checked " + new Date().toLocaleTimeString("en-US", { timeZone: "America/New_York", hour: "numeric", minute: "2-digit" }) + " · checks again every 5 minutes";
+          el.classList.toggle("bad", !!bad);
+        }
+
+        function refresh() {
+          if (document.hidden || drawing || busy()) return;
+          P.getCurrentUser().then(function (now) {
+            if (!now) { liveNote("Could not get new numbers. Reload the page to sign in again.", true); return; }
+            if (P.clearHistory) P.clearHistory();
+            draw("refresh");
+          }).catch(function () { liveNote("Could not get new numbers. Still trying.", true); });
+        }
+        if (opts.page !== "settings" && opts.page !== "reports") {
+          setInterval(function () { if (lastDrawn && Date.now() - lastDrawn >= REFRESH) refresh(); }, 30e3);
+          document.addEventListener("visibilitychange", function () { if (!document.hidden && lastDrawn && Date.now() - lastDrawn > 60e3) refresh(); });
+        }
+
+        // Which heading each table is sorted by, so a redraw can sort it the same way again.
+        function sorts(root) {
+          return Array.prototype.map.call(root.querySelectorAll("table.p-table"), function (t) {
+            var th = t.querySelector("th[data-dir]"), first = t.querySelector("thead");
+            return { head: first ? first.textContent.replace(/[▲▼]/g, "") : "", col: th ? th.getAttribute("data-col") : null, dir: th ? th.getAttribute("data-dir") : null };
+          });
+        }
+        function sortAgain(root, old) {
+          root.querySelectorAll("table.p-table").forEach(function (t) {
+            var head = t.querySelector("thead"), was = old.filter(function (o) { return o.col !== null && head && o.head === head.textContent; })[0];
+            var th = was && t.querySelector('th[data-col="' + was.col + '"]');
+            for (var i = 0; th && i < 2 && th.getAttribute("data-dir") !== was.dir; i++) th.click();
+          });
+        }
+
+        // The old numbers stay on screen until the new ones are ready, so the page never jumps back to the top.
+        function draw(why) {
+          var root = document.getElementById("pageRoot"), silent = why === "refresh", turn = ++draw.turn, first = !lastDrawn;
+          drawing = turn;
+          if (first) root.innerHTML = "Loading…";
+          else if (!silent) root.classList.add("is-loading");
           var banner = document.getElementById("bannerSlot");
           var notices = [];
           if (chartFailed() && opts.charts !== false) notices.push("Charts failed to load. Refresh the page. If it continues, /assets/vendor/chart.umd.min.js did not load.");
@@ -544,11 +593,26 @@
           jobs.push(opts.hideHealth ? Promise.resolve(null) : P.fetchSyncHealth(user).catch(function () { return null; }));
           jobs.push(M && M.loadAppleRatings ? M.loadAppleRatings() : Promise.resolve(null));
           Promise.all(jobs).then(function (pair) {
+            if (turn !== draw.turn) return;
+            drawing = 0;
             var data = pair[0];
             var health = pair[1];
+            if (silent && busy()) return;
+            if (silent && data && data.errors && data.errors.length) {
+              lastDrawn = Date.now() - REFRESH + 60e3;
+              liveNote("Could not get new numbers. Trying again in a minute.", true);
+              return;
+            }
+            var order = sorts(root), top = window.scrollY;
+            root.style.minHeight = first ? "" : root.offsetHeight + "px";
+            destroyCharts();
             if (data && data.errors) notices = notices.concat(data.errors);
-            banner.innerHTML = (P.localFixture ? '<div class="mode-ribbon"><div class="portal-wrap">Local sample data for layout checks. These numbers are not live measurements.</div></div>' : "") + errorBanner(notices) + (health && !health.fixture ? sourceChips(health) : "");
+            banner.innerHTML = (P.localFixture ? '<div class="mode-ribbon"><div class="portal-wrap">Local sample data for layout checks. These numbers are not live measurements.</div></div>' : "") + errorBanner(notices) + (health && !health.fixture ? sourceChips(health) : "") +
+              '<p class="live-line"><span id="liveNote"></span>' + (fairNote(data, filters, opts.page) ? "<span>" + esc(fairNote(data, filters, opts.page)) + "</span>" : "") + "</p>";
+            liveNote();
             var ctx = {
+              quiet: silent,
+              chartNumber: chartNumber,
               user: user,
               P: P,
               M: M,
@@ -564,7 +628,6 @@
               kpi: kpi,
               card: card,
               chartBox: chartBox,
-              chartPair: chartPair,
               fmtDay: fmtDay,
               dayLabels: dayLabels,
               countryName: countryName,
@@ -580,15 +643,30 @@
               bindTable: bindTable,
               csvFrom: csvFrom,
               filterRows: filterRows,
-              reload: draw,
+              reload: function () { if (P.clearHistory) P.clearHistory(); draw("reload"); },
               V: V
             };
-            opts.render(ctx);
+            quiet = silent;
+            try { opts.render(ctx); } finally { quiet = false; }
+            root.classList.remove("is-loading");
+            lastDrawn = Date.now();
+            dirty = false;
+            sortAgain(root, order);
+            if (!first) window.scrollTo({ top: top, behavior: "instant" });
+            // Parts that load on their own fill in after this, so the page keeps its height until they have.
+            setTimeout(function () { if (turn === draw.turn) root.style.minHeight = ""; }, 3000);
           }).catch(function (err) {
+            if (turn !== draw.turn) return;
+            drawing = 0;
+            root.classList.remove("is-loading");
+            if (silent) { liveNote("Could not get new numbers. Still trying.", true); return; }
+            lastDrawn = lastDrawn || Date.now();
             banner.innerHTML = errorBanner(notices.concat([err.message || "Could not load this page."]));
             root.innerHTML = awaiting("connect");
           });
         }
+
+        draw.turn = 0;
 
         if (opts.page === "settings" || opts.page === "reports") {
           var banner = document.getElementById("bannerSlot");
@@ -624,7 +702,6 @@
     safeSearch: safeSearch,
     fmtDay: fmtDay,
     appCell: appCell,
-    blankDaysNote: blankDaysNote,
     esc: esc,
     empty: empty,
     awaiting: awaiting,

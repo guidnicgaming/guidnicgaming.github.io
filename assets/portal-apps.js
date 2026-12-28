@@ -6,7 +6,7 @@
   function bootList() {
     window.GuidnicPortalUI.boot({
       page: "apps",
-      charts: false,
+      charts: true,
       render: function (ctx) {
         var groups = ctx.M.byApp(ctx.data.appDaily, ctx.apps);
         var live = [], review = [], soon = [];
@@ -36,15 +36,41 @@
           return list.length ? ctx.card(title + " (" + list.length + ")", sub, ctx.sortableTable(headers, list.map(row))) : "";
         }
         ctx.root.innerHTML = groups.length
-          ? group("Live", "On the App Store now. Click an app to open its page.", live, [
+          ? '<div id="appsChart" class="card-gap"></div>' + group("Live", "On the App Store now. Click an app to open its page.", live, [
               { label: "App" }, { label: "Downloads", num: true }, { label: "Net revenue", num: true }, { label: "Rating", num: true }
             ].concat(hasCrash ? [{ label: "Crash-free", num: true }] : []), liveRow) +
             group("In review", "With Apple, approved and waiting for release, or almost ready to send.", review, [{ label: "App" }, { label: "Status" }], plainRow) +
             group("Coming soon", "Still being made.", soon, [{ label: "App" }, { label: "Status" }], plainRow)
           : ctx.empty("No apps to show", "No apps are assigned to this account yet.", null);
         ctx.root.querySelectorAll(".p-card").forEach(function (card) { ctx.bindTable(card); });
+        if (groups.length) window.GuidnicSwipe.mount(ctx, document.getElementById("appsChart"), {
+          key: "apps", title: "Apps side by side", sub: "The busiest five, and the rest together. Swipe the chart or tap the arrows for other dates.",
+          load: function () { return ctx.P.fetchHistory(ctx.user, ["app"]); },
+          build: function (raw) { return compareApps(ctx, raw); }
+        });
       }
     });
+  }
+
+  // One color per app. The same five apps, in the same colors, for every number.
+  function compareApps(ctx, raw) {
+    var S = window.GuidnicSwipe, colors = ["#14233a", "#f2a51f", "#e35d3f", "#158f77", "#3b82f6"], size = {};
+    raw.appDaily.forEach(function (r) { size[r.app_slug] = (size[r.app_slug] || 0) + (Number(r.downloads) || 0); });
+    var top = Object.keys(size).sort(function (a, b) { return size[b] - size[a]; }).slice(0, 5);
+    function series(pick) {
+      var out = top.map(function (slug, i) {
+        var app = ctx.P.appBySlug(slug);
+        return { label: app ? app.name : slug, color: colors[i], days: S.byDay(raw.appDaily, function (r) { return r.app_slug === slug ? pick(r) : null; }) };
+      });
+      var rest = S.byDay(raw.appDaily, function (r) { return top.indexOf(r.app_slug) === -1 ? pick(r) : null; });
+      return Object.keys(rest).length ? out.concat([{ label: "All other apps", color: "#9aa3b2", days: rest }]) : out;
+    }
+    function n(v) { return Number(v) || 0; }
+    return { cutoff: raw.salesEnd, updated: S.updated(raw, raw.appDaily), metrics: [
+      { id: "dl", label: "Downloads", series: series(function (r) { return n(r.downloads); }) },
+      { id: "net", label: "Net revenue", fmt: "money", series: series(function (r) { return n(r.iap_net_revenue) + n(r.ad_revenue); }) },
+      { id: "imps", label: "Ads shown", series: series(function (r) { return n(r.ad_impressions); }) }
+    ] };
   }
 
   function socialHash(slug) {
@@ -99,7 +125,7 @@
         }).join("") + "</div>";
         var body = renderTab(ctx, tab, app, rows, prev, t, group);
         ctx.root.innerHTML = head + tabBar + body;
-        if (tab === "summary" || tab === "revenue" || tab === "ads") paint(ctx, tab, rows, t);
+        paint(ctx, tab, app);
         if (tab === "reports") loadAppReports(ctx, app);
         loadWebGame(ctx, app, tab === "game");
       }
@@ -139,7 +165,9 @@
 
   function renderTab(ctx, tab, app, rows, prev, t, group) {
     var P = ctx.P, M = ctx.M;
-    var dates = (ctx.data.window && ctx.data.window.dates) || [];
+    // Percent changes use finished days only (data.done), never today so far.
+    var td = M.totals((ctx.data.done.appDaily || []).filter(function (r) { return r.app_slug === app.slug; })), tp = M.totals(prev);
+    var siteDone = M.siteTotals(ctx.data.done.siteDaily, app.slug);
     if (tab === "retention") {
       if (!t.hasRows || t.appleAwaiting) {
         return ctx.awaiting("apple");
@@ -157,10 +185,10 @@
       if (!site.sessions && !site.pageviews) return ctx.empty("No website visits", "Nobody opened this app's page on guidnic.com on these dates.", null);
       return ctx.card("Website visits", "Visits to this app's page on guidnic.com.",
         '<div class="kpi-grid">' +
-        ctx.kpi({ label: "Visits", value: P.fmtInt(site.sessions), sub: P.fmtInt(site.pageviews) + " pages viewed", deltaHtml: ctx.deltaHtml(M.delta(site.sessions, before.sessions)) }) +
-        ctx.kpi({ label: "App Store clicks", value: P.fmtInt(site.clicks), sub: "From the website", deltaHtml: ctx.deltaHtml(M.delta(site.clicks, before.clicks)) }) +
-        ctx.kpi({ label: "Clicked through", value: site.ctr == null ? "—" : P.fmtPct(site.ctr), sub: "Clicks for every 100 visits", deltaHtml: ctx.deltaHtml(M.delta(site.ctr, before.ctr)) }) +
-        "</div>");
+        ctx.kpi({ label: "Visits", value: P.fmtInt(site.sessions), sub: P.fmtInt(site.pageviews) + " pages viewed", deltaHtml: ctx.deltaHtml(M.delta(siteDone.sessions, before.sessions)) }) +
+        ctx.kpi({ label: "App Store clicks", value: P.fmtInt(site.clicks), sub: "From the website", deltaHtml: ctx.deltaHtml(M.delta(siteDone.clicks, before.clicks)) }) +
+        ctx.kpi({ label: "Clicked through", value: site.ctr == null ? "—" : P.fmtPct(site.ctr), sub: "Clicks for every 100 visits", deltaHtml: ctx.deltaHtml(M.delta(siteDone.ctr, before.ctr)) }) +
+        "</div>") + '<div id="appChart" class="card-gap"></div>';
     }
     if (tab === "game") {
       return '<div id="webGameStats"><p class="p-card-sub">Loading web game numbers…</p></div>';
@@ -172,29 +200,29 @@
       if (!t.ad.imps && !t.ad.req) return ctx.awaiting("connect");
       return ctx.card("Ads", "From Google AdMob. Days without ads stay blank.",
         '<div class="kpi-grid">' +
-        ctx.kpi({ label: "Ad earnings", value: P.fmtMoney(t.ad.earn), sub: P.fmtInt(t.ad.imps) + " ads shown", deltaHtml: ctx.deltaHtml(M.delta(t.ad.earn, M.totals(prev).ad.earn)) }) +
+        ctx.kpi({ label: "Ad earnings", value: P.fmtMoney(t.ad.earn), sub: P.fmtInt(t.ad.imps) + " ads shown", deltaHtml: ctx.deltaHtml(M.delta(td.ad.earn, tp.ad.earn)) }) +
         ctx.kpi({ label: "Earned per 1,000 ads", value: t.rates.ecpm == null ? "—" : ("$" + t.rates.ecpm.toFixed(2)), awaiting: t.ad.imps ? null : "Awaiting data", sub: "Also called eCPM" }) +
         ctx.kpi({ label: "Requests filled", value: t.rates.match == null ? "—" : P.fmtPct(t.rates.match), awaiting: t.ad.req ? null : "Awaiting data", sub: t.ad.req ? ("Google had an ad for " + P.fmtInt(t.ad.matched) + " of " + P.fmtInt(t.ad.req)) : "" }) +
         ctx.kpi({ label: "Ads shown", value: t.rates.show == null ? "—" : P.fmtPct(t.rates.show), awaiting: t.ad.matched ? null : "Awaiting data", sub: "Share of filled requests players saw" }) +
-        "</div>" + ctx.chartBox("chApp"));
+        "</div>") + '<div id="appChart" class="card-gap"></div>';
     }
     if (!t.hasRows && tab !== "summary") return ctx.awaiting("connect");
     var revenueMix = t.ad.earn + t.iapNet;
     var summary = '<div class="kpi-grid">' +
-      ctx.kpi({ label: "Net revenue", value: t.hasRows ? P.fmtMoney(t.net) : "—", awaiting: t.hasRows ? null : "Awaiting data", sub: "Purchases and ads", deltaHtml: t.hasRows ? ctx.deltaHtml(M.delta(t.net, M.totals(prev).net)) : "" }) +
-      ctx.kpi({ label: "Downloads", value: t.hasRows ? P.fmtInt(t.downloads) : "—", awaiting: t.hasRows ? null : "Awaiting data", sub: "First-time downloads", deltaHtml: t.hasRows ? ctx.deltaHtml(M.delta(t.downloads, M.totals(prev).downloads)) : "" }) +
+      ctx.kpi({ label: "Net revenue", value: t.hasRows ? P.fmtMoney(t.net) : "—", awaiting: t.hasRows ? null : "Awaiting data", sub: "Purchases and ads", deltaHtml: t.hasRows ? ctx.deltaHtml(M.delta(td.net, tp.net)) : "" }) +
+      ctx.kpi({ label: "Downloads", value: t.hasRows ? P.fmtInt(t.downloads) : "—", awaiting: t.hasRows ? null : "Awaiting data", sub: "First-time downloads", deltaHtml: t.hasRows ? ctx.deltaHtml(M.delta(td.downloads, tp.downloads)) : "" }) +
       ctx.kpi({ label: "Earned per daily player", awaiting: group.arpdau == null ? "Waiting on Apple" : null, value: group.arpdau == null ? "" : ("$" + group.arpdau.toFixed(3)), sub: "Shows once Apple shares player counts" }) +
       ctx.kpi({ label: "Back the next day", awaiting: group.d1 == null ? "Waiting on Apple" : null, value: group.d1 == null ? "" : P.fmtPct(group.d1), sub: "Share of new players" }) +
       ctx.kpi({ label: "Rating", awaiting: group.rating.state === "ok" ? null : (group.rating.state === "empty" ? "No ratings yet" : "No ratings yet"), value: group.rating.state === "ok" ? Number(group.rating.rating).toFixed(1) : "", sub: group.rating.state === "ok" ? (P.fmtInt(group.rating.reviews || 0) + ((group.rating.reviews || 0) === 1 ? " rating" : " ratings")) : (group.rating.state === "empty" ? "Apple has no ratings for this app yet." : "Shows once people rate the app") }) +
       "</div>";
     if (tab === "revenue") {
-      summary += ctx.card("Net revenue by day", "Purchases and ads, after Apple's cut.", ctx.chartBox("chApp") + window.GuidnicPortalUI.blankDaysNote(ctx, ctx.data));
+      summary += '<div id="appChart" class="card-gap"></div>';
       summary += '<div class="panel-grid"><div class="p-card col-6"><div class="p-card-head"><div><h2>Where it came from</h2></div></div>' +
         (revenueMix ? ('<p>Ads ' + P.fmtMoney(t.ad.earn) + " · In-app purchases " + P.fmtMoney(t.iapNet) + "</p>") : ctx.empty("No revenue", "No ads or purchases earned money on these dates.", null)) +
         "</div><div class=\"p-card col-6\">" + (Object.keys(group.sku).length ? "<h2>Purchases sold</h2><p>" + Object.keys(group.sku).map(function (k) { return ctx.esc(k) + ": " + P.fmtInt(group.sku[k]); }).join("<br>") + "</p>" : ctx.empty("No purchases", "Nobody bought anything in this app on these dates.", null)) + "</div></div>";
       return summary;
     }
-    summary += ctx.card("Day by day", "", '<div class="seg-control" id="appMetric"><button type="button" data-m="net" class="active">Net revenue</button><button type="button" data-m="dl">Downloads</button><button type="button" data-m="imps">Ads shown</button></div>' + ctx.chartBox("chApp") + window.GuidnicPortalUI.blankDaysNote(ctx, ctx.data));
+    summary += '<div id="appChart" class="card-gap"></div>';
     summary += '<div class="panel-grid"><div class="p-card col-6"><div class="p-card-head"><div><h2>Release status</h2></div></div><p>' + ctx.statusPill(app.status) + (app.appStoreId ? (" · App Store ID " + ctx.esc(app.appStoreId)) : "") + "</p>" +
       (app.releaseCheckedAt ? '<p class="p-card-sub">Checked with Apple ' + ctx.esc(ctx.fmtWhen(app.releaseCheckedAt)) + "</p>" : "") + "</div>" +
       '<div class="p-card col-6">' + reviewsCard(ctx, group) + "</div></div>";
@@ -318,41 +346,19 @@
     });
   }
 
-  function paint(ctx, tab, rows, t) {
-    var dates = (ctx.data.window && ctx.data.window.dates) || [];
-    var labels = ctx.dayLabels(dates);
-    var M = ctx.M;
-    if (tab === "ads") {
-      ctx.lineOrBar("chApp", labels, [{
-        label: "Earned per 1,000 ads",
-        data: M.align(dates, rows, function (day) {
-          var ad = { req: 0, matched: 0, imps: 0, clicks: 0, earn: 0 };
-          day.forEach(function (r) { M.addAd(ad, M.adFromRow(r)); });
-          return ad.imps ? (ad.earn / ad.imps) * 1000 : null;
-        }),
-        borderColor: "#158f77", fill: false
-      }], { fmt: "money" });
-      return;
-    }
-    var metric = "net";
-    function draw() {
-      var data = metric === "dl"
-        ? M.align(dates, rows, function (day) { return M.sum(day, "downloads"); })
-        : metric === "imps"
-          ? M.align(dates, rows, function (day) { return M.sum(day, "ad_impressions"); })
-          : M.align(dates, rows, function (day) { return M.sum(day, "iap_net_revenue") + M.sum(day, "ad_revenue"); });
-      ctx.lineOrBar("chApp", labels, [{ label: metric === "dl" ? "Downloads" : metric === "imps" ? "Ads shown" : "Net revenue", data: data, borderColor: "#14233a", backgroundColor: "rgba(20,35,58,.12)", fill: true }], {
-        fmt: metric === "net" ? "money" : "count"
-      });
-    }
-    draw();
-    var box = document.getElementById("appMetric");
-    if (box) box.addEventListener("click", function (e) {
-      var b = e.target.closest("button[data-m]");
-      if (!b) return;
-      metric = b.getAttribute("data-m");
-      box.querySelectorAll("button").forEach(function (x) { x.classList.toggle("active", x === b); });
-      draw();
+  function paint(ctx, tab, app) {
+    var S = window.GuidnicSwipe, site = tab === "web";
+    S.mount(ctx, document.getElementById("appChart"), {
+      key: "app-" + tab, dataKey: app.slug, title: { ads: "Ads over time", revenue: "Revenue over time", web: "Visits over time" }[tab] || "Over time",
+      sub: "Swipe the chart or tap the arrows for other dates.",
+      load: function () { return ctx.P.fetchHistory(ctx.user, [site ? "site" : "app"]); },
+      build: function (raw) {
+        if (site) return S.site(raw, app.slug);
+        var list = ctx.filterRows(raw.appDaily, app.slug), updated = S.updated(raw, list);
+        if (tab === "ads") return { metrics: S.adMetrics(list), updated: updated };
+        var sold = { id: "sold", label: "Purchases sold", series: [{ label: "Purchases sold", color: S.colors.navy, days: S.column(list, "iap_purchases") }] };
+        return { cutoff: raw.salesEnd, updated: updated, metrics: tab === "revenue" ? [S.money(list), sold] : [S.money(list), S.downloads(list), S.adsShown(list)] };
+      }
     });
   }
 })();

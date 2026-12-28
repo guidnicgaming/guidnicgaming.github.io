@@ -202,7 +202,7 @@
 
   // The platforms count fixed 30 and 90 day windows, so this reads its own rows and ignores the page's date filter.
   var GOAL_TABLES = { youtube: "yt_channel_daily_metrics", tiktok: "tiktok_account_daily_metrics", facebook: "fb_page_daily_metrics", instagram: "instagram_account_daily_metrics" };
-  var goalRows = {};
+  var goalRows = {}, goalHtml = {};
 
   function etDaysAgo(ctx, n) {
     var d = new Date(ctx.P.todayET() + "T12:00:00Z");
@@ -244,10 +244,13 @@
     var box = document.getElementById("socialGoals");
     ids = ids.filter(function (id) { return window.GuidnicGoals.has(id); });
     if (!box || !ids.length) return;
+    var key = overview ? "all" : ids[0];
+    if (goalHtml[key]) box.innerHTML = goalHtml[key];
     Promise.all(ids.map(function (id) { return goalNumbers(ctx, id); })).then(function (list) {
       var all = {};
       ids.forEach(function (id, i) { all[id] = list[i]; });
       box.innerHTML = overview ? window.GuidnicGoals.overview(ctx, all) : window.GuidnicGoals.card(ctx, ids[0], all[ids[0]]);
+      goalHtml[key] = box.innerHTML;
     }).catch(function () {
       box.innerHTML = ctx.card("Road to getting paid", "", '<p class="p-card-sub">Could not load these numbers. Try refreshing the page.</p>');
     });
@@ -303,7 +306,7 @@
   }
 
   function paintZoom(ctx) {
-    if (!zoomData) ctx.root.innerHTML = tabBar(ctx, "zoom") + '<p class="p-card-sub">Loading…</p>';
+    if (!zoomData && !document.getElementById("zoomChart")) ctx.root.innerHTML = tabBar(ctx, "zoom") + '<p class="p-card-sub">Loading…</p>';
     loadZoom(ctx).then(function (d) {
       if (!window.GuidnicZoom.isOpen()) return;
       var has = {};
@@ -326,7 +329,7 @@
   function change(ctx, spec, key, kind) {
     var read = kind === "latest" ? latestPresent : sumNullable;
     if (!key) return "";
-    return ctx.deltaHtml(ctx.M.delta(read(ctx.data[spec.daily], key), read(ctx.data[spec.daily + "Prev"], key)));
+    return ctx.deltaHtml(ctx.M.delta(read(ctx.data.done[spec.daily], key), read(ctx.data[spec.daily + "Prev"], key)));
   }
 
   function paintColumns(ctx) {
@@ -366,10 +369,12 @@
         (canSyncAll ? '<button type="button" class="p-btn p-btn-amber p-btn-sm" id="syncAllSocialBtn">Sync All Social Now</button>' : "") +
       "</div>" +
       renderSyncMessage(ctx, "overview") +
+      '<div id="socialChart" class="card-gap"></div>' +
       '<div id="socialToday"></div>' +
       '<div class="social-columns">' + (cards || ctx.empty("No social accounts assigned", "Ask the CEO to assign a channel in Settings.", "/portal/settings.html#team")) + "</div>" + cadence(ctx) +
       '<div id="socialGoals"></div>' + insights(ctx) + socialForm(ctx);
     bindForm(ctx);
+    paintSwipe(ctx, null);
     window.GuidnicToday.fill(ctx, document.getElementById("socialToday"), ["guidnic"]);
     fillGoals(ctx, accounts(ctx).map(function (a) { return a.id; }), true);
     if (canSyncAll) wireSyncButton("syncAllSocialBtn", "socialSyncMsg", ctx, "overview", syncableIds, "All social channels");
@@ -391,7 +396,6 @@
     var daily = ctx.data[spec.daily] || [];
     var posts = spec.posts ? (ctx.data[spec.posts] || []) : [];
     var M = ctx.M;
-    var dates = (ctx.data.window && ctx.data.window.dates) || [];
     var followers = latestPresent(daily, spec.followers);
     var views = spec.views && !M.allEmpty(daily, function (r) { return r[spec.views]; }) ? M.sum(daily, spec.views) : null;
     var postTotal = spec.postsField ? latestPresent(daily, spec.postsField) : null;
@@ -449,7 +453,7 @@
                 ctx.kpi({ label: "Engagement", value: engagement == null ? "—" : ctx.P.fmtInt(engagement), sub: tab === "reddit" ? "Total now" : "Likes, comments and shares", deltaHtml: engagement == null ? "" : change(ctx, spec, spec.engagement, tab === "reddit" ? "latest" : "sum") })
               : ctx.kpi({ label: "Posts", value: ctx.P.fmtInt(ytThisYearCount), sub: tab === "youtube" ? ("This year · " + ctx.P.fmtInt(posts.length) + " in all") : "All posts we have" })) +
           "</div>" +
-          ctx.card("Day by day", tab === "x" ? "Views are what you gained since your last entry. Days without an entry are left blank." : "Views are for each day. " + spec.followerLabel + " are the total at the end of the day.", ctx.chartPair([{ id: "chChannel", title: "Views" }, { id: "chFollowers", title: spec.followerLabel }])) +
+          '<div id="socialChart" class="card-gap"></div>' +
           ctx.card(spec.posts ? "Posts and videos" : "Daily totals", !spec.posts ? (tab === "x" ? "One row per day you saved numbers." : "One row per day, newest first.") : "All-time numbers. Click a heading to sort.", table) +
           (notes.length ? '<p class="p-card-sub page-note">' + notes.map(function (n) { return ctx.esc(n); }).join(" ") + "</p>" : "")
         : ctx.empty("No " + account.label + " numbers in this range", canEnter ? "Add today's numbers above to start your chart." : "Try a wider date range, or run a sync.", "/portal/settings.html#sync")) +
@@ -465,20 +469,24 @@
         var btn = e.target.closest("button[data-bucket]");
         if (!btn) return;
         ytDateBucket = btn.getAttribute("data-bucket") || "this_year";
-        ["chChannel", "chFollowers"].forEach(function (id) {
-          var existing = window.Chart && window.Chart.getChart && window.Chart.getChart(document.getElementById(id));
-          if (existing) existing.destroy();
-        });
         paintChannel(ctx, tab);
       });
     }
-    if (!has || !document.getElementById("chChannel")) return;
-    ctx.lineOrBar("chChannel", ctx.dayLabels(dates), [
-      { label: "Views", data: M.align(dates, daily, function (day) { return M.hasSignal(day, spec.views) ? M.sum(day, spec.views) : null; }), borderColor: "#14233a", backgroundColor: "rgba(20,35,58,.12)", fill: true }
-    ]);
-    ctx.lineOrBar("chFollowers", ctx.dayLabels(dates), [
-      { label: spec.followerLabel, data: M.align(dates, daily, function (day) { return latestNumber(day, spec.followers); }), borderColor: "#b9770b", backgroundColor: "rgba(242,165,31,.2)", fill: true }
-    ]);
+    if (has) paintSwipe(ctx, account);
+  }
+
+  // The swipe chart, for one account or for all of them together.
+  function paintSwipe(ctx, account) {
+    window.GuidnicSwipe.mount(ctx, document.getElementById("socialChart"), {
+      key: account ? "social-one" : "social", dataKey: account ? account.id : "", title: account ? account.label + " over time" : "Every account over time",
+      sub: "Swipe the chart or tap the arrows for other dates.",
+      load: function () { return loadZoom(ctx); },
+      build: function (d) {
+        var list = d.platforms.filter(function (p) { return !account || p.id === account.id; });
+        return { metrics: window.GuidnicSwipe.social(list, account && account.metrics.followerLabel, account && account.id === "x" ? "Views are what you gained since your last entry." : ""),
+          updated: list.reduce(function (at, p) { return (p.updated || "") > at ? p.updated : at; }, "") };
+      }
+    });
   }
 
   function cadence(ctx) {

@@ -71,11 +71,13 @@
       out.days[r.metric_date] = {
         views: opts.running ? gain("views", r[opts.views], true) : known(r[opts.views]) ? Number(r[opts.views]) : null,
         interactions: opts.running ? gain("interactions", interactions, true) : interactions,
+        total: known(followers) ? Number(followers) : null,
         followers: gain("followers", followers, opts.running),
         posts: opts.posts ? gain("posts", r[opts.posts], false) : null
       };
       if (opts.running && previousDay && addDays(previousDay, 1) !== r.metric_date) out.gaps.push(r.metric_date);
       previousDay = r.metric_date;
+      if (r.updated_at && r.updated_at > (out.updated || "")) out.updated = r.updated_at;
     });
     return out;
   }
@@ -190,7 +192,7 @@
         tile("Views", "views", running ? "So far" : "All accounts") + tile("Interactions", "interactions", running ? "So far" : "All accounts") +
         tile("New followers", "followers", running ? "So far" : "All accounts") + tile("Posts", "posts", p.level === "day" ? "Published that day" : "Published in this " + p.level) +
       "</div>" +
-      ctx.card(p.level === "day" ? "Views that week" : "Views by day", p.level === "day" ? "The open day is in full color. Click another day to open it." : "Click a day to open it.", ctx.chartBox("zoomChart", true)) +
+      ctx.card(p.level === "day" ? "Views that week" : "Views by day", p.level === "day" ? "The open day is in full color. Click another day to open it." : "Click a day to open it, or swipe for other dates.", ctx.chartBox("zoomChart", true)) +
       steps +
       ctx.card("By platform", "", table("Platform", byPlatform, true)) +
       ctx.card("Posts from this " + p.level, "Views and likes are all-time, not only from this " + p.level + "." + (unlisted.length ? " " + esc(unlisted.join(" and ")) + " posts are counted above but not listed." : ""),
@@ -208,6 +210,20 @@
     document.getElementById("zoomDate").addEventListener("change", function (e) {
       if (e.target.value && e.target.value <= today) window.location.hash = hashFor(p.level, e.target.value);
     });
+
+    // Swiping the chart sideways does the same as the arrows beside the dates.
+    var from = null, area = document.getElementById("zoomChart") && document.getElementById("zoomChart").parentNode;
+    if (area) {
+      area.style.touchAction = "pan-y";
+      area.addEventListener("touchstart", function (e) { from = e.touches.length === 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null; }, { passive: true });
+      area.addEventListener("touchend", function (e) {
+        var t = e.changedTouches[0], x = from ? t.clientX - from.x : 0, y = from ? t.clientY - from.y : 0;
+        from = null;
+        if (Math.abs(x) < 50 || Math.abs(x) < Math.abs(y) * 1.5) return;
+        var b = ctx.root.querySelector(x > 0 ? '[aria-label="Previous ' + p.level + '"]' : '[aria-label="Next ' + p.level + '"]');
+        if (b && !b.disabled) b.click();
+      });
+    }
 
     var dates = [];
     for (var d = chart.start; d <= chart.end; d = addDays(d, 1)) dates.push(d);

@@ -21,6 +21,10 @@
     { id: "tla", name: "They Loved Anyway", href: "/portal/they-loved-anyway.html" }
   ];
 
+  // The last thing drawn in each spot, shown again while a refresh loads the new numbers.
+  var drawn = {};
+  function hold(key, slot, words) { slot.innerHTML = drawn[key] || '<p class="p-card-sub">' + words + "</p>"; }
+
   function known(v) { return v !== null && v !== undefined; }
 
   function daysAgo(ctx, n) {
@@ -95,13 +99,15 @@
       if (brands.indexOf(c.id) >= 0 && P.isExec(user)) groups.push({ name: c.name, href: brands.length > 1 ? c.href : "", items: channelItems(c.id) });
     });
     if (!slot || !groups.length) return;
-    slot.innerHTML = '<p class="p-card-sub">Loading today\'s social views…</p>';
+    var key = "social:" + brands.join();
+    hold(key, slot, "Loading today's social views…");
     Promise.all(groups.map(function (g) {
       return Promise.all(g.items.map(function (item) { return read(ctx, item); }));
     })).then(function (lists) {
       slot.innerHTML = '<div class="panel-grid">' + groups.map(function (g, i) {
         return panel(ctx, g.name, g.href, lists[i].filter(function (x) { return !(x.item.hideEmpty && x.empty); }), groups.length);
       }).join("") + "</div>";
+      drawn[key] = slot.innerHTML;
     });
   }
 
@@ -114,9 +120,16 @@
   function fillTile(ctx, el, id) {
     var item = GUIDNIC.filter(function (x) { return x.id === id; })[0];
     if (!el || !item) return;
+    if (drawn["tile:" + id]) {
+      var old = document.createElement("div");
+      old.innerHTML = drawn["tile:" + id];
+      el.innerHTML = old.firstChild.innerHTML;
+    }
     read(ctx, item).then(function (x) {
       if (!el.isConnected) return;
-      el.outerHTML = x.failed ? ctx.kpi({ label: "Views today", value: "—", sub: "Could not load" }) : tile(ctx, x.today, x.yesterday);
+      var html = x.failed ? ctx.kpi({ label: "Views today", value: "—", sub: "Could not load" }) : tile(ctx, x.today, x.yesterday);
+      if (!x.failed) drawn["tile:" + id] = html;
+      el.outerHTML = html;
     });
   }
 
@@ -143,7 +156,7 @@
   function fillSite(ctx, slot) {
     if (!slot) return;
     var P = ctx.P, all = P.seesAllMetrics(ctx.user), today = daysAgo(ctx, 0);
-    slot.innerHTML = '<p class="p-card-sub">Loading today\'s website views…</p>';
+    hold("site", slot, "Loading today's website views…");
     readSite(ctx).then(function (rows) {
       var pages = {}, sum = { today: 0, yesterday: 0 };
       rows.forEach(function (r) {
@@ -164,6 +177,7 @@
         }).join("") +
         '</tbody><tfoot style="font-weight:700"><tr><td>Total</td>' + cells(sum) + "</tr></tfoot></table></div>" +
         '<p class="p-card-sub">Pages opened, Eastern time. Team devices are not counted.</p></div></div>';
+      drawn.site = slot.innerHTML;
     }).catch(function () { slot.innerHTML = '<p class="p-card-sub">Could not load today\'s website views.</p>'; });
   }
 

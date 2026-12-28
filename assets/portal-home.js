@@ -9,15 +9,17 @@
       var prev = ctx.filterRows(data.appDailyPrev, f.app);
       var t = M.totals(rows);
       var tp = M.totals(prev);
+      // Percent changes use finished days only (data.done), never today so far.
+      var td = M.totals(ctx.filterRows(data.done.appDaily, f.app));
+      var siteDone = M.siteTotals(data.done.siteDaily, f.app);
       var site = M.siteTotals(data.siteDaily, f.app);
       var sitePrev = M.siteTotals(data.siteDailyPrev, f.app);
       var dates = (data.window && data.window.dates) || [];
-      var labels = ctx.dayLabels(dates);
       var netSeries = M.align(dates, rows, function (day) { return M.sum(day, "iap_net_revenue") + M.sum(day, "ad_revenue"); });
       var dlSeries = M.align(dates, rows, function (day) { return M.sum(day, "downloads"); });
-      var impSeries = M.align(dates, rows, function (day) { return M.sum(day, "ad_impressions"); });
       var apps = M.byApp(rows, f.app === "all" ? ctx.apps : ctx.apps.filter(function (a) { return a.slug === f.app; }));
       var socialViews = socialViewTotal(data);
+      var socialDone = socialViewTotal(data.done);
       var socialPrev = socialViewTotal({ fbDaily: data.fbDailyPrev, tiktokDaily: data.tiktokDailyPrev, ytDaily: data.ytDailyPrev, instagramDaily: data.instagramDailyPrev });
 
       var kpis = "";
@@ -30,14 +32,14 @@
           label: "Net revenue",
           value: P.fmtMoney(t.net),
           sub: "Purchases and ads, after Apple's cut",
-          deltaHtml: ctx.deltaHtml(M.delta(t.net, tp.hasRows ? tp.net : null)),
+          deltaHtml: ctx.deltaHtml(M.delta(td.net, tp.hasRows ? tp.net : null)),
           spark: ctx.spark(netSeries)
         });
         kpis += ctx.kpi({
           label: "Downloads",
           value: P.fmtInt(t.downloads),
           sub: "First-time App Store downloads",
-          deltaHtml: ctx.deltaHtml(M.delta(t.downloads, tp.hasRows ? tp.downloads : null)),
+          deltaHtml: ctx.deltaHtml(M.delta(td.downloads, tp.hasRows ? tp.downloads : null)),
           spark: ctx.spark(dlSeries)
         });
         kpis += ctx.kpi({
@@ -45,7 +47,7 @@
           value: t.rates.ecpm == null ? "—" : ("$" + t.rates.ecpm.toFixed(2)),
           awaiting: t.ad.imps ? null : "Awaiting data",
           sub: t.ad.imps ? (P.fmtInt(t.ad.imps) + (t.ad.imps === 1 ? " ad shown" : " ads shown")) : "No ads were shown on these dates.",
-          deltaHtml: t.rates.ecpm == null ? "" : ctx.deltaHtml(M.delta(t.rates.ecpm, tp.rates.ecpm)),
+          deltaHtml: t.rates.ecpm == null ? "" : ctx.deltaHtml(M.delta(td.rates.ecpm, tp.rates.ecpm)),
           spark: ctx.spark(M.align(dates, rows, function (day) {
             var ad = { req: 0, matched: 0, imps: 0, clicks: 0, earn: 0 };
             day.forEach(function (r) { M.addAd(ad, M.adFromRow(r)); });
@@ -58,14 +60,14 @@
         value: site.sessions ? (P.fmtPct(site.ctr) ) : "—",
         awaiting: site.sessions || site.pageviews ? null : "Awaiting data",
         sub: site.sessions ? (P.fmtInt(site.clicks) + " App Store clicks from " + P.fmtInt(site.sessions) + " visits") : "No website visits on these dates.",
-        deltaHtml: site.ctr == null ? "" : ctx.deltaHtml(M.delta(site.ctr, sitePrev.ctr))
+        deltaHtml: site.ctr == null ? "" : ctx.deltaHtml(M.delta(siteDone.ctr, sitePrev.ctr))
       });
       if (socialViews.connected) {
         kpis += ctx.kpi({
           label: "Social views",
           value: P.fmtInt(socialViews.views),
           sub: (f.app === "all" ? "" : "All apps · ") + socialViews.label,
-          deltaHtml: ctx.deltaHtml(M.delta(socialViews.views, socialPrev.connected ? socialPrev.views : null)),
+          deltaHtml: ctx.deltaHtml(M.delta(socialDone.connected ? socialDone.views : null, socialPrev.connected ? socialPrev.views : null)),
           spark: ctx.spark(socialViews.series(dates))
         });
       } else if (P.canAccessAnySocial(ctx.user)) {
@@ -77,65 +79,31 @@
         return '<a class="attention-item" href="' + ctx.esc(item.href) + '"><strong>' + ctx.esc(item.title) + '</strong><span>' + ctx.esc(item.detail) + "</span></a>";
       }).join("") : '<p class="p-card-sub">Nothing needs a closer look right now.</p>') + "</div>";
 
-      var metric = "net";
       var root = ctx.root;
       root.innerHTML =
+        '<p class="range-title">' + ctx.esc((f.range === "custom" ? "" : "Last " + f.range + " days: ") + ctx.fmtDay(data.window.start, true) + " to " + ctx.fmtDay(data.window.end, true)) + "</p>" +
         '<div class="kpi-grid">' + kpis + "</div>" +
-        '<div id="socialToday"></div>' +
-        '<div class="panel-grid">' +
-          '<div class="p-card col-8"><div class="p-card-head"><div><h2>Revenue and downloads by day</h2>' +
-          '<p class="p-card-sub">' + ctx.esc(rangeLabel(ctx, data)) + ", Eastern time. The newest day or two can be missing until Apple reports them.</p></div>" +
-          '<div class="seg-control" id="homeMetric"><button type="button" data-m="net" class="active">Net revenue</button><button type="button" data-m="dl">Downloads</button><button type="button" data-m="imps">Ads shown</button></div></div>' +
-          ctx.chartBox("chHome", true) + blankNote(ctx, data) +
-          '<div class="chart-type-slot"><div class="seg-control" id="homeType"><button type="button" data-t="line" class="active">Line</button><button type="button" data-t="bar">Bar</button></div></div></div>' +
-          '<div class="p-card col-4"><div class="p-card-head"><div><h2>Needs attention</h2><p class="p-card-sub">Things worth checking</p></div></div>' + attentionHtml + "</div>" +
+        '<div class="panel-grid home-main">' +
+          '<div class="col-8" id="homeChart"></div>' +
+          '<div class="p-card col-4" id="homeAttention"><div class="p-card-head"><div><h2>Needs attention</h2><p class="p-card-sub">Things worth checking</p></div></div>' + attentionHtml + "</div>" +
         "</div>" +
+        '<div id="socialToday"></div>' +
         appTable(ctx, apps, data) +
         marketingStrip(ctx, data);
 
-      var chartType = "line";
-      function paint() {
-        var series = metric === "dl" ? dlSeries : metric === "imps" ? impSeries : netSeries;
-        var label = metric === "dl" ? "Downloads" : metric === "imps" ? "Ads shown" : "Net revenue";
-        ctx.lineOrBar("chHome", labels, [{
-          label: label,
-          data: series,
-          borderColor: "#14233a",
-          backgroundColor: metric === "net" ? "rgba(20,35,58,0.16)" : "rgba(242,165,31,0.35)",
-          fill: chartType === "line"
-        }], {
-          type: chartType,
-          fmt: metric === "net" ? "money" : "count"
-        });
-      }
-      paint();
-      document.getElementById("homeMetric").addEventListener("click", function (e) {
-        var b = e.target.closest("button[data-m]");
-        if (!b) return;
-        metric = b.getAttribute("data-m");
-        document.querySelectorAll("#homeMetric button").forEach(function (x) { x.classList.toggle("active", x === b); });
-        paint();
-      });
-      document.getElementById("homeType").addEventListener("click", function (e) {
-        var b = e.target.closest("button[data-t]");
-        if (!b) return;
-        chartType = b.getAttribute("data-t");
-        document.querySelectorAll("#homeType button").forEach(function (x) { x.classList.toggle("active", x === b); });
-        paint();
+      root.classList.add("home-page");
+      window.GuidnicSwipe.mount(ctx, document.getElementById("homeChart"), {
+        key: "home", dataKey: f.app, title: "Revenue and downloads", sub: "Swipe the chart or tap the arrows for other dates.",
+        load: function () { return P.fetchHistory(ctx.user, ["app"]); },
+        build: function (raw) {
+          var S = window.GuidnicSwipe, list = ctx.filterRows(raw.appDaily, f.app);
+          return { metrics: [S.money(list), S.downloads(list), S.adsShown(list)], cutoff: raw.salesEnd, updated: S.updated(raw, list) };
+        }
       });
       ctx.bindTable(root);
       window.GuidnicToday.fill(ctx, document.getElementById("socialToday"), ["guidnic", "mtw", "tla"]);
     }
   });
-
-  function rangeLabel(ctx, data) {
-    var w = data.window;
-    return w ? (ctx.fmtDay(w.start, true) + " to " + ctx.fmtDay(w.end, true)) : "";
-  }
-
-  function blankNote(ctx, data) {
-    return window.GuidnicPortalUI.blankDaysNote(ctx, data);
-  }
 
   function socialViewTotal(data) {
     var parts = [];

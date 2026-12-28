@@ -51,6 +51,7 @@
         window.__channelHash = function () { notice = null; show(); };
         window.addEventListener("hashchange", window.__channelHash);
       }).catch(function (err) {
+        if (ctx.quiet) return;
         ctx.root.innerHTML = hero(ctx, currentTab()) + ctx.empty("Could not load this channel", (err && err.message) || "Try refreshing the page.", null);
       });
     }
@@ -120,6 +121,14 @@
     return { start: addDays(today, 1 - (Number(f.range) || 30)), end: today };
   }
 
+  // Finished days in the range, and the same number of days before it. Today is never finished. Null when nothing can be compared.
+  function fairRange(ctx, r) {
+    var yesterday = addDays(ctx.P.todayET(), -1), end = r.end > yesterday ? yesterday : r.end;
+    if (end < r.start || ctx.filters.compare === "off") return null;
+    var start = addDays(r.start, -Math.round((Date.parse(r.end) - Date.parse(r.start)) / 864e5) - 1);
+    return { now: { start: r.start, end: end }, prev: { start: start, end: addDays(start, Math.round((Date.parse(end) - Date.parse(r.start)) / 864e5)) } };
+  }
+
   // Rows hold running totals. The channel started at zero, so "before the first row" is 0.
   function totalAt(days, day, key) {
     var v = 0;
@@ -160,14 +169,12 @@
       wire(ctx, PLATFORMS[0]);
       return;
     }
-    var len = Math.round((Date.parse(r.end) - Date.parse(r.start)) / 864e5) + 1;
-    var prevEnd = addDays(r.start, -1), prevStart = addDays(r.start, -len);
-    var canCompare = ctx.filters.compare !== "off" && days[0].metric_date <= prevStart;
+    var fair = fairRange(ctx, r), canCompare = fair && days[0].metric_date <= fair.prev.start;
     function tile(label, key, sub) {
       var now = gained(days, r.start, r.end, key), delta = "";
       if (canCompare) {
-        var before = gained(days, prevStart, prevEnd, key);
-        delta = ctx.deltaHtml(before > 0 ? (now - before) / before * 100 : null);
+        var before = gained(days, fair.prev.start, fair.prev.end, key), done = gained(days, fair.now.start, fair.now.end, key);
+        delta = ctx.deltaHtml(before > 0 ? (done - before) / before * 100 : null);
       }
       return ctx.kpi({ label: label, value: int(now), sub: sub, deltaHtml: delta });
     }
@@ -196,8 +203,7 @@
         tile("Comments", "comments_total", "Gained in this range") +
         ctx.kpi({ label: "Public videos", value: int(last.video_count), sub: "Scheduled videos are not counted until they go live" }) +
       "</div>" +
-      ctx.card("Daily views", "New views each day, Eastern time. Days without a sync are gaps.", ctx.chartBox("channelViews")) +
-      ctx.card("Subscribers", "Running total at the end of each day.", ctx.chartBox("channelSubs")) +
+      '<div id="channelChart" class="card-gap"></div>' +
       window.GuidnicGoals.card(ctx, "youtube", goalNumbers(ctx, { days: days }, "youtube")) +
       ctx.card("Videos", "All-time numbers for every public video. Click a column to sort.", records.length ? ctx.sortableTable(headers, records) : ctx.empty("No public videos yet", "Each one shows up here within an hour of going live.", null)) +
       '<p class="p-card-sub">Last synced ' + esc(ctx.fmtWhen(last.updated_at)) + ". Syncs every hour. YouTube rounds public subscriber counts once a channel passes 1,000.</p>";
@@ -207,21 +213,30 @@
     }
     wire(ctx, PLATFORMS[0]);
 
-    var byDay = {}, dates = [];
-    days.forEach(function (d) { byDay[d.metric_date] = d; });
-    for (var day = r.start; day <= r.end; day = addDays(day, 1)) dates.push(day);
-    var labels = ctx.dayLabels(dates);
-    function series(key) {
-      // A day after a missed day would hold two days of views, so it stays a gap too (except day one, which starts at 0).
-      return dates.map(function (d) { return byDay[d] && (byDay[addDays(d, -1)] || d === days[0].metric_date) ? gained(days, d, d, key) : null; });
+    function part(id, label, color, key) {
+      var p = window.GuidnicZoom.platform(id, label, days, { running: true, views: key, followers: "subscribers_total", interactions: [] });
+      p.color = color;
+      return p;
     }
-    ctx.lineOrBar("channelViews", labels, [
-      { label: "Shorts", data: series("shorts_views_total"), backgroundColor: "#14233a" },
-      { label: "Long videos", data: series("long_views_total"), backgroundColor: "#f2a51f" }
-    ], { type: "bar" });
-    ctx.lineOrBar("channelSubs", labels, [
-      { label: "Subscribers", data: dates.map(function (d) { return byDay[d] ? Number(byDay[d].subscribers_total) : null; }), borderColor: "#14233a", backgroundColor: "rgba(20,35,58,.12)", fill: true }
-    ]);
+    var both = window.GuidnicSwipe.social([part("youtube", "Shorts", "#14233a", "shorts_views_total"), part("youtube", "Long videos", "#f2a51f", "long_views_total")], "", FIRST_DAY)
+      .filter(function (m) { return m.id === "views"; });
+    swipe(ctx, "youtube", "YouTube over time", last.updated_at, both.concat(window.GuidnicSwipe.social([channelPlatform({ days: days }, PLATFORMS[0])], "Subscribers").slice(1)));
+  }
+
+  var FIRST_DAY = "The first day also holds everything from before the portal was connected.";
+
+  function channelPlatform(d, t) {
+    return window.GuidnicZoom.platform(t.id, t.label, platformRows(d, t), {
+      running: true, views: "views_total", followers: columnFor(t.id, "followers"),
+      interactions: ["likes_total", "comments_total"].concat(t.id === "youtube" ? [] : ["shares_total", "saves_total"])
+    });
+  }
+
+  function swipe(ctx, key, title, updated, metrics) {
+    window.GuidnicSwipe.mount(ctx, document.getElementById("channelChart"), {
+      key: ID + "-" + key, title: title, sub: "Swipe the chart or tap the arrows for other dates.", raw: true,
+      build: function () { return { metrics: metrics, updated: updated }; }
+    });
   }
 
   function daysFor(d, id) {
@@ -269,8 +284,6 @@
   }
 
   // ---- All accounts: the four platforms added together, laid out like the portal Home page.
-  var COLORS = { youtube: "#e35d3f", tiktok: "#14233a", instagram: "#f2a51f", facebook: "#3b82f6" };
-  var overviewMetric = "views";
 
   function platformRows(d, t) {
     return t.id === "youtube" ? d.days : daysFor(d, t.id);
@@ -386,7 +399,7 @@
   function paintOverview(ctx, d) {
     var esc = ctx.esc, int = ctx.P.fmtInt, r = rangeOf(ctx), dates = [];
     for (var day = r.start; day <= r.end; day = addDays(day, 1)) dates.push(day);
-    var prev = { start: addDays(r.start, -dates.length), end: addDays(r.start, -1) };
+    var fair = fairRange(ctx, r);
 
     var all = PLATFORMS.map(function (t) {
       var rows = platformRows(d, t), last = rows[rows.length - 1], yt = t.id === "youtube";
@@ -407,7 +420,7 @@
       return;
     }
     // A platform with less history than the earlier period would make growth look bigger than it is.
-    var canCompare = ctx.filters.compare !== "off" && live.every(function (a) { return a.rows[0].metric_date <= prev.start; });
+    var canCompare = fair && live.every(function (a) { return a.rows[0].metric_date <= fair.prev.start; });
 
     function total(field) { return sumOrNull(live.map(function (a) { return a[field]; })); }
     function combined(metric) {
@@ -420,8 +433,9 @@
     function tile(label, metric) {
       var now = total(metric + "Gained"), delta = "";
       if (canCompare && now !== null) {
-        var before = sumOrNull(live.map(function (a) { var key = columnFor(a.tab.id, metric); return key ? gainedOrNull(a.rows, prev, key) : null; }));
-        delta = ctx.deltaHtml(before > 0 ? (now - before) / before * 100 : null);
+        var over = function (range) { return sumOrNull(live.map(function (a) { var key = columnFor(a.tab.id, metric); return key ? gainedOrNull(a.rows, range, key) : null; })); };
+        var before = over(fair.prev);
+        delta = ctx.deltaHtml(before > 0 ? (over(fair.now) - before) / before * 100 : null);
       }
       return ctx.kpi({ label: label, value: shown(ctx, now), sub: from(metric) || "Not shared yet", deltaHtml: delta, spark: ctx.spark(combined(metric)) });
     }
@@ -455,6 +469,10 @@
     var next = window.GuidnicGoals.closest(goals);
 
     ctx.root.innerHTML = hero(ctx, TABS[0]) +
+      '<div class="panel-grid">' +
+        '<div class="col-8" id="channelChart"></div>' +
+        '<div class="p-card col-4"><div class="p-card-head"><div><h2>Needs attention</h2><p class="p-card-sub">' + (CHANNEL.plan ? "Checked against the daily plan" : "Syncs and missing posts") + '</p></div></div><div class="attention-list">' + warnings(ctx, all, posts, topics) + "</div></div>" +
+      "</div>" +
       '<div id="socialToday"></div>' +
       '<div class="kpi-grid">' +
         ctx.kpi({ label: "Total followers", value: int(sums.followers), sub: signed(sums.followersGained) + " in this range", spark: ctx.spark(combined("followers")) }) +
@@ -462,13 +480,6 @@
         tile("Total views", "views") + tile("Total likes", "likes") + tile("Total comments", "comments") + tile("Total shares", "shares") +
         ctx.kpi({ label: "Total posts", value: int(sums.posts), sub: "Live now. Scheduled posts are not counted" }) +
         (next ? ctx.kpi({ label: "Closest to paying", value: next.pct, sub: esc(next.name + ": " + int(next.now) + " of " + int(next.target) + " " + next.what) }) : "") +
-      "</div>" +
-      '<div class="panel-grid">' +
-        '<div class="p-card col-8"><div class="p-card-head"><div><h2>Every platform by day</h2><p class="p-card-sub">Eastern dates. Each platform\'s first day also holds everything from before it was connected.</p></div>' +
-        '<div class="seg-control" id="channelMetric">' + [["views", "Views"], ["followers", "Followers"], ["likes", "Likes"]].map(function (m) {
-          return '<button type="button" data-m="' + m[0] + '"' + (m[0] === overviewMetric ? ' class="active"' : "") + ">" + m[1] + "</button>";
-        }).join("") + "</div></div>" + ctx.chartBox("channelAll", true) + "</div>" +
-        '<div class="p-card col-4"><div class="p-card-head"><div><h2>Needs attention</h2><p class="p-card-sub">' + (CHANNEL.plan ? "Checked against the daily plan" : "Syncs and missing posts") + '</p></div></div><div class="attention-list">' + warnings(ctx, all, posts, topics) + "</div></div>" +
       "</div>" +
       ctx.card("Platform by platform", "Followers and posts are totals today. The rest was gained in this range. Open a platform for its full page.", platforms) +
       ctx.card(CHANNEL.stories ? "Which stories win" : "Which topics win", "Every " + (CHANNEL.stories ? "story" : "topic") + " with its views on all platforms added up, all time. Views a day is fairer to new ones. Click a column to sort.", records.length ? '<div id="channelTop">' + ctx.sortableTable(headers, records) + "</div>" : ctx.empty("No public posts yet", "Each one shows up here within an hour of going live.", null)) +
@@ -478,33 +489,15 @@
     if (records.length) ctx.bindTable(document.getElementById("channelTop"), headers, records);
     wire(ctx, TABS[0]);
 
-    function chart() {
-      var made = ctx.lineOrBar("channelAll", ctx.dayLabels(dates), live.map(function (a) {
-        return { label: a.tab.label, data: dailySeries(a.rows, columnFor(a.tab.id, overviewMetric), dates, overviewMetric === "followers"), backgroundColor: COLORS[a.tab.id] };
-      }), { type: "bar" });
-      if (!made) return;
-      made.options.scales.x.stacked = true;
-      made.options.scales.y.stacked = true;
-      made.update();
-    }
-    chart();
-    document.getElementById("channelMetric").addEventListener("click", function (e) {
-      var b = e.target.closest("button[data-m]");
-      if (!b) return;
-      overviewMetric = b.getAttribute("data-m");
-      document.querySelectorAll("#channelMetric button").forEach(function (x) { x.classList.toggle("active", x === b); });
-      chart();
-    });
+    swipe(ctx, "all", "Every platform over time", live.reduce(function (at, a) { return a.last.updated_at > at ? a.last.updated_at : at; }, ""),
+      window.GuidnicSwipe.social(PLATFORMS.map(function (t) { return channelPlatform(d, t); }), "", FIRST_DAY.replace("The", "Each platform's")));
   }
 
   function paintZoom(ctx, d, tab) {
     window.GuidnicZoom.paint(ctx, {
       head: hero(ctx, tab),
       platforms: PLATFORMS.map(function (t) {
-        var p = window.GuidnicZoom.platform(t.id, t.label, platformRows(d, t), {
-          running: true, views: "views_total", followers: columnFor(t.id, "followers"),
-          interactions: ["likes_total", "comments_total"].concat(t.id === "youtube" ? [] : ["shares_total", "saves_total"])
-        });
+        var p = channelPlatform(d, t);
         p.listed = true;
         return p;
       }),
@@ -523,14 +516,12 @@
       wire(ctx, tab);
       return;
     }
-    var len = Math.round((Date.parse(r.end) - Date.parse(r.start)) / 864e5) + 1;
-    var prev = { start: addDays(r.start, -len), end: addDays(r.start, -1) };
-    var canCompare = ctx.filters.compare !== "off" && days[0].metric_date <= prev.start;
+    var fair = fairRange(ctx, r), canCompare = fair && days[0].metric_date <= fair.prev.start;
     function tile(label, key) {
       var now = gainedOrNull(days, r, key), delta = "";
       if (canCompare && now !== null) {
-        var before = gained(days, prev.start, prev.end, key);
-        delta = ctx.deltaHtml(before > 0 ? (now - before) / before * 100 : null);
+        var before = gained(days, fair.prev.start, fair.prev.end, key), done = gained(days, fair.now.start, fair.now.end, key);
+        delta = ctx.deltaHtml(before > 0 ? (done - before) / before * 100 : null);
       }
       return ctx.kpi({ label: label, value: shown(ctx, now), sub: now === null ? "Not shared by " + tab.label : "Gained in this range", deltaHtml: delta });
     }
@@ -554,8 +545,7 @@
         (tab.saves ? tile("Saves", "saves_total") : "") +
         ctx.kpi({ label: "Posts", value: int(last.post_count), sub: "Scheduled posts are not counted until they go live" }) +
       "</div>" +
-      ctx.card("Daily views", "New views each day, Eastern time. The first day also holds everything before the portal was connected.", ctx.chartBox("channelSocialViews")) +
-      ctx.card("Followers", "Running total at the end of each day.", ctx.chartBox("channelSocialFollowers")) +
+      '<div id="channelChart" class="card-gap"></div>' +
       window.GuidnicGoals.card(ctx, tab.id, goalNumbers(ctx, d, tab.id)) +
       ctx.card("Posts", "All-time numbers for every public post. Click a column to sort.", records.length ? ctx.sortableTable(headers, records) : ctx.empty("No public posts yet", "Each one shows up here within an hour of going live.", null)) +
       '<p class="p-card-sub">Last synced ' + esc(ctx.fmtWhen(last.updated_at)) + ". Syncs every hour." + (tab.note ? " " + esc(tab.note) : "") + "</p>";
@@ -565,18 +555,7 @@
     }
     wire(ctx, tab);
 
-    var byDay = {}, dates = [];
-    days.forEach(function (x) { byDay[x.metric_date] = x; });
-    for (var day = r.start; day <= r.end; day = addDays(day, 1)) dates.push(day);
-    var labels = ctx.dayLabels(dates);
-    ctx.lineOrBar("channelSocialViews", labels, [{ label: "Views", data: dates.map(function (x) {
-      var before = byDay[addDays(x, -1)], first = x === days[0].metric_date;
-      if (!byDay[x] || byDay[x].views_total === null || !first && (!before || before.views_total === null)) return null;
-      return gained(days, x, x, "views_total");
-    }), backgroundColor: "#14233a" }], { type: "bar" });
-    ctx.lineOrBar("channelSocialFollowers", labels, [{ label: "Followers", data: dates.map(function (x) {
-      return byDay[x] ? Number(byDay[x].followers_total) : null;
-    }), borderColor: "#14233a", backgroundColor: "rgba(20,35,58,.12)", fill: true }]);
+    swipe(ctx, tab.id, tab.label + " over time", last.updated_at, window.GuidnicSwipe.social([channelPlatform(d, tab)], "", FIRST_DAY));
   }
 
   // Each tab syncs only its own account; "All accounts" and "Month, week, day" sync the four together.
