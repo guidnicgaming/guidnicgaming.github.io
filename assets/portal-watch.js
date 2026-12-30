@@ -102,9 +102,9 @@ window.GuidnicWatch = (function () {
       body + "</tbody></table></div>" + '<p class="p-card-sub">' + ctx.esc(HOW) + "</p>");
   }
 
-  var HOW = "“Stayed to watch” is counted differently: YouTube uses its engaged views as a share of all views, Instagram uses who was still watching at 3 seconds, and Facebook does not share a number we can trust. TikTok shares no watch time with the portal, only in TikTok Studio.";
+  var HOW = "“Stayed to watch” is counted differently: YouTube uses its engaged views as a share of all views, Instagram uses who was still watching at 3 seconds, and Facebook does not share a number we can trust. YouTube's average time only counts people who stayed, while Facebook and Instagram count everyone, so YouTube's looks longer. TikTok shares no watch time with the portal, only in TikTok Studio.";
   var NOTES = {
-    youtube: "Stayed to watch is YouTube's engaged views as a share of all views, so it can differ a little from Studio's own figure. YouTube's watch numbers run 2 to 3 days behind.",
+    youtube: "Stayed to watch is YouTube's engaged views as a share of all views, so it can differ a little from Studio's own figure. Average time watched only counts people who stayed. YouTube's watch numbers run 2 to 3 days behind.",
     tiktok: "TikTok does not share watch time with the portal. It is in TikTok Studio, under each video.",
     instagram: "Stayed to watch is the share still watching at 3 seconds. Instagram does not share video length, so it is taken from the same video on our other accounts.",
     facebook: "Facebook does not share how many people stayed: its own curve leaves out everyone who swiped away at once."
