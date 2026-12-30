@@ -15,13 +15,13 @@
     { id: "overview", label: "All accounts" },
     { id: "zoom", label: "Month, week, day" },
     { id: "youtube", label: "YouTube", url: CHANNEL_URL, followerLabel: "Subscribers" },
-    { id: "tiktok", label: "TikTok", url: "https://www.tiktok.com/@" + CHANNEL.handle, followerLabel: "Followers", note: "TikTok does not share saves or watch time with the portal. Those are in TikTok Studio." },
+    { id: "tiktok", label: "TikTok", url: "https://www.tiktok.com/@" + CHANNEL.handle, followerLabel: "Followers", note: "TikTok does not share saves with the portal either." },
     { id: "instagram", label: "Instagram", url: "https://www.instagram.com/" + CHANNEL.handle + "/", followerLabel: "Followers", saves: true },
     { id: "facebook", label: "Facebook", url: "https://www.facebook.com/" + CHANNEL.handle, followerLabel: "Followers" }
   ];
   // The four platforms, without the two tabs that show them together.
   var PLATFORMS = TABS.slice(2);
-  var notice = null;
+  var notice = null, W = window.GuidnicWatch;
 
   window.GuidnicPortalUI.boot({
     page: ID,
@@ -102,16 +102,16 @@
     posts.push({ platform: "tiktok", post_id: "1", title: "Why do sample pens have holes? It's <b>not</b> for the ink. #pens", published_at: hoursAgo(50), post_url: "https://www.tiktok.com/", duration_seconds: 37, views: 500, likes: 30, comments: 3, shares: 6, saves: null });
     posts.push({ platform: "tiktok", post_id: "3", title: "Why are sample signs red? They were yellow.", published_at: hoursAgo(10), post_url: "https://www.tiktok.com/", duration_seconds: 41, views: 260, likes: 6, comments: 0, shares: 0, saves: null });
     posts.push({ platform: "tiktok", post_id: "4", title: "What's the sample hook? A clip.", published_at: hoursAgo(28), post_url: "https://www.tiktok.com/", duration_seconds: 33, views: 90, likes: 0, comments: 0, shares: 0, saves: null });
-    posts.push({ platform: "instagram", post_id: "2", title: "Why do sample pens have holes? Safety. #pens", published_at: hoursAgo(20), post_url: "https://www.instagram.com/", duration_seconds: null, views: null, likes: 8, comments: 0, shares: 3, saves: 4 });
+    posts.push({ platform: "instagram", post_id: "2", title: "Why do sample pens have holes? Safety. #pens", published_at: hoursAgo(20), post_url: "https://www.instagram.com/", duration_seconds: null, views: 310, likes: 8, comments: 0, shares: 3, saves: 4, watch_minutes: 74, avg_watch_seconds: 14.3, stayed_pct: 61.5 });
     return { days: days, socialDays: socialDays, posts: posts, status: [
       { platform: "tiktok", state: "ok", message: null, last_ok_at: now },
       { platform: "instagram", state: "error", message: "Meta: sample sign-in problem", last_ok_at: now },
       { platform: "facebook", state: "not_connected", message: "Facebook and Instagram are not connected yet." }
     ], videos: [
-      { video_id: "a", format: "short", title: "Why do sample pens have holes? Not for ink", published_at: hoursAgo(50), duration_seconds: 37, views: 9000, likes: 120, comments: 8, video_url: CHANNEL_URL },
+      { video_id: "a", format: "short", title: "Why do sample pens have holes? Not for ink", published_at: hoursAgo(50), duration_seconds: 37, views: 9000, likes: 120, comments: 8, shares: 14, watch_minutes: 3150, avg_watch_seconds: 21, stayed_pct: 71.2, video_url: CHANNEL_URL },
       { video_id: "c", format: "short", title: "Why are sample signs red? Once yellow", published_at: hoursAgo(10), duration_seconds: 41, views: 700, likes: 9, comments: 1, video_url: CHANNEL_URL },
       { video_id: "d", format: "short", title: "Why do sample cans hiss?", published_at: hoursAgo(6), duration_seconds: 39, views: 50, likes: 1, comments: 0, video_url: CHANNEL_URL },
-      { video_id: "b", format: "video", title: "What's the sample hook? (+10 <b>reasons</b>)", published_at: hoursAgo(30), duration_seconds: 471, views: 1440, likes: 24, comments: 4, video_url: CHANNEL_URL }
+      { video_id: "b", format: "video", title: "What's the sample hook? (+10 <b>reasons</b>)", published_at: hoursAgo(30), duration_seconds: 471, views: 1440, likes: 24, comments: 4, shares: 6, watch_minutes: 4320, avg_watch_seconds: 180, stayed_pct: 98, video_url: CHANNEL_URL }
     ] };
   }
 
@@ -180,16 +180,16 @@
     }
     var subsGained = gained(days, r.start, r.end, "subscribers_total");
 
-    var headers = [{ label: "Title" }, { label: "Format" }, { label: "Views", num: true }, { label: "Likes", num: true }, { label: "Comments", num: true }, { label: "Length" }, { label: "Published" }];
+    var headers = [{ label: "Title" }, { label: "Format" }, { label: "Views", num: true }].concat(W.columns, [{ label: "Likes", num: true }, { label: "Comments", num: true }, { label: "Shares", num: true }, { label: "Length" }, { label: "Published" }]);
     function cell(v, num) { return "<td" + (num ? ' class="num"' : "") + ">" + v + "</td>"; }
     var records = videos.slice().sort(function (a, b) { return b.views - a.views; }).map(function (v) {
       var s = Number(v.duration_seconds) || 0;
       return { cells: [
         cell('<a href="' + esc(v.video_url) + '" target="_blank" rel="noopener">' + esc(v.title) + "</a>"),
-        cell(v.format === "short" ? "Short" : "Video"), cell(int(v.views), true), cell(int(v.likes), true), cell(int(v.comments), true),
+        cell(v.format === "short" ? "Short" : "Video"), cell(int(v.views), true)].concat(W.cells(ctx, W.item("youtube", v)), [cell(int(v.likes), true), cell(int(v.comments), true), cell(shown(ctx, v.shares), true),
         '<td data-sort="' + s + '">' + Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0") + "</td>",
         dayCell(ctx, v.published_at)
-      ] };
+      ]) };
     });
 
     ctx.root.innerHTML = hero(ctx, PLATFORMS[0]) +
@@ -201,12 +201,13 @@
         tile("Long video views", "long_views_total", "Gained in this range") +
         tile("Likes", "likes_total", "Gained in this range") +
         tile("Comments", "comments_total", "Gained in this range") +
+        W.tiles(ctx, "youtube", videos.map(function (v) { return W.item("youtube", v); }), watchGained(days, r)) +
         ctx.kpi({ label: "Public videos", value: int(last.video_count), sub: "Scheduled videos are not counted until they go live" }) +
       "</div>" +
       '<div id="channelChart" class="card-gap"></div>' +
       window.GuidnicGoals.card(ctx, "youtube", goalNumbers(ctx, { days: days }, "youtube")) +
       ctx.card("Videos", "All-time numbers for every public video. Click a column to sort.", records.length ? ctx.sortableTable(headers, records) : ctx.empty("No public videos yet", "Each one shows up here within an hour of going live.", null)) +
-      '<p class="p-card-sub">Last synced ' + esc(ctx.fmtWhen(last.updated_at)) + ". Syncs every hour. YouTube rounds public subscriber counts once a channel passes 1,000.</p>";
+      '<p class="p-card-sub">Last synced ' + esc(ctx.fmtWhen(last.updated_at)) + ". Syncs every hour. YouTube rounds public subscriber counts once a channel passes 1,000. " + esc(W.note("youtube")) + "</p>";
     if (records.length) {
       var tableCard = Array.prototype.slice.call(ctx.root.querySelectorAll("table.sticky-first")).pop();
       ctx.bindTable(tableCard.parentNode, headers, records);
@@ -319,6 +320,29 @@
   function topicOf(p) {
     var text = String(p.topic || p.title || "").trim(), end = p.topic ? -1 : text.indexOf("?");
     return end > 0 ? text.slice(0, end + 1) : text;
+  }
+
+  // Instagram never says how long a video is, so use the same Short on another account, posted closest in time.
+  function lengthOf(d, p) {
+    if (Number(p.duration_seconds) || p.platform !== "instagram") return null;
+    var key = topicKey(p), best = null;
+    allPosts(d).forEach(function (x) {
+      var s = Number(x.seconds), gap = Math.abs(Date.parse(x.at) - Date.parse(p.published_at));
+      if (key && s > 0 && s <= 180 && topicKey(x) === key && (!best || gap < best.gap)) best = { seconds: s, gap: gap };
+    });
+    return best && best.seconds;
+  }
+
+  function watchItems(d, id) {
+    if (id === "youtube") return d.videos.map(function (v) { return W.item(id, v); });
+    return d.posts.filter(function (p) { return p.platform === id; }).map(function (p) { return W.item(id, p, lengthOf(d, p)); });
+  }
+
+  // Minutes added in the range. Watch time was first recorded partway through, and everything before that is not "gained".
+  function watchGained(days, r) {
+    var got = days.filter(function (x) { return hasNumber(x.watch_minutes_total) && x.metric_date <= r.end; });
+    var before = got.filter(function (x) { return x.metric_date < r.start; }).pop() || got[0], last = got[got.length - 1];
+    return !last || last === before ? null : Math.max(0, last.watch_minutes_total - before.watch_minutes_total);
   }
 
   function topicKey(p) {
@@ -482,9 +506,10 @@
         (next ? ctx.kpi({ label: "Closest to paying", value: next.pct, sub: esc(next.name + ": " + int(next.now) + " of " + int(next.target) + " " + next.what) }) : "") +
       "</div>" +
       ctx.card("Platform by platform", "Followers and posts are totals today. The rest was gained in this range. Open a platform for its full page.", platforms) +
+      W.compare(ctx, PLATFORMS.map(function (t) { return { label: t.label, href: "#" + t.id, videos: watchItems(d, t.id) }; })) +
       ctx.card(CHANNEL.stories ? "Which stories win" : "Which topics win", "Every " + (CHANNEL.stories ? "story" : "topic") + " with its views on all platforms added up, all time. Views a day is fairer to new ones. Click a column to sort.", records.length ? '<div id="channelTop">' + ctx.sortableTable(headers, records) + "</div>" : ctx.empty("No public posts yet", "Each one shows up here within an hour of going live.", null)) +
       window.GuidnicGoals.overview(ctx, goals) +
-      '<p class="p-card-sub">Each platform counts a view its own way, and one person can follow on more than one, so read the totals as a guide. YouTube does not share its share count with the portal.</p>';
+      '<p class="p-card-sub">Each platform counts a view its own way, and one person can follow on more than one, so read the totals as a guide. YouTube shares are only counted for each video, on its own page.</p>';
     window.GuidnicToday.fill(ctx, document.getElementById("socialToday"), [ID]);
     if (records.length) ctx.bindTable(document.getElementById("channelTop"), headers, records);
     wire(ctx, TABS[0]);
@@ -527,13 +552,13 @@
     }
     var followersGained = gained(days, r.start, r.end, "followers_total");
 
-    var headers = [{ label: "Title" }, { label: "Views", num: true }, { label: "Likes", num: true }, { label: "Comments", num: true }, { label: "Shares", num: true }]
+    var headers = [{ label: "Title" }, { label: "Views", num: true }].concat(W.columns, [{ label: "Likes", num: true }, { label: "Comments", num: true }, { label: "Shares", num: true }])
       .concat(tab.saves ? [{ label: "Saves", num: true }] : []).concat([{ label: "Published" }]);
     function num(v) { return '<td class="num" data-sort="' + (v === null ? -1 : Number(v)) + '">' + shown(ctx, v) + "</td>"; }
     var records = d.posts.filter(function (p) { return p.platform === tab.id; }).sort(function (a, b) { return (b.views || 0) - (a.views || 0); }).map(function (p) {
       var title = esc(p.title || "Untitled post");
       return { cells: ["<td>" + (/^https:\/\//.test(p.post_url || "") ? '<a href="' + esc(p.post_url) + '" target="_blank" rel="noopener">' + title + "</a>" : title) + "</td>",
-        num(p.views), num(p.likes), num(p.comments), num(p.shares)].concat(tab.saves ? [num(p.saves)] : [])
+        num(p.views)].concat(W.cells(ctx, W.item(tab.id, p, lengthOf(d, p))), [num(p.likes), num(p.comments), num(p.shares)]).concat(tab.saves ? [num(p.saves)] : [])
         .concat([dayCell(ctx, p.published_at)]) };
     });
 
@@ -543,12 +568,13 @@
         todayTile(ctx, [{ rows: days, key: "views_total" }]) +
         tile("Views", "views_total") + tile("Likes", "likes_total") + tile("Comments", "comments_total") + tile("Shares", "shares_total") +
         (tab.saves ? tile("Saves", "saves_total") : "") +
+        W.tiles(ctx, tab.id, watchItems(d, tab.id), watchGained(days, r)) +
         ctx.kpi({ label: "Posts", value: int(last.post_count), sub: "Scheduled posts are not counted until they go live" }) +
       "</div>" +
       '<div id="channelChart" class="card-gap"></div>' +
       window.GuidnicGoals.card(ctx, tab.id, goalNumbers(ctx, d, tab.id)) +
       ctx.card("Posts", "All-time numbers for every public post. Click a column to sort.", records.length ? ctx.sortableTable(headers, records) : ctx.empty("No public posts yet", "Each one shows up here within an hour of going live.", null)) +
-      '<p class="p-card-sub">Last synced ' + esc(ctx.fmtWhen(last.updated_at)) + ". Syncs every hour." + (tab.note ? " " + esc(tab.note) : "") + "</p>";
+      '<p class="p-card-sub">Last synced ' + esc(ctx.fmtWhen(last.updated_at)) + ". Syncs every hour." + (tab.note ? " " + esc(tab.note) : "") + " " + esc(W.note(tab.id)) + "</p>";
     if (records.length) {
       var table = Array.prototype.slice.call(ctx.root.querySelectorAll("table.sticky-first")).pop();
       ctx.bindTable(table.parentNode, headers, records);

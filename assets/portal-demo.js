@@ -701,7 +701,7 @@
     }
 
     var fbPosts = [
-      { post_id: "demo-fb-1", page_id: "840892329111457", post_type: "reel", game_tag: "gate-slide", published_at: isoDaysAgo(1) + "T20:00:00Z", caption: "Only 3% clear this board in 10 moves 🧠 Which color block moves FIRST?", permalink_url: "https://www.facebook.com/profile.php?id=61583412989377", views: 4820, reach: 3640, reactions: 148, comments: 64, shares: 27, clicks: 89, avg_watch_seconds: 11.4 },
+      { post_id: "demo-fb-1", page_id: "840892329111457", post_type: "reel", game_tag: "gate-slide", published_at: isoDaysAgo(1) + "T20:00:00Z", caption: "Only 3% clear this board in 10 moves 🧠 Which color block moves FIRST?", permalink_url: "https://www.facebook.com/profile.php?id=61583412989377", views: 4820, reach: 3640, reactions: 148, comments: 64, shares: 27, clicks: 89, avg_watch_seconds: 11.4, duration_seconds: 18, watch_minutes: 916, stayed_pct: 64 },
       { post_id: "demo-fb-2", page_id: "840892329111457", post_type: "reel", game_tag: "kingsmoor", published_at: isoDaysAgo(2) + "T20:00:00Z", caption: "Only 4% spot the winning chess move in 3 seconds ♟️👑", permalink_url: "https://www.facebook.com/profile.php?id=61583412989377", views: 3910, reach: 2950, reactions: 119, comments: 51, shares: 19, clicks: 72, avg_watch_seconds: 9.8 },
       { post_id: "demo-fb-3", page_id: "840892329111457", post_type: "reel", game_tag: "cubed-loose-ends", published_at: isoDaysAgo(3) + "T20:00:00Z", caption: "Every arrow puzzle is flat & black-and-white… so we wrapped it around a 3D cube 🧊", permalink_url: "https://www.facebook.com/profile.php?id=61583412989377", views: 5410, reach: 4120, reactions: 184, comments: 73, shares: 34, clicks: 116, avg_watch_seconds: 12.6 },
       { post_id: "demo-fb-4", page_id: "840892329111457", post_type: "carousel", game_tag: "studio", published_at: isoDaysAgo(4) + "T19:00:00Z", caption: "Small games, made with care. 🧊🚪👑 Swipe through our 3 released apps.", permalink_url: "https://www.facebook.com/profile.php?id=61583412989377", views: 2180, reach: 1640, reactions: 96, comments: 28, shares: 15, clicks: 134, avg_watch_seconds: 0 }
@@ -741,7 +741,7 @@
     } catch (e) {}
 
     var ytVideos = [
-      { video_id: "demo-yt-1", title: "Gate Slide short", published_at: isoDaysAgo(1) + "T18:00:00Z", views: 4200, likes: 180, comments: 22 },
+      { video_id: "demo-yt-1", title: "Gate Slide short", published_at: isoDaysAgo(1) + "T18:00:00Z", views: 4200, likes: 180, comments: 22, format: "short", duration_seconds: 18, watch_minutes: 840, avg_view_seconds: 12, stayed_pct: 68 },
       { video_id: "demo-yt-2", title: "Kingsmoor boss", published_at: isoDaysAgo(2) + "T18:00:00Z", views: 3100, likes: 140, comments: 16 }
     ];
 
@@ -750,6 +750,8 @@
       fbDaily: fbDaily, fbPosts: fbPosts,
       tiktokDaily: tiktokDaily, tiktokVideos: tiktokVideos,
       ytDaily: ytDaily, ytVideos: ytVideos,
+      igPosts: [{ post_id: "demo-ig-1", media_type: "REELS", caption: "Only 3% clear this board in 10 moves 🧠 Try it", published_at: isoDaysAgo(1) + "T20:00:00Z", permalink_url: "https://www.instagram.com/guidnic/", views: 900, likes: 30, comments: 4, shares: 5, saves: 6, watch_minutes: 150, avg_watch_seconds: 9, stayed_pct: 58.4 },
+        { post_id: "demo-ig-2", media_type: "FEED", caption: "A picture post", published_at: isoDaysAgo(2) + "T20:00:00Z", permalink_url: "https://www.instagram.com/guidnic/", views: 120, likes: 9, comments: 0, shares: 0, saves: 1, watch_minutes: null, avg_watch_seconds: null, stayed_pct: null }],
       socialInsights: socialInsights
     };
     return _cachedDemoMetrics;

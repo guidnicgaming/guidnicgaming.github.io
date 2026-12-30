@@ -872,6 +872,7 @@
           xDaily: xSplit.current,
           xDailyPrev: xSplit.previous,
           instagramDaily: igSplit.current,
+          igPosts: extra.igPosts || [],
           instagramDailyPrev: igSplit.previous,
           redditDaily: rdSplit.current,
           redditDailyPrev: rdSplit.previous,
@@ -948,6 +949,7 @@
           tiktokVideos: ttAllowed ? (demo.tiktokVideos || []).slice() : [],
           ytDaily: ytAllowed ? (demo.ytDaily || []) : [],
           ytVideos: ytAllowed ? (demo.ytVideos || []).slice() : [],
+          igPosts: (demo.igPosts || []).slice(),
           xDaily: st.x_daily_overrides || [],
           socialInsights: (demo.socialInsights || []).filter(function (i) {
             return (i.channel === "facebook-guidnic" && fbAllowed) || (i.channel === "tiktok-guidnic" && ttAllowed) || (i.channel === "youtube-guidnic" && ytAllowed);
@@ -1025,6 +1027,15 @@
         if (!ytV.error) ytVideos = (ytV.data || []).slice(0, 120);
       }
 
+      // Who may read these is decided in the database; without access it simply comes back empty.
+      var igPosts = [];
+      if (want("posts")) {
+        var igP = await fetchAllRows(function () {
+          return sb.from("ig_post_metrics").select("*").order("published_at", { ascending: false });
+        });
+        if (!igP.error) igPosts = (igP.data || []).slice(0, 120);
+      }
+
       var socialInsights = [];
       if (want("posts") && canAccessAnySocial(user)) {
         var insRes = await fetchAllRows(function () {
@@ -1050,7 +1061,7 @@
         fbDaily: fb.rows, fbPosts: fbPosts, fbError: fb.error,
         tiktokDaily: tt.rows, tiktokVideos: tiktokVideos, tiktokError: tt.error,
         ytDaily: yt.rows, ytVideos: ytVideos, ytError: yt.error,
-        xDaily: xDaily, instagramDaily: instagramDaily, redditDaily: redditDaily,
+        xDaily: xDaily, instagramDaily: instagramDaily, igPosts: igPosts, redditDaily: redditDaily,
         socialInsights: socialInsights
       });
     },

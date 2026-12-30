@@ -4,7 +4,7 @@
     tiktok: { daily: "tiktokDaily", posts: "tiktokVideos", followers: "followers_total", views: "views", access: "canAccessTikTok", followerLabel: "Followers" },
     youtube: { daily: "ytDaily", posts: "ytVideos", followers: "subscribers_total", views: "views", access: "canAccessYouTube", followerLabel: "Subscribers" },
     x: { daily: "xDaily", followers: "followers", views: "views", postsField: "posts", engagement: "engagement", followerLabel: "Followers" },
-    instagram: { daily: "instagramDaily", followers: "followers", views: "views", postsField: "posts", engagement: "engagement", followerLabel: "Followers" },
+    instagram: { daily: "instagramDaily", posts: "igPosts", followers: "followers", views: "views", postsField: "posts", engagement: "engagement", followerLabel: "Followers" },
     reddit: { daily: "redditDaily", followers: "followers", views: "views", postsField: "posts", engagement: "engagement", followerLabel: "Followers" }
   };
 
@@ -260,7 +260,7 @@
   var ZOOM = {
     youtube: { daily: "yt_channel_daily_metrics", interactions: ["likes", "comments", "shares"], posts: "yt_video_metrics", url: "video_url", since: "2026-12-01T00:00:00Z" },
     tiktok: { daily: "tiktok_account_daily_metrics", interactions: ["likes", "comments", "shares", "saves"], posts: "tiktok_video_metrics", url: "share_url" },
-    instagram: { daily: "instagram_account_daily_metrics", interactions: ["engagement"] },
+    instagram: { daily: "instagram_account_daily_metrics", interactions: ["engagement"], posts: "ig_post_metrics", url: "permalink_url", optional: true },
     facebook: { daily: "fb_page_daily_metrics", interactions: ["engagements"], posts: "fb_post_metrics", url: "permalink_url" },
     x: { daily: "x_account_daily_metrics", interactions: ["engagement"] },
     reddit: { daily: "reddit_account_daily_metrics", interactions: [] }
@@ -270,11 +270,12 @@
   function loadZoom(ctx) {
     if (zoomData) return zoomData;
     var mine = accounts(ctx).filter(function (a) { return a.metrics && ZOOM[a.id]; });
-    async function all(sb, table, order, since) {
+    async function all(sb, table, order, since, optional) {
       for (var out = [], from = 0; ; from += 1000) {
         var q = sb.from(table).select("*").order(order, { ascending: true });
         if (since) q = q.gte(order, since);
         var res = await q.range(from, from + 999);
+        if (res.error && optional) return [];
         if (res.error) throw new Error(res.error.message);
         out = out.concat(res.data || []);
         if ((res.data || []).length < 1000) return out;
@@ -289,10 +290,10 @@
       } else {
         var sb = await ctx.P.getClient();
         rows = await all(sb, z.daily, "metric_date");
-        posts = z.posts ? await all(sb, z.posts, "published_at", z.since) : [];
+        posts = z.posts ? await all(sb, z.posts, "published_at", z.since, z.optional) : [];
       }
       var p = window.GuidnicZoom.platform(a.id, a.label, rows, {
-        views: a.metrics.views, followers: a.metrics.followers, interactions: z.interactions, posts: z.posts ? null : a.metrics.postsField
+        views: a.metrics.views, followers: a.metrics.followers, interactions: z.interactions, posts: z.posts && !z.optional ? null : a.metrics.postsField
       });
       p.listed = !!z.posts;
       return { platform: p, posts: posts.map(function (x) {
@@ -371,7 +372,7 @@
       renderSyncMessage(ctx, "overview") +
       '<div id="socialChart" class="card-gap"></div>' +
       '<div id="socialToday"></div>' +
-      '<div class="social-columns">' + (cards || ctx.empty("No social accounts assigned", "Ask the CEO to assign a channel in Settings.", "/portal/settings.html#team")) + "</div>" + cadence(ctx) +
+      '<div class="social-columns">' + (cards || ctx.empty("No social accounts assigned", "Ask the CEO to assign a channel in Settings.", "/portal/settings.html#team")) + "</div>" + cadence(ctx) + watchCompare(ctx) +
       '<div id="socialGoals"></div>' + insights(ctx) + socialForm(ctx);
     bindForm(ctx);
     paintSwipe(ctx, null);
@@ -402,9 +403,13 @@
     // Instagram and X engagement are counts per entry; Reddit's is a running total.
     var engagement = !spec.engagement ? null : tab === "reddit" ? latestPresent(daily, spec.engagement) : sumNullable(daily, spec.engagement);
     var notes = [];
-    if (tab === "youtube" && M.allEmpty(daily, function (r) { return r.watch_minutes; })) notes.push("Watch time and new subscribers are not shown because YouTube Analytics is not connected.");
-    var columns = spec.posts ? postColumns(tab) : dailyColumns();
+    if (tab === "youtube" && M.allEmpty(daily, function (r) { return r.watch_minutes; })) notes.push("Watch time needs the one-time YouTube sign-in.");
+    if (spec.posts) notes.push(window.GuidnicWatch.note(tab));
+    var columns = spec.posts ? postColumns(tab, ctx) : dailyColumns();
     var ytThisYearCount = tab === "youtube" ? posts.filter(function (p) { return matchesYtBucket(p, "this_year"); }).length : posts.length;
+    // YouTube's older uploads are tutorials from before the games, so the tiles only count what the table's first group shows.
+    var watchList = (tab === "youtube" ? posts.filter(function (p) { return matchesYtBucket(p, "this_year"); }) : posts).map(function (p) { return watchItem(ctx, tab, p); });
+    var watchMinutes = tab === "youtube" ? sumNullable(daily, "watch_minutes") : tab === "facebook" ? sumNullable(daily, "video_watch_seconds") / 60 : null;
     var visiblePosts = tab === "youtube"
       ? posts.filter(function (p) { return matchesYtBucket(p, ytDateBucket); })
       : posts;
@@ -452,6 +457,7 @@
               ? ctx.kpi({ label: "Posts", value: postTotal == null ? "—" : ctx.P.fmtInt(postTotal), sub: "Total now" }) +
                 ctx.kpi({ label: "Engagement", value: engagement == null ? "—" : ctx.P.fmtInt(engagement), sub: tab === "reddit" ? "Total now" : "Likes, comments and shares", deltaHtml: engagement == null ? "" : change(ctx, spec, spec.engagement, tab === "reddit" ? "latest" : "sum") })
               : ctx.kpi({ label: "Posts", value: ctx.P.fmtInt(ytThisYearCount), sub: tab === "youtube" ? ("This year · " + ctx.P.fmtInt(posts.length) + " in all") : "All posts we have" })) +
+            (spec.posts ? window.GuidnicWatch.tiles(ctx, tab, watchList, watchMinutes || null) : "") +
           "</div>" +
           '<div id="socialChart" class="card-gap"></div>' +
           ctx.card(spec.posts ? "Posts and videos" : "Daily totals", !spec.posts ? (tab === "x" ? "One row per day you saved numbers." : "One row per day, newest first.") : "All-time numbers. Click a heading to sort.", table) +
@@ -657,34 +663,52 @@
     return null;
   }
 
-  function postColumns(tab) {
+  // Instagram never says how long a video is, so use the same video on another account. Captions open the same way everywhere.
+  function captionKey(p) { return String(p.caption || p.title || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim().slice(0, 32); }
+  function watchItem(ctx, tab, p) {
+    var match = null, key = tab === "instagram" ? captionKey(p) : "";
+    if (key.length >= 12) match = (ctx.data.fbPosts || []).concat(ctx.data.tiktokVideos || [], ctx.data.ytVideos || []).filter(function (x) { return Number(x.duration_seconds) > 0 && captionKey(x) === key; })[0];
+    return window.GuidnicWatch.item(tab, p, match && match.duration_seconds);
+  }
+
+  function watchCompare(ctx) {
+    var groups = accounts(ctx).filter(function (a) { return a.metrics && a.metrics.posts; }).map(function (a) {
+      return { label: a.label, href: "#" + a.id, videos: (ctx.data[a.metrics.posts] || []).map(function (p) { return watchItem(ctx, a.id, p); }) };
+    }).filter(function (g) { return g.videos.length; });
+    return groups.length ? window.GuidnicWatch.compare(ctx, groups) : "";
+  }
+
+  function postColumns(tab, ctx) {
+    var watch = window.GuidnicWatch.columns.map(function (c) {
+      return { label: c.label, num: true, sort: function (p) { return c.sort(watchItem(ctx, tab, p)); }, get: function (p) { return c.get(watchItem(ctx, tab, p)); } };
+    });
     function text(v) { return v == null || v === "" ? "—" : String(v); }
     function num(v) { return v == null || v === "" ? "—" : window.GuidnicPortal.fmtInt(v); }
     var title = { label: "Title", get: function (p) { return text(p.title || p.caption || "Post"); } };
     var published = { label: "Published", sort: function (p) { return String(p.published_at || "").slice(0, 10); }, get: function (p) { return text(window.GuidnicPortalUI.fmtDay(p.published_at, true)); } };
     var views = { label: "Views", num: true, get: function (p) { return num(p.views); } };
     if (tab === "facebook") {
-      return [title, views,
+      return [title, views].concat(watch, [
         { label: "Reach", num: true, get: function (p) { return num(p.reach); } },
         { label: "Reactions", num: true, get: function (p) { return num(p.reactions); } },
         { label: "Comments", num: true, get: function (p) { return num(p.comments); } },
         { label: "Shares", num: true, get: function (p) { return num(p.shares); } },
         { label: "Clicks", num: true, get: function (p) { return num(p.clicks); } },
-        published];
+        published]);
     }
-    if (tab === "tiktok") {
-      return [title, views,
+    if (tab === "tiktok" || tab === "instagram") {
+      return [title, views].concat(watch, [
         { label: "Likes", num: true, get: function (p) { return num(p.likes); } },
         { label: "Comments", num: true, get: function (p) { return num(p.comments); } },
         { label: "Shares", num: true, get: function (p) { return num(p.shares); } },
         { label: "Saves", num: true, get: function (p) { return num(p.saves); } },
-        published];
+        published]);
     }
     return [title,
       { label: "Format", get: function (p) { return p.format === "short" ? "Short" : "Video"; } },
-      views,
+      views].concat(watch, [
       { label: "Likes", num: true, get: function (p) { return num(p.likes); } },
       { label: "Comments", num: true, get: function (p) { return num(p.comments); } },
-      published];
+      published]);
   }
 })();
